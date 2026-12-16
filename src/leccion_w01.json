@@ -1093,7 +1093,20 @@
     ],
     "transferir": "Con otro proveedor cambian los nombres de los campos y dónde viene el mensaje. La idea es la misma: envías la conversación y recibes un mensaje con un motivo de término.",
     "conecta": "Si el proveedor recibe una lista de mensajes, ¿qué necesitamos agregar para que entienda nuestra segunda pregunta?",
-    "siguiente": "W02 · La conversación"
+    "siguiente": "W02 · La conversación",
+    "transferencia": {
+      "pregunta": "Otro proveedor responde así. Si tu agente lo usara, ¿qué cambiaría en `extraer()`?",
+      "codigo": "{\n  \"id\": \"msg_…\",\n  \"type\": \"message\",\n  \"role\": \"assistant\",\n  \"content\": [{\"type\": \"text\", \"text\": \"No tengo acceso al catálogo…\"}],\n  \"stop_reason\": \"end_turn\",\n  \"usage\": {\"input_tokens\": 31, \"output_tokens\": 12}\n}",
+      "fuente": "Forma de la respuesta de la API Messages de Anthropic, según su documentación. Ejemplo abreviado: los valores son inventados.",
+      "opciones": [
+        "Nada: todas las APIs responden igual.",
+        "Dónde se lee: el texto va en `content`, una lista de bloques, y el motivo de término se llama `stop_reason`.",
+        "Habría que instalar un SDK para poder leerla."
+      ],
+      "correcta": 1,
+      "explicacion": "La idea es la misma: un mensaje, un motivo de término y el consumo. Cambian los nombres y el camino dentro del JSON. Por eso leer la respuesta vive en una sola función: al cambiar de proveedor, sabes dónde mirar primero."
+    },
+    "otra_forma": "Al leer documentación actual vas a ver otra forma del mismo contrato: la API Responses, que OpenAI y OpenRouter muestran primero, usa `input` y `output` en lugar de `messages` y `choices`. La idea no cambia."
   },
   "proximas": [
     {
