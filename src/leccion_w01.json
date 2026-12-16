@@ -243,12 +243,16 @@
     ],
     "recorrido": [
       [
+        "Antes del taller",
+        "El Python de W01: 5 partes cortas, a tu ritmo. Si ya lo sabes, una pregunta te deja saltar cada parte."
+      ],
+      [
         "Aprende",
-        "6 ideas cortas, con ejemplos. 4 minutos."
+        "6 ideas sobre cómo se habla con un proveedor de IA, con ejemplos."
       ],
       [
         "Construye",
-        "3 microdesafíos en tu editor, en cualquier orden."
+        "3 microdesafíos en tu editor, en orden: siguen el camino del dato."
       ],
       [
         "Comprueba",
@@ -275,7 +279,8 @@
       ],
       "correcta": 1,
       "explicacion": "El contrato de Chat Completions pide `model` y `messages`. El catálogo no viaja si no lo incluimos: por eso el modelo no tiene evidencia de él."
-    }
+    },
+    "tiempo": "En el taller, W01 dura 12 minutos: 3 de demostración, 6 de práctica y 3 de comparación. Alcanzan si antes recorriste «El Python de W01» y Aprende; si no, empieza por ahí y sigue a tu ritmo."
   },
   "conceptos": [
     {
@@ -673,7 +678,56 @@
       "titulo": "Arma el payload",
       "archivo": "provider.py",
       "funcion": "construir_payload",
-      "region": "W01"
+      "region": "W01",
+      "python": [
+        1,
+        2,
+        5
+      ],
+      "predice": {
+        "pregunta": "Debajo de tu región, el código preparado hace `payload[CAMPO_LIMITE] = cfg[\"max_tokens\"]`. ¿Qué tiene que existir para que esa línea funcione?",
+        "opciones": [
+          "Una variable `payload` que sea un diccionario.",
+          "Nada: esa línea crea `payload`.",
+          "Una lista llamada `payload`."
+        ],
+        "correcta": 0,
+        "explicacion": "`payload[CAMPO_LIMITE] = …` agrega una clave a un diccionario que **ya existe**. Tu región tiene que crearlo con ese nombre exacto; si no, Python dice `NameError: name 'payload' is not defined`."
+      },
+      "plan": [
+        {
+          "paso": "Crea la variable `payload` con un diccionario: pares `clave: valor` entre llaves.",
+          "partes": [
+            2
+          ]
+        },
+        {
+          "paso": "Clave `\"model\"`: su valor es el modelo de la configuración, que ya está en `cfg`.",
+          "partes": [
+            2
+          ]
+        },
+        {
+          "paso": "Clave `\"messages\"`: su valor es la lista que la función recibe como parámetro.",
+          "partes": [
+            1
+          ]
+        },
+        {
+          "paso": "Borra la línea `raise NotImplementedError(...)`: tu código ocupa su lugar.",
+          "partes": [
+            5
+          ]
+        }
+      ],
+      "explica": {
+        "pregunta": "¿Por qué tu payload usa `cfg[\"modelo\"]` y no el nombre del modelo escrito entre comillas?",
+        "puntos": [
+          "El modelo es configuración: viene del entorno (`MODEL_ID`), no del código.",
+          "Así el mismo código sirve en modo simulado y en modo real, con el modelo que elijas, sin tocar `provider.py`.",
+          "La prueba cambia el modelo configurado: un nombre escrito a mano no la pasaría."
+        ]
+      }
     },
     "1.2": {
       "mision": "Envía la petición ya preparada y guarda lo que responde el proveedor.",
@@ -730,7 +784,65 @@
       "titulo": "Envía la petición",
       "archivo": "provider.py",
       "funcion": "enviar",
-      "region": "W01"
+      "region": "W01",
+      "python": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "predice": {
+        "pregunta": "Debajo de tu región, el código preparado hace `json.loads(cuerpo.decode(\"utf-8\"))`. ¿Qué tiene que dejar tu región en `cuerpo`?",
+        "opciones": [
+          "Un diccionario ya listo.",
+          "Los bytes que llegaron del proveedor.",
+          "El texto que escribió el modelo."
+        ],
+        "correcta": 1,
+        "explicacion": "`decode` convierte bytes en texto y `json.loads` convierte ese texto en diccionario. Tu parte solo abre la conexión y lee los bytes; lo demás ya está escrito."
+      },
+      "plan": [
+        {
+          "paso": "Abre la `solicitud` preparada con `urllib.request.urlopen`, dentro de un `with`, y nombra lo abierto `respuesta`: `with … as respuesta:`.",
+          "partes": [
+            3,
+            4
+          ]
+        },
+        {
+          "paso": "Pasa el tiempo máximo como argumento con nombre: `timeout=TIMEOUT_S`.",
+          "partes": [
+            3
+          ]
+        },
+        {
+          "paso": "Dentro del `with`, con 4 espacios más, lee como máximo `MAX_BYTES + 1` bytes con el método `read` de `respuesta`.",
+          "partes": [
+            3,
+            4
+          ]
+        },
+        {
+          "paso": "Guarda lo leído en `cuerpo`: lo usan las líneas de abajo.",
+          "partes": [
+            1
+          ]
+        },
+        {
+          "paso": "Borra la línea `raise NotImplementedError(...)`: tu código ocupa su lugar.",
+          "partes": [
+            5
+          ]
+        }
+      ],
+      "explica": {
+        "pregunta": "¿Por qué tu región lee `MAX_BYTES + 1` bytes y no `MAX_BYTES`?",
+        "puntos": [
+          "Si llegan más de `MAX_BYTES` bytes, la respuesta es demasiado grande y se rechaza.",
+          "Con un byte de más, la línea de abajo (`len(cuerpo) > MAX_BYTES`) lo nota sin leer la respuesta entera.",
+          "Con `read()` sin número, una respuesta enorme se leería completa."
+        ]
+      }
     },
     "1.3": {
       "mision": "Extrae de la respuesta lo que nos importa: el mensaje, el motivo de término y el uso de tokens.",
@@ -770,7 +882,63 @@
       "titulo": "Extrae la respuesta",
       "archivo": "provider.py",
       "funcion": "extraer",
-      "region": "W01"
+      "region": "W01",
+      "python": [
+        1,
+        2,
+        5
+      ],
+      "predice": {
+        "pregunta": "En la respuesta del proveedor (la viste en Aprende 5), ¿dónde está el motivo por el que terminó el modelo?",
+        "opciones": [
+          "`respuesta[\"finish_reason\"]`",
+          "`respuesta[\"choices\"][0][\"finish_reason\"]`",
+          "`respuesta[\"usage\"][\"finish_reason\"]`"
+        ],
+        "correcta": 1,
+        "explicacion": "`finish_reason` está dentro de cada opción de `choices`, junto a `message`. Solo `usage` está afuera, en el primer nivel."
+      },
+      "plan": [
+        {
+          "paso": "Toma la primera opción: `respuesta[\"choices\"]` es una lista y la primera posición es la `0`. Guárdala en una variable.",
+          "partes": [
+            2
+          ]
+        },
+        {
+          "paso": "De esa opción, lee `\"message\"` y `\"finish_reason\"` con corchetes: tienen que estar.",
+          "partes": [
+            2
+          ]
+        },
+        {
+          "paso": "Lee `\"usage\"` del primer nivel de `respuesta` con `.get`: puede faltar.",
+          "partes": [
+            2
+          ]
+        },
+        {
+          "paso": "Devuelve con `return` un diccionario nuevo con las claves `\"message\"`, `\"finish_reason\"` y `\"usage\"`.",
+          "partes": [
+            1,
+            2
+          ]
+        },
+        {
+          "paso": "Borra la línea `raise NotImplementedError(...)`: tu código ocupa su lugar.",
+          "partes": [
+            5
+          ]
+        }
+      ],
+      "explica": {
+        "pregunta": "¿Por qué lees `message` con corchetes y `usage` con `.get`?",
+        "puntos": [
+          "Sin `message` la respuesta no sirve: si falta, conviene que falle, y el código preparado lo informa como respuesta incompleta.",
+          "`usage` informa el consumo y puede faltar: con `.get` queda `None` y el agente sigue.",
+          "Corchetes para lo obligatorio y `.get` para lo opcional: lo vas a usar con cualquier API."
+        ]
+      }
     }
   },
   "observar": {

@@ -171,7 +171,18 @@ button:disabled { opacity: .5; cursor: default; }
 .chip-python:hover { background: var(--python); color: #fff; }
 .chip-python code { color: inherit; background: none; padding: 0; }
 .chip-corto { font-size: .74rem; padding: .05rem .5rem; font-weight: 600; }
+.necesitas { margin: .4rem 0 1rem; }
+.necesitas .chips { margin-top: .35rem; }
+.plan { margin: .2rem 0 .6rem; padding-left: 1.4rem; display: grid; gap: .45rem; }
+.plan li { margin: 0; }
+.plan-partes { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-left: .45rem; vertical-align: .05em; }
+.paso-clave { background: var(--miel-suave); border-radius: 8px; padding: .3rem .5rem; margin-left: -.5rem; }
 .pasos-ejemplo li { grid-template-columns: 1.7rem 1fr; }
+.explica { margin: .9rem 0; padding: .9rem 1rem; background: var(--tarjeta); border: 1.5px dashed #C8B3DE; border-radius: 10px; }
+.explica label { display: block; margin-bottom: .45rem; }
+.explica textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .95rem; padding: .55rem .65rem; border: 1px solid var(--linea-fuerte); border-radius: 8px; background: #fff; color: var(--tinta); resize: vertical; }
+.explica textarea:focus-visible { outline: 2px solid var(--modelo); outline-offset: 1px; }
+.comparacion ul { margin: .2rem 0 .4rem; }
 .afectadas { margin: 0 0 .5rem 1.6rem; padding-left: 1rem; font-size: .84rem; }
 .afectadas li { margin: .1rem 0; }
 .cambio { font-size: .84rem; margin: .5rem 0 .7rem; padding: .45rem .6rem; border-radius: 8px; background: var(--arena-suave); border: 1px solid var(--linea); }
