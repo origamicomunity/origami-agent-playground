@@ -25,6 +25,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as servidorTcp } from "node:net";
 import { tmpdir } from "node:os";
+import { inflateSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearServidor } from "../scripts/servir.mjs";
@@ -114,9 +115,16 @@ function ponerRegion(clave, cuerpo) {
   lineas.splice(inicio + 1, fin - inicio - 1, ...cuerpo.map((l) => (l ? sangria + l : l)));
   writeFileSync(ruta, lineas.join("\n"));
 }
+// La solución de W01: checkpoints.dat en el repositorio de la alumna (zlib + base64), checkpoints/ en el de facilitación.
+function textoCheckpoint(archivo) {
+  const paquete = join(COPIA, "checkpoints.dat");
+  if (!existsSync(paquete)) return readFileSync(join(COPIA, "checkpoints", "w01", archivo), "utf8");
+  const cuerpo = readFileSync(paquete, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("#")).join("");
+  return JSON.parse(inflateSync(Buffer.from(cuerpo, "base64")).toString("utf8")).w01[archivo];
+}
 function solucion(clave) {
   const reto = MAPA.retos[clave];
-  const lineas = lineasDe(join(COPIA, "checkpoints", "w01", reto.archivo));
+  const lineas = textoCheckpoint(reto.archivo).split("\n");
   const { inicio, fin, sangria } = limitesRegion(lineas, reto.funcion);
   return lineas.slice(inicio + 1, fin).map((l) => (l.startsWith(sangria) ? l.slice(sangria.length) : l));
 }
