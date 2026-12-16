@@ -371,9 +371,23 @@ try {
     await pag.ir("#/w01/aprende/" + (i + 1));
     await pag.esperar(`document.querySelector('h1') && document.querySelector('h1').innerText.includes(${JSON.stringify(c.titulo)})`, "Aprende " + (i + 1) + " · " + c.titulo);
   }
+  for (const [i, p] of (LECCION.python || []).entries()) {
+    const sinMarcas = p.titulo.replace(/`/g, "");
+    await pag.ir("#/python/" + (i + 1));
+    await pag.esperar(`document.querySelector('h1') && document.querySelector('h1').innerText.includes(${JSON.stringify(sinMarcas)})`, "El Python de W01 · " + (i + 1) + " · " + sinMarcas);
+  }
+  if (LECCION.python) {
+    await pag.ir("#/python/1");
+    await pag.pulsar("section[aria-label='¿Ya lo sabes?'] .opciones button", LECCION.python[0].sabes.opciones[LECCION.python[0].sabes.correcta].replace(/`/g, ""));
+    await pag.esperar(contiene("Lo sabes: puedes"), "«¿Ya lo sabes?» acertado ofrece saltar la parte");
+  }
 
   await pag.ir("#/w01/1");
   await pag.esperar(contiene("La solución se habilita después de tu primer intento"), "W01.1 · antes de intentar, la solución está bloqueada");
+  // Las etiquetas se ven en mayúsculas (CSS): se comparan por textContent, que no aplica text-transform.
+  await pag.esperar(`(() => { const t = [...document.querySelectorAll("#contenido .etiqueta")].map((e) => e.textContent);
+    return ["1 · Lee", "2 · Predice antes de escribir", "3 · El Python de tu región", "4 · Escribe"].every((x) => t.includes(x)); })()`,
+    "W01.1 · la secuencia numerada: lee, predice, el Python de tu región, escribe");
   ponerRegion("1.1", ['payload = {"modelo": cfg["modelo"], "mensajes": messages}']);
   await pag.esperar(contiene('"mensajes": messages'), "«Tu código ahora» muestra lo que se escribió en el archivo, sin recargar", 6000);
   r = cli("1.1");
@@ -385,11 +399,19 @@ try {
   await pag.pulsar(".pistas button", "Ver pista 2");
   await pag.pulsar(".pistas button", "Ver la solución de esta región");
   await pag.esperar("!!document.querySelector('.pista-solucion') && document.querySelector('.pista-solucion').innerText.includes('\"model\"')", "Tras un intento, la solución se ve");
+  ponerRegion("1.1", [...solucion("1.1"), 'raise NotImplementedError("TODO W01: completa la parte marcada en construir_payload")']);
+  r = cli("1.1");
+  comprobar(r.codigo === 1, "W01.1 · código correcto con el raise debajo → 1");
+  await pag.esperar(contiene("sigue en tu región (línea"), "Explica que el raise quedó debajo de tu código y en qué línea", 6000);
   ponerRegion("1.1", solucion("1.1"));
   await pag.esperar(contiene("Cambiaste tu región después de esta comprobación"), "Al cambiar el archivo, avisa que falta volver a comprobar", 6000);
   r = cli("1.1");
   comprobar(r.codigo === 0, "python comprobar.py 1.1 con la solución → 0", r.salida.slice(-300));
   await pag.esperar("!!document.querySelector('.celebracion')", "La página celebra W01.1 superado, sin recargar", 6000);
+  await pag.esperar("!!document.querySelector('.cambio') && document.querySelector('.cambio').innerText.includes('Ahora pasa')", "Muestra qué cambió desde la comprobación anterior");
+  await pag.escribir(".explica textarea", "Porque la API espera esas claves en inglés.");
+  await pag.esperar(`(JSON.parse(localStorage.getItem("origami-v1")).explicaciones["1.1"] || {}).texto === "Porque la API espera esas claves en inglés."`,
+    "«Explica tu código» guarda lo escrito solo en este navegador");
 
   await pag.ir("#/w01/2");
   await pag.pulsar("button.ruta", "Desde cero");
@@ -511,7 +533,7 @@ try {
   // ==============================================================================================================
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/preparar", "#/preparar/1", "#/preparar/7", "#/w01", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");
