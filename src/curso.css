@@ -158,12 +158,27 @@ button:disabled { opacity: .5; cursor: default; }
 .etiqueta-aplicacion { color: var(--python); background: var(--python-suave); }
 .etiqueta-turno { color: var(--usuario); background: var(--usuario-suave); }
 .etiqueta-prediccion { color: var(--modelo); background: var(--modelo-suave); }
+/* Fundamento de Python (D-116): relleno verde azulado y etiqueta sólida, distinto de «Código real», que solo lleva el borde. */
+.etiqueta-python { color: #fff; background: var(--python); }
+.bloque-python { background: var(--python-suave); border-color: #B5DAD4; }
+/* Pruébalo: actividad opcional en la terminal. */
+.etiqueta-prueba { color: var(--terminal-verde); background: var(--terminal); }
+.bloque-prueba { border-style: dashed; border-color: var(--linea-fuerte); }
+.chip-python { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; padding: .25rem .7rem; border-radius: 99px; text-decoration: none;
+  color: var(--python); background: var(--tarjeta); border: 1.5px solid var(--python); }
+.chip-python .icono { width: .95rem; height: .95rem; }
+.chip-python.vista { background: var(--python-suave); }
+.chip-python:hover { background: var(--python); color: #fff; }
+.chip-python code { color: inherit; background: none; padding: 0; }
+.chip-corto { font-size: .74rem; padding: .05rem .5rem; font-weight: 600; }
+.pasos-ejemplo li { grid-template-columns: 1.7rem 1fr; }
 .afectadas { margin: 0 0 .5rem 1.6rem; padding-left: 1rem; font-size: .84rem; }
 .afectadas li { margin: .1rem 0; }
 .cambio { font-size: .84rem; margin: .5rem 0 .7rem; padding: .45rem .6rem; border-radius: 8px; background: var(--arena-suave); border: 1px solid var(--linea); }
 .cambio p { margin: .1rem 0 !important; }
 .cambio-bien { color: var(--exito); }
 .cambio-mal { color: var(--error); }
+.prediccion .codigo { margin: .3rem 0 .8rem; }
 .bloque-problema { background: var(--terracota-suave); border-color: #EBD3C7; }
 .bloque-problema .lead { color: var(--tinta); margin: 0; }
 .bloque-turno { border: 1.5px solid #B9CDE4; box-shadow: inset 4px 0 0 var(--usuario); }

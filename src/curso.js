@@ -237,7 +237,7 @@ function icono(tipo) {
 // mostrarlo sin conexión, rotulado como tal; con conexión manda siempre el servidor).
 function basePrefs() {
   return { version: 1, iniciado: null, ultima_ruta: null, rutas: {}, pistas: {}, soluciones: {}, predicciones: {}, conceptos: {},
-    escala: "100", sistema: null, conexion: null, cache: null };
+    python: {}, escala: "100", sistema: null, conexion: null, cache: null };
 }
 
 function leerPrefs() {
@@ -549,6 +549,34 @@ function enlaceConcepto(id, prefijo = "") {
   return el("a", { class: "chip-concepto", href: rutaConcepto(id) }, icono("concepto"), prefijo + "Aprende " + (i + 1) + " · " + conceptos()[i].titulo);
 }
 
+// --- El Python de W01: las piezas de Python, antes del taller (D-116) ----------------------------------------
+function partesPython() {
+  return estado.leccion.python || [];
+}
+
+function rutaPython(n) {
+  return "#/python/" + n;
+}
+
+function sinMarcas(texto) {
+  return String(texto).replace(/`/g, "");
+}
+
+// Una parte cuenta como vista si la abriste o si acertaste su «¿Ya lo sabes?».
+function pythonVisto(n) {
+  const prefs = leerPrefs();
+  const parte = partesPython()[n - 1];
+  return Boolean(prefs.python[n]) || Boolean(parte && parte.sabes && prefs.predicciones["py" + n + "_sabes"] === parte.sabes.correcta);
+}
+
+function chipPython(n, corto = false) {
+  const parte = partesPython()[n - 1];
+  if (!parte) return null;
+  return el("a", { class: "chip-python" + (pythonVisto(n) ? " vista" : "") + (corto ? " chip-corto" : ""), href: rutaPython(n),
+    title: corto ? "Python " + n + " · " + sinMarcas(parte.titulo) : null },
+  pythonVisto(n) ? icono("visto") : null, corto ? "Python " + n : ["Python " + n + " · ", rico(parte.titulo)]);
+}
+
 function corridasW01() {
   return estado.corridas.filter((c) => !c.etapa || c.etapa === "W01");
 }
@@ -577,12 +605,18 @@ function pintarNavegacion() {
   const pasos = estado.leccion.preparar.pasos;
   const listos = pasos.filter((_, i) => estadoPaso(i + 1) === "superado").length;
   const mostrarPasos = location.hash.startsWith("#/preparar") || !preparado();
+  const partes = partesPython();
+  const vistasPython = partes.filter((_, i) => pythonVisto(i + 1)).length;
   poner(lateral,
     el("p", { class: "grupo-nav" }, "Antes de empezar"),
     el("ol", null, itemNav("#/preparar", preparado() ? "superado" : listos ? "en_curso" : "prep", "Prepara tu entorno",
       preparado() ? "Listo y conectado" : listos + " de " + pasos.length + " pasos")),
     mostrarPasos ? el("ol", { class: "sub-lista", "aria-label": "Pasos para preparar tu entorno" }, pasos.map((paso, i) =>
       itemNav("#/preparar/" + (i + 1), estadoPaso(i + 1), (i + 1) + " · " + paso.titulo, null, "hijo"))) : null,
+    partes.length ? el("ol", null, itemNav("#/python", vistasPython === partes.length ? "superado" : vistasPython ? "en_curso" : "concepto",
+      "El Python de W01", vistasPython + " de " + partes.length + " partes · a tu ritmo")) : null,
+    partes.length && location.hash.startsWith("#/python") ? el("ol", { class: "sub-lista", "aria-label": "Partes de El Python de W01" },
+      partes.map((p, i) => itemNav(rutaPython(i + 1), pythonVisto(i + 1) ? "visto" : "concepto", (i + 1) + " · " + sinMarcas(p.titulo), null, "hijo"))) : null,
     el("p", { class: "grupo-nav" }, "W01 · El proveedor"),
     el("ol", null,
       itemNav("#/w01", "leccion", "Introducción", "Qué vas a construir"),
@@ -641,8 +675,10 @@ function abrirReinicio() {
 }
 
 // --- Piezas compartidas -----------------------------------------------------------------------------
-function prediccion(clave, datos) {
-  const caja = el("section", { class: "prediccion", "aria-label": "Pregunta de predicción" });
+// Una pregunta de opción múltiple, sin puntaje. etiqueta: qué tipo de pregunta es. alAcertar / alFallar: lo que se muestra
+// después de responder (un nodo). La respuesta elegida se guarda en este navegador para no volver a preguntarla.
+function prediccion(clave, datos, { etiqueta = "Predice antes de seguir", alAcertar = null, alFallar = null, nota = null } = {}) {
+  const caja = el("section", { class: "prediccion", "aria-label": etiqueta });
   function pintar() {
     const elegida = leerPrefs().predicciones[clave];
     const respondida = elegida !== undefined;
@@ -658,12 +694,15 @@ function prediccion(clave, datos) {
       },
     }, el("span", { class: "letra", "aria-hidden": "true" }, "ABC"[i]), el("span", null, rico(texto))));
     poner(caja,
-      el("p", { class: "etiqueta etiqueta-prediccion" }, "Predice antes de seguir"),
+      el("p", { class: "etiqueta etiqueta-prediccion" }, etiqueta),
       el("h2", null, rico(datos.pregunta)),
+      datos.codigo ? bloqueCodigo(datos.codigo.split("\n"), { numeros: false, etiqueta: "Código de la pregunta" }) : null,
+      datos.fuente ? el("p", { class: "nota" }, rico(datos.fuente)) : null,
       el("div", { class: "opciones" }, opciones),
       respondida
-        ? el("p", { class: "explicacion" }, el("strong", null, elegida === datos.correcta ? "Coincide. " : "La respuesta es otra. "), rico(datos.explicacion))
-        : el("p", { class: "nota" }, "Elige una opción. No hay puntaje: sirve para comparar lo que esperabas con lo que pasa."));
+        ? [el("p", { class: "explicacion" }, el("strong", null, elegida === datos.correcta ? "Coincide. " : "La respuesta es otra. "), rico(datos.explicacion)),
+          elegida === datos.correcta ? alAcertar : alFallar]
+        : el("p", { class: "nota" }, nota || "Elige una opción. No hay puntaje: sirve para comparar lo que esperabas con lo que pasa."));
   }
   pintar();
   return caja;
@@ -912,6 +951,10 @@ function paginaIntro() {
       el("h2", null, "Cómo se recorre esta lección"),
       el("ol", { class: "recorrido" }, E.recorrido.map(([t, x], i) => el("li", null, el("span", { class: "recorrido-num" }, String(i + 1)),
         el("strong", null, t), el("span", null, x))))),
+    partesPython().length ? el("section", { class: "seccion" },
+      el("h2", null, "Antes del taller · El Python de W01"),
+      el("p", null, "Cada línea que escribes en W01 junta varias piezas de Python. Míralas una por una antes: cinco partes cortas, cada una con una pregunta para saltarla si ya la sabes."),
+      tarjetasPython()) : null,
     el("section", { class: "seccion" },
       el("h2", null, "Aprende · 6 ideas cortas"),
       el("p", null, "No hace falta saber de APIs, HTTP ni JSON: cada idea parte de un problema y termina en el lugar del código donde la usas."),
@@ -929,7 +972,7 @@ function paginaIntro() {
       el("div", { class: "tarjeta" }, el("h3", null, "Al terminar vas a poder"), el("ul", null, E.objetivos.map((o) => el("li", null, rico(o))))),
       el("div", { class: "tarjeta" }, el("h3", null, "Ya viene preparado"), el("p", null, rico(E.preparado)), el("p", { class: "nota" }, rico(E.fuera)))),
     el("p", { class: "acciones" }, el("a", { class: "boton-principal", href: "#/w01/aprende/1" }, "Empezar: Aprende 1 →")),
-    pieNavegacion(["#/preparar", "Prepara tu entorno"], ["#/w01/aprende/1", "Aprende 1 · " + conceptos()[0].titulo]));
+    pieNavegacion(partesPython().length ? ["#/python", "El Python de W01"] : ["#/preparar", "Prepara tu entorno"], ["#/w01/aprende/1", "Aprende 1 · " + conceptos()[0].titulo]));
   return { titulo: "W01 · " + E.titulo, nodo, refrescar: (cambio) => { if (cambio) retos.pintar(); } };
 }
 
@@ -1005,6 +1048,82 @@ function paginaConcepto(n) {
         : [RUTA_DE_RETO["1.1"], "Construye · W01.1 · " + estado.mapa.retos["1.1"].titulo]));
   enlazarMarcas(nodo);
   return { titulo: "Aprende " + n + " · " + c.titulo, nodo, refrescar: () => {} };
+}
+
+// --- Páginas: El Python de W01 (antes del taller) -----------------------------------------------------------
+function tarjetasPython() {
+  return el("ol", { class: "rejilla-conceptos rejilla-python" }, partesPython().map((p, i) => el("li", null,
+    el("a", { class: "tarjeta-concepto tarjeta-python" + (pythonVisto(i + 1) ? " vista" : ""), href: rutaPython(i + 1) },
+      el("span", { class: "concepto-num" }, String(i + 1)),
+      el("span", { class: "tarjeta-texto" }, el("strong", null, rico(p.titulo)), el("span", { class: "sub" }, rico(p.resumen)),
+        el("span", { class: "sub" }, "Lo usas en " + p.retos.map(nombreReto).join(", "))),
+      pythonVisto(i + 1) ? el("span", { class: "visto" }, icono("visto"), el("span", { class: "solo-lector" }, "vista")) : null))));
+}
+
+function paginaPythonInicio() {
+  const partes = partesPython();
+  const nodo = el("div", { class: "pagina-lectura" },
+    cabecera("Antes del taller · a tu ritmo", "El Python de W01",
+      "Las piezas de Python que usa `provider.py`, una por una, antes de juntarlas en los microdesafíos."),
+    bloque("problema", "Por qué esta parte", null,
+      el("p", { class: "lead" }, rico("En W01 escribes pocas líneas, pero cada una junta varias piezas: la función de un módulo, un argumento con nombre, un `with`, bytes. Si las ves todas por primera vez dentro del microdesafío, son demasiadas a la vez."))),
+    el("section", { class: "seccion" },
+      el("h2", null, "Cómo se recorre cada parte"),
+      el("ol", { class: "recorrido" }, [
+        ["¿Ya lo sabes?", "Una pregunta al principio. Si aciertas, puedes saltar la parte."],
+        ["La idea y un ejemplo resuelto", "con cada paso del ejemplo rotulado."],
+        ["Predice", "qué hace un código parecido, antes de ver la respuesta."],
+        ["Pruébalo", "en tu terminal, si quieres. Es opcional."],
+        ["Código real", "dónde aparece la pieza en tu provider.py."],
+      ].map(([t, x], i) => el("li", null, el("span", { class: "recorrido-num" }, String(i + 1)), el("strong", null, t), el("span", null, x))))),
+    el("section", { class: "seccion" }, el("h2", null, "Las " + partes.length + " partes"), tarjetasPython()),
+    el("p", { class: "nota" }, "Se supone que ya sabes ejecutar Python, editar una función y reconocer listas, diccionarios y JSON: es lo que pide el taller. Esta parte no es un curso de Python: cubre solo lo que usa W01."),
+    el("p", { class: "acciones" }, el("a", { class: "boton-principal", href: rutaPython(1) }, "Empezar: Python 1 →")),
+    pieNavegacion(["#/preparar", "Prepara tu entorno"], [rutaPython(1), "Python 1 · " + sinMarcas(partes[0].titulo)]));
+  return { titulo: "El Python de W01", nodo, refrescar: () => {} };
+}
+
+function paginaPython(n) {
+  const partes = partesPython();
+  const p = partes[n - 1];
+  guardarPrefs({ python: { ...leerPrefs().python, [n]: true } });
+  const puntos = el("ol", { class: "puntos-avance", "aria-label": "Partes de El Python de W01" }, partes.map((x, i) =>
+    el("li", null, el("a", { href: rutaPython(i + 1), class: i + 1 === n ? "actual" : pythonVisto(i + 1) ? "vista" : "",
+      "aria-current": i + 1 === n ? "step" : null, "aria-label": "Python " + (i + 1) + ": " + sinMarcas(x.titulo) }, String(i + 1)))));
+  const siguiente = n < partes.length ? [rutaPython(n + 1), "Python " + (n + 1) + " · " + sinMarcas(partes[n].titulo)] : ["#/w01", "W01 · Introducción"];
+  const nodo = el("div", { class: "pagina-lectura pagina-concepto pagina-python" },
+    el("div", { class: "cabecera-concepto" }, el("p", { class: "antetitulo" }, "El Python de W01 · parte " + n + " de " + partes.length), puntos),
+    el("h1", null, rico(p.titulo)),
+    el("p", { class: "chips" }, el("span", { class: "chips-titulo" }, "Lo usas en:"),
+      p.retos.map((clave) => el("a", { class: "chip-reto", href: RUTA_DE_RETO[clave] }, nombreReto(clave) + " · " + estado.mapa.retos[clave].titulo))),
+    prediccion("py" + n + "_sabes", p.sabes, {
+      etiqueta: "¿Ya lo sabes?",
+      nota: "Una pregunta para saber si necesitas esta parte. No hay puntaje.",
+      alAcertar: el("p", { class: "aviso aviso-exito" }, "Lo sabes: puedes ", el("a", { href: siguiente[0] }, "saltar a " + siguiente[1] + " →"), " o leer la parte igual."),
+      alFallar: el("p", { class: "aviso" }, "Esta parte es para ti: sigue leyendo."),
+    }),
+    bloque("python", "Python · la idea", null, p.idea.map((x) => el("p", null, rico(x)))),
+    bloque("ejemplo", "Ejemplo resuelto", p.ejemplo.titulo,
+      bloqueCodigo(p.ejemplo.codigo.split("\n"), { numeros: false, etiqueta: sinMarcas(p.ejemplo.titulo) }),
+      el("ol", { class: "partes pasos-ejemplo" }, p.ejemplo.pasos.map((x) => el("li", { "data-parte": x.marca, tabindex: "0" }, marca(x.marca),
+        el("span", null, el("strong", null, x.etiqueta), " — ", rico(x.texto))))),
+      el("p", { class: "nota" }, "Cada número une un paso con su línea. Pasa el puntero (o el foco del teclado) por un paso para verla marcada.")),
+    prediccion("py" + n + "_predice", p.predice),
+    bloque("prueba", "Pruébalo · opcional", "En tu terminal",
+      el("p", null, rico(p.prueba.intro)),
+      comando("{python}"),
+      el("p", { class: "codigo-titulo" }, "Escribe"),
+      el("div", { class: "con-copiar" }, bloqueCodigo(p.prueba.lineas.split("\n"), { numeros: false, etiqueta: "Líneas para escribir en Python" }),
+        botonCopiarTexto(p.prueba.lineas, "Copiar")),
+      el("p", { class: "codigo-titulo" }, "Verás"),
+      bloqueCodigo(p.prueba.veras.split("\n"), { numeros: false, etiqueta: "Lo que muestra Python" }),
+      el("p", { class: "nota" }, "Para salir de Python: ", el("code", null, "exit()"), ".")),
+    bloque("aplicacion", "Código real · provider.py", p.en_provider.titulo,
+      bloqueCodigo(p.en_provider.codigo.split("\n"), { numeros: false, etiqueta: "Fragmento de provider.py" }),
+      el("p", null, rico(p.en_provider.texto))),
+    pieNavegacion(n > 1 ? [rutaPython(n - 1), "Python " + (n - 1) + " · " + sinMarcas(partes[n - 2].titulo)] : ["#/python", "El Python de W01"], siguiente));
+  enlazarMarcas(nodo);
+  return { titulo: "Python " + n + " · " + sinMarcas(p.titulo), nodo, refrescar: () => {} };
 }
 
 // --- Página: microdesafío --------------------------------------------------------------------------------
@@ -1894,6 +2013,7 @@ function paginaCierre() {
 function paginaDe(hash) {
   const fijas = {
     "#/preparar": paginaPrepararInicio,
+    "#/python": paginaPythonInicio,
     "#/w01": paginaIntro,
     "#/w01/1": () => paginaReto("1.1"),
     "#/w01/2": () => paginaReto("1.2"),
@@ -1906,6 +2026,8 @@ function paginaDe(hash) {
   if (paso && Number(paso[1]) <= estado.leccion.preparar.pasos.length) return () => paginaPreparar(Number(paso[1]));
   const m = hash.match(/^#\/w01\/aprende\/(\d)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= conceptos().length) return () => paginaConcepto(Number(m[1]));
+  const py = hash.match(/^#\/python\/(\d)$/);
+  if (py && Number(py[1]) >= 1 && Number(py[1]) <= partesPython().length) return () => paginaPython(Number(py[1]));
   return null;
 }
 

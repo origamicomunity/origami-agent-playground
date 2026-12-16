@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "nota": "Contenido de la lección W01. Marcas: `código` y **negrita**. En los ejemplos, ⟨n⟩ al final de una línea la enlaza con la parte n de «Parte por parte». Las plantillas «Con huecos» se comprueban contra checkpoints/w01 (D-84) y los conceptos contra tests/microdesafios.json (D-97). Textos nuevos: esperan aprobación, salvo etapa.pregunta y cierre.conecta, literales de 02.",
+  "version": 4,
+  "nota": "Contenido de la lección W01. Marcas: `código` y **negrita**. En los ejemplos, ⟨n⟩ al final de una línea la enlaza con la parte n de «Parte por parte» (o con el paso n del ejemplo resuelto). Las plantillas «Con huecos» se comprueban contra checkpoints/w01 (D-84), los conceptos contra tests/microdesafios.json (D-97), y los fragmentos de provider.py y las salidas de «Pruébalo» contra el código y un intérprete reales (D-124). Textos nuevos: esperan aprobación, salvo etapa.pregunta y cierre.conecta, literales de 02.",
   "taller": {
     "titulo": "Workshop 01 · Construye un agente sin SDK",
     "pregunta": "¿Qué taller virtual inicial tiene cupo para dos personas y cuesta en total hasta 500 MXN?",
@@ -947,6 +947,370 @@
     {
       "id": "W06",
       "titulo": "La evidencia"
+    }
+  ],
+  "python": [
+    {
+      "id": "funciones",
+      "titulo": "Funciones: reciben, hacen y devuelven",
+      "resumen": "Tus tres regiones viven dentro de funciones. Qué reciben, qué devuelven y por qué importa el nombre de lo que dejas.",
+      "retos": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "sabes": {
+        "pregunta": "¿Cuánto vale `pago` después de estas líneas?",
+        "codigo": "def total(precio, personas):\n    return precio * personas\n\npago = total(250, 2)",
+        "opciones": [
+          "`250`",
+          "`500`",
+          "`None`: la función no devuelve nada."
+        ],
+        "correcta": 1,
+        "explicacion": "`total` recibe 250 y 2, calcula 500 y lo entrega con `return`. Ese valor queda guardado en `pago`."
+      },
+      "idea": [
+        "Una **función** es un bloque de código con nombre. Se define una vez con `def` y se usa (se **llama**) escribiendo su nombre con paréntesis.",
+        "Entre los paréntesis de `def` van los **parámetros**: los datos que recibe. Un parámetro puede traer un valor por defecto, como `tools=None`: si quien llama no lo pasa, vale `None`, que en Python significa «nada».",
+        "`return` entrega un resultado a quien llamó y termina la función. Una función sin `return` devuelve `None`. Cada línea puede usar lo que crearon las de arriba: por eso importa el **nombre** de lo que dejas en tu región."
+      ],
+      "ejemplo": {
+        "titulo": "Una función, paso a paso",
+        "codigo": "def saludo(nombre, signo=\"!\"):  ⟨1⟩\n    texto = \"Hola, \" + nombre + signo  ⟨2⟩\n    return texto  ⟨3⟩\n\nmensaje = saludo(\"Ana\")  ⟨4⟩",
+        "pasos": [
+          {
+            "marca": "1",
+            "etiqueta": "Define",
+            "texto": "`def`, el nombre y los parámetros. `signo` vale `\"!\"` si nadie lo pasa."
+          },
+          {
+            "marca": "2",
+            "etiqueta": "Calcula",
+            "texto": "Usa lo que recibió para crear un valor nuevo y lo guarda en `texto`."
+          },
+          {
+            "marca": "3",
+            "etiqueta": "Devuelve",
+            "texto": "`return texto` entrega el resultado y termina la función."
+          },
+          {
+            "marca": "4",
+            "etiqueta": "Llama y guarda",
+            "texto": "Afuera, `saludo(\"Ana\")` ejecuta la función. Lo que devuelve, `\"Hola, Ana!\"`, queda en `mensaje`."
+          }
+        ]
+      },
+      "predice": {
+        "pregunta": "¿Qué vale `x`?",
+        "codigo": "def doble(n):\n    resultado = n * 2\n\nx = doble(4)",
+        "opciones": [
+          "`8`",
+          "`None`",
+          "Un error"
+        ],
+        "correcta": 1,
+        "explicacion": "`doble` calcula 8, pero no lo entrega: falta `return resultado`. Sin `return`, la función devuelve `None`. El valor existía dentro de la función y se perdió al salir."
+      },
+      "prueba": {
+        "intro": "Abre Python en tu terminal (aparece `>>>`), escribe cada línea y pulsa Enter. Después de la línea con `return`, pulsa Enter otra vez en la línea vacía: así se cierra la función.",
+        "lineas": "def saludo(nombre, signo=\"!\"):\n    return \"Hola, \" + nombre + signo\n\nsaludo(\"Ana\")\nsaludo(\"Ana\", \"?\")",
+        "veras": "'Hola, Ana!'\n'Hola, Ana?'"
+      },
+      "en_provider": {
+        "titulo": "`construir_payload()`, en `provider.py` (fragmento)",
+        "codigo": "def construir_payload(messages, tools=None):\n    cfg = configuracion()\n    # >>> TODO W01: …\n    # <<< TODO W01\n    …\n    payload[\"provider\"] = {\"require_parameters\": True}\n    return payload",
+        "texto": "Recibe la lista `messages` y, si hace falta, `tools` (vale `None` si nadie la pasa). Llama a `configuracion()` y guarda lo que devuelve en `cfg`. Al final devuelve `payload`: por eso tu región de W01.1 tiene que **crear** una variable con ese nombre exacto."
+      }
+    },
+    {
+      "id": "diccionarios",
+      "titulo": "Diccionarios y listas, uno dentro de otro",
+      "resumen": "Cómo crear un diccionario y cómo leer un dato que está varios niveles adentro. Así se lee la respuesta de cualquier API de IA.",
+      "retos": [
+        "1.1",
+        "1.3"
+      ],
+      "sabes": {
+        "pregunta": "¿Qué devuelve `pedido[\"items\"][0][\"precio\"]`?",
+        "codigo": "pedido = {\n    \"cliente\": \"Ana\",\n    \"items\": [{\"nombre\": \"café\", \"precio\": 40}],\n}",
+        "opciones": [
+          "`40`",
+          "`{\"nombre\": \"café\", \"precio\": 40}`",
+          "Un error: `precio` no es una clave de `pedido`."
+        ],
+        "correcta": 0,
+        "explicacion": "Se lee de izquierda a derecha: `pedido[\"items\"]` es la lista, `[0]` su primer elemento (un diccionario) y `[\"precio\"]` el valor que hay dentro: `40`."
+      },
+      "idea": [
+        "Un **diccionario** guarda pares **clave: valor** entre llaves. Lo creas escribiendo los pares separados por comas: `{\"cliente\": \"Ana\", \"total\": 40}`. Un valor puede ser un texto, un número, una variable, una lista u otro diccionario.",
+        "Una **lista** guarda valores en orden, entre corchetes. Se lee por posición y la primera es la `0`.",
+        "Para leer un dato que está adentro, encadenas corchetes de izquierda a derecha: cada uno entra un nivel. `pedido[\"items\"][0][\"precio\"]` se lee: de `pedido`, la clave `items`; de esa lista, la posición 0; de ese diccionario, la clave `precio`.",
+        "Si la clave no existe, `pedido[\"propina\"]` se detiene con `KeyError`. `pedido.get(\"propina\")` devuelve `None` en su lugar: úsalo para datos que pueden faltar."
+      ],
+      "ejemplo": {
+        "titulo": "Leer un pedido y armar un resumen",
+        "codigo": "pedido = {\"cliente\": \"Ana\", \"items\": [{\"nombre\": \"café\", \"precio\": 40}]}  ⟨1⟩\nprimero = pedido[\"items\"][0]  ⟨2⟩\nprecio = primero[\"precio\"]  ⟨3⟩\npropina = pedido.get(\"propina\")  ⟨4⟩\nresumen = {\"cliente\": pedido[\"cliente\"], \"precio\": precio, \"propina\": propina}  ⟨5⟩",
+        "pasos": [
+          {
+            "marca": "1",
+            "etiqueta": "Crea",
+            "texto": "Un diccionario con dos claves. El valor de `items` es una lista con un diccionario adentro."
+          },
+          {
+            "marca": "2",
+            "etiqueta": "Entra",
+            "texto": "`pedido[\"items\"]` es la lista y `[0]` su primer elemento."
+          },
+          {
+            "marca": "3",
+            "etiqueta": "Lee",
+            "texto": "Del diccionario de adentro, el valor de la clave `precio`: `40`."
+          },
+          {
+            "marca": "4",
+            "etiqueta": "Lee lo que puede faltar",
+            "texto": "`pedido` no tiene `propina`: `.get` devuelve `None` en vez de detenerse."
+          },
+          {
+            "marca": "5",
+            "etiqueta": "Arma uno nuevo",
+            "texto": "Un diccionario nuevo con lo que leíste. Las claves las eliges tú; los valores salen de las variables."
+          }
+        ]
+      },
+      "predice": {
+        "pregunta": "¿Qué devuelve `datos[\"opciones\"][1][\"texto\"]`?",
+        "codigo": "datos = {\"opciones\": [{\"texto\": \"sí\"}, {\"texto\": \"no\"}]}",
+        "opciones": [
+          "`\"sí\"`",
+          "`\"no\"`",
+          "Un error: no hay posición 1."
+        ],
+        "correcta": 1,
+        "explicacion": "Las posiciones empiezan en 0: `[0]` es el primer diccionario y `[1]` el segundo, cuyo `texto` es `\"no\"`."
+      },
+      "prueba": {
+        "intro": "Abre Python en tu terminal, escribe cada línea y pulsa Enter. La última falla a propósito.",
+        "lineas": "pedido = {\"cliente\": \"Ana\", \"items\": [{\"nombre\": \"café\", \"precio\": 40}]}\npedido[\"items\"][0][\"precio\"]\nprint(pedido.get(\"propina\"))\npedido[\"propina\"]",
+        "veras": "40\nNone\nTraceback (most recent call last):\n  …\nKeyError: 'propina'"
+      },
+      "en_provider": {
+        "titulo": "Lo que lee `request()`, en `provider.py` (fragmento)",
+        "codigo": "opcion = respuesta[\"choices\"][0]\nresultado[\"meta\"] = {\n    \"provider\": respuesta.get(\"provider\"),\n    \"model\": respuesta.get(\"model\"),\n    \"native_finish_reason\": opcion.get(\"native_finish_reason\"),\n}",
+        "texto": "Ya viene escrito y lee la respuesta del proveedor: entra a `choices`, toma la posición 0 y usa `.get` para lo que puede faltar. Después agrega un diccionario nuevo bajo la clave `meta`. Tu región de W01.3 lee igual `message`, `finish_reason` y `usage`; la de W01.1 crea un diccionario nuevo."
+      }
+    },
+    {
+      "id": "punto",
+      "titulo": "Módulos, objetos y métodos: qué significa el punto",
+      "resumen": "`urllib.request.urlopen(solicitud, timeout=TIMEOUT_S)` en piezas: módulo, función y argumento con nombre. Y qué es un método.",
+      "retos": [
+        "1.2"
+      ],
+      "sabes": {
+        "pregunta": "En `urllib.request.urlopen(solicitud, timeout=15)`, ¿qué es `timeout=15`?",
+        "opciones": [
+          "Un argumento con nombre: le dice a `urlopen` cuántos segundos esperar como máximo.",
+          "Una variable nueva llamada `timeout`.",
+          "Una comparación: pregunta si `timeout` vale 15."
+        ],
+        "correcta": 0,
+        "explicacion": "Dentro de los paréntesis de una llamada, `nombre=valor` pasa un argumento con nombre. No crea una variable: le dice a la función qué valor usar para ese parámetro."
+      },
+      "idea": [
+        "Un **módulo** es un archivo de Python con funciones listas para usar. `import json` lo trae, y `json.dumps(...)` usa la función `dumps` que vive dentro de `json`. El punto se lee «de adentro de»: `json.dumps` es «`dumps`, de adentro de `json`».",
+        "Un módulo puede tener otros adentro: `urllib.request.urlopen` es la función `urlopen`, del módulo `request`, que está dentro de `urllib`. Todos vienen con Python: no se instala nada.",
+        "Un **objeto** es un valor que trae sus propias funciones, llamadas **métodos**. `\"ñ\".encode(\"utf-8\")` llama al método `encode` del texto `\"ñ\"`. Aquí el punto une el valor con su método.",
+        "Al llamar, los argumentos van **por posición**, como en `round(3.14159, 2)`, o **con nombre**, como en `round(3.14159, ndigits=2)`. Con nombre se lee qué es cada valor."
+      ],
+      "ejemplo": {
+        "titulo": "Del diccionario a los bytes",
+        "codigo": "import json  ⟨1⟩\ntexto = json.dumps({\"model\": \"m\"})  ⟨2⟩\ndatos = texto.encode(\"utf-8\")  ⟨3⟩\ncorto = round(3.14159, ndigits=2)  ⟨4⟩",
+        "pasos": [
+          {
+            "marca": "1",
+            "etiqueta": "Trae el módulo",
+            "texto": "`import json` deja disponible el módulo `json`."
+          },
+          {
+            "marca": "2",
+            "etiqueta": "Usa una función del módulo",
+            "texto": "`json.dumps` convierte el diccionario en texto JSON: `'{\"model\": \"m\"}'`."
+          },
+          {
+            "marca": "3",
+            "etiqueta": "Llama a un método",
+            "texto": "`encode` es un método del texto: lo convierte en bytes."
+          },
+          {
+            "marca": "4",
+            "etiqueta": "Pasa un argumento con nombre",
+            "texto": "`ndigits=2` dice cuántos decimales quieres: `3.14`."
+          }
+        ]
+      },
+      "predice": {
+        "pregunta": "¿Qué vale `nombre`?",
+        "codigo": "nombre = \"  Ana  \".strip().upper()",
+        "opciones": [
+          "`\"ANA\"`",
+          "`\"  ANA  \"`",
+          "Un error: no se pueden poner dos métodos seguidos."
+        ],
+        "correcta": 0,
+        "explicacion": "Se lee de izquierda a derecha: `strip()` devuelve `\"Ana\"`, sin espacios, y sobre ese resultado `upper()` devuelve `\"ANA\"`. Cada método se aplica a lo que tiene a su izquierda. `json.dumps(payload).encode(\"utf-8\")`, en `provider.py`, funciona igual."
+      },
+      "prueba": {
+        "intro": "Abre Python en tu terminal, escribe cada línea y pulsa Enter. La `b` delante de las comillas indica bytes (parte 4).",
+        "lineas": "import json\ntexto = json.dumps({\"model\": \"m\"})\ntexto\ntexto.encode(\"utf-8\")\nround(3.14159, ndigits=2)",
+        "veras": "'{\"model\": \"m\"}'\nb'{\"model\": \"m\"}'\n3.14"
+      },
+      "en_provider": {
+        "titulo": "`preparar_solicitud()`, en `provider.py` (fragmento)",
+        "codigo": "return urllib.request.Request(\n    ENDPOINT,\n    data=json.dumps(payload).encode(\"utf-8\"),\n    method=\"POST\",\n    headers={\"Authorization\": \"Bearer \" + cfg[\"clave\"], \"Content-Type\": \"application/json\"},\n)",
+        "texto": "Viene preparada. `urllib.request.Request` arma la petición: la dirección va por posición y lo demás con nombre (`data=`, `method=`, `headers=`). En `data`, `json.dumps(payload)` convierte tu payload en texto y `.encode(\"utf-8\")` en bytes. En W01.2 llamas a otra función del mismo módulo, `urllib.request.urlopen`, con un argumento con nombre: `timeout=`."
+      }
+    },
+    {
+      "id": "with",
+      "titulo": "`with`, sangría y bytes",
+      "resumen": "Abrir algo, usarlo y cerrarlo sin olvidarte. Cómo `with … as` nombra lo que abre y por qué de la red llegan bytes.",
+      "retos": [
+        "1.2"
+      ],
+      "sabes": {
+        "pregunta": "¿Qué hace `as archivo` en este código?",
+        "codigo": "with open(\"catalog.json\", \"rb\") as archivo:\n    inicio = archivo.read(20)",
+        "opciones": [
+          "Le pone el nombre `archivo` a lo que abrió `open`, para usarlo dentro del bloque.",
+          "Hace una copia del archivo.",
+          "Cierra el archivo."
+        ],
+        "correcta": 0,
+        "explicacion": "`with … as nombre:` abre algo y le pone ese nombre. El bloque de adentro lo usa y, cuando el bloque termina, `with` lo cierra solo."
+      },
+      "idea": [
+        "Algunas cosas se abren, se usan y se tienen que cerrar: un archivo, una conexión con un proveedor. `with` hace las tres: abre, te deja usar lo abierto en el bloque de adentro y lo cierra al salir, aunque ocurra un error.",
+        "`with algo() as nombre:` guarda lo abierto en `nombre`. Ese nombre lo crea el `with`: si escribes solo `algo()`, lo abierto se queda sin nombre y la línea siguiente no puede usarlo.",
+        "El bloque de adentro se marca con **sangría**: 4 espacios más que la línea del `with`, que termina en dos puntos. Cuando una línea vuelve a la sangría anterior, el bloque terminó y lo abierto ya está cerrado.",
+        "Por la red no viaja texto sino **bytes**. `read(n)` devuelve bytes, como máximo `n`. Un carácter puede ocupar más de un byte: `\"ñ\".encode(\"utf-8\")` son 2. `.decode(\"utf-8\")` convierte bytes en texto."
+      ],
+      "ejemplo": {
+        "titulo": "Leer el principio de un archivo",
+        "codigo": "with open(\"catalog.json\", \"rb\") as archivo:  ⟨1⟩\n    inicio = archivo.read(20)  ⟨2⟩\nprint(len(inicio))  ⟨3⟩\ntexto = inicio.decode(\"utf-8\")  ⟨4⟩",
+        "pasos": [
+          {
+            "marca": "1",
+            "etiqueta": "Abre y nombra",
+            "texto": "`open` abre el archivo en modo bytes (`\"rb\"`) y `as archivo` le pone nombre. La línea termina en dos puntos."
+          },
+          {
+            "marca": "2",
+            "etiqueta": "Usa lo abierto",
+            "texto": "Con 4 espacios más, está dentro del `with`. `archivo.read(20)` lee como máximo 20 bytes y los deja en `inicio`."
+          },
+          {
+            "marca": "3",
+            "etiqueta": "Sale del bloque",
+            "texto": "La sangría vuelve atrás: el archivo ya se cerró. `inicio` sigue existiendo, con sus 20 bytes."
+          },
+          {
+            "marca": "4",
+            "etiqueta": "De bytes a texto",
+            "texto": "`decode(\"utf-8\")` convierte los bytes en texto."
+          }
+        ]
+      },
+      "predice": {
+        "pregunta": "¿Qué dice Python en la segunda línea?",
+        "codigo": "open(\"catalog.json\", \"rb\")\ninicio = archivo.read(20)",
+        "opciones": [
+          "Nada: lee 20 bytes.",
+          "`NameError: name 'archivo' is not defined`",
+          "Lee el archivo entero."
+        ],
+        "correcta": 1,
+        "explicacion": "La primera línea abre el archivo, pero nadie le puso nombre. El nombre `archivo` solo existe si lo crea `with open(…) as archivo:`. Es el error más frecuente en W01.2: escribir `respuesta.read(…)` sin el `with … as respuesta:` que crea `respuesta`."
+      },
+      "prueba": {
+        "intro": "Abre Python **desde la carpeta del repositorio**: ahí está `catalog.json`. Después de la línea con sangría, pulsa Enter otra vez en la línea vacía para cerrar el `with`. La última línea falla a propósito.",
+        "lineas": "with open(\"catalog.json\", \"rb\") as archivo:\n    inicio = archivo.read(20)\n\ninicio\ninicio.decode(\"utf-8\")\n\"ñ\".encode(\"utf-8\")\narchivo.read(5)",
+        "veras": "b'[\\n  {\"id\": \"T01\", \"n'\n'[\\n  {\"id\": \"T01\", \"n'\nb'\\xc3\\xb1'\nTraceback (most recent call last):\n  …\nValueError: read of closed file"
+      },
+      "en_provider": {
+        "titulo": "Alrededor de tu región, en `enviar()` (fragmento)",
+        "codigo": "solicitud = preparar_solicitud(payload)\ntry:\n    # >>> TODO W01: …\n    # <<< TODO W01\nexcept urllib.error.HTTPError as error:\n    …\nif len(cuerpo) > MAX_BYTES:\n    …\nreturn json.loads(cuerpo.decode(\"utf-8\"))",
+        "texto": "Tu región de W01.2 abre la conexión con `with`, como el archivo del ejemplo, y deja los bytes en `cuerpo`. Va dentro del `try`: por eso empieza con 8 espacios y lo de adentro de tu `with` lleva 12. Debajo, el código preparado revisa el tamaño, convierte los bytes en texto con `decode` y el texto en diccionario con `json.loads`."
+      }
+    },
+    {
+      "id": "excepciones",
+      "titulo": "Excepciones y el marcador de tu región",
+      "resumen": "Qué hacen `raise` y `try`/`except`, y por qué la línea `raise NotImplementedError(...)` se reemplaza en vez de quedar debajo de tu código.",
+      "retos": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "sabes": {
+        "pregunta": "¿Qué pasa al llamar `armar()`?",
+        "codigo": "def armar():\n    resultado = {\"listo\": True}\n    raise NotImplementedError(\"TODO\")\n    return resultado",
+        "opciones": [
+          "Devuelve `{\"listo\": True}`.",
+          "Se detiene en el `raise` con `NotImplementedError`: el `return` nunca corre.",
+          "Python ignora el `raise` porque arriba ya hay código."
+        ],
+        "correcta": 1,
+        "explicacion": "`raise` detiene la función en esa línea. Que haya código arriba no cambia nada: el `return` de abajo no llega a correr. Por eso, en tus regiones, tu código **reemplaza** la línea `raise NotImplementedError(...)`."
+      },
+      "idea": [
+        "Una **excepción** es como Python avisa que algo salió mal: corta lo que estaba haciendo y sube a quien llamó, y a quien llamó a ese, hasta que alguien la atrapa. Si nadie la atrapa, el programa se detiene y muestra el error con el camino que recorrió, el *traceback*.",
+        "`raise` lanza una excepción a propósito. Tus regiones traen `raise NotImplementedError(\"TODO W01: …\")`: es un **marcador** que dice «aquí falta código». Tu código va en su lugar; si lo dejas debajo de tu código, la función se sigue deteniendo ahí.",
+        "`try:` vigila un bloque y `except Tipo:` dice qué hacer si en ese bloque aparece una excepción de ese tipo. En `enviar()` ya está escrito: convierte cada fallo de red en un `ErrorProveedor` con un mensaje claro. En W01 no escribes ningún `try`."
+      ],
+      "ejemplo": {
+        "titulo": "Lanzar y atrapar",
+        "codigo": "def dividir(a, b):\n    if b == 0:\n        raise ValueError(\"b no puede ser 0\")  ⟨1⟩\n    return a / b\n\ntry:\n    dividir(10, 0)  ⟨2⟩\nexcept ValueError as error:\n    print(\"No se pudo:\", error)  ⟨3⟩",
+        "pasos": [
+          {
+            "marca": "1",
+            "etiqueta": "Lanza",
+            "texto": "Si `b` es 0, `raise` corta la función con un `ValueError` y su mensaje. El `return` no corre."
+          },
+          {
+            "marca": "2",
+            "etiqueta": "Intenta",
+            "texto": "La llamada va dentro de `try`: si falla, Python busca un `except` del mismo tipo."
+          },
+          {
+            "marca": "3",
+            "etiqueta": "Atrapa y responde",
+            "texto": "`except ValueError` la atrapa y el programa sigue: imprime `No se pudo: b no puede ser 0`."
+          }
+        ]
+      },
+      "predice": {
+        "pregunta": "¿Qué vale `numero` al final?",
+        "codigo": "try:\n    numero = int(\"doce\")\nexcept ValueError:\n    numero = 0",
+        "opciones": [
+          "`12`",
+          "`0`",
+          "Nada: el programa se detiene con un error."
+        ],
+        "correcta": 1,
+        "explicacion": "`int(\"doce\")` no puede convertir ese texto y lanza `ValueError`. El `except ValueError` lo atrapa y guarda `0`. Sin el `try`, el programa se habría detenido."
+      },
+      "prueba": {
+        "intro": "Abre Python en tu terminal y escribe cada línea. La primera falla a propósito. Después de `numero = 0`, pulsa Enter otra vez en la línea vacía para cerrar el `try`.",
+        "lineas": "int(\"doce\")\ntry:\n    numero = int(\"doce\")\nexcept ValueError:\n    numero = 0\n\nnumero",
+        "veras": "Traceback (most recent call last):\n  …\nValueError: invalid literal for int() with base 10: 'doce'\n0"
+      },
+      "en_provider": {
+        "titulo": "Tu región al clonar, en `enviar()` (fragmento)",
+        "codigo": "try:\n    # >>> TODO W01: …\n    raise NotImplementedError(\"TODO W01: completa la parte marcada en enviar\")\n    # <<< TODO W01\nexcept urllib.error.HTTPError as error:\n    raise _error_http(error) from None",
+        "texto": "Así llega tu región: el marcador entre las dos marcas. Cuando escribas tu código, **borra la línea del `raise`**: tu código ocupa su lugar. El `except` de abajo ya está escrito: si el proveedor responde con un error HTTP, lo convierte en un `ErrorProveedor` (`from None` solo acorta el mensaje de error)."
+      }
     }
   ]
 }
