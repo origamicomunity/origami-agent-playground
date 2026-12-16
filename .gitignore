@@ -1,0 +1,30 @@
+# Build (se genera con npm run build; Vercel lo genera en cada despliegue)
+dist/
+
+# Vercel CLI (proyecto vinculado, salida de vercel build)
+.vercel/
+
+# Variables locales: nunca en Git
+.env
+.env.*
+!.env.example
+
+# Dependencias (este proyecto no tiene, pero por si acaso)
+node_modules/
+
+# Restos de Python si alguien corre aquí el repositorio de ejercicios
+.origami/
+.respaldos/
+.venv/
+__pycache__/
+*.pyc
+
+# Capturas y salidas de las pruebas de navegador
+capturas/
+*.log
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
