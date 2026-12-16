@@ -1022,6 +1022,51 @@ function filaFallo(fila) {
     concepto ? el("p", { class: "fallo-concepto" }, concepto) : null);
 }
 
+// Varias comprobaciones pueden fallar por la misma causa (por ejemplo, un nombre que no existe): se muestra una vez (D-121).
+function gruposDeFallas(malas) {
+  const grupos = [];
+  for (const f of malas) {
+    const clave = (f.explicacion || "") + "|" + (f.donde ? f.donde.archivo + ":" + f.donde.linea : "");
+    const grupo = grupos.find((g) => g.clave === clave);
+    if (grupo) grupo.filas.push(f);
+    else grupos.push({ clave, filas: [f] });
+  }
+  return grupos;
+}
+
+function filaCausa(grupo, i, total) {
+  const f = grupo.filas[0];
+  if (grupo.filas.length === 1 && total === 1) return filaFallo(f);
+  const concepto = f.concepto ? enlaceConcepto(f.concepto, "Repasa: ") : null;
+  return el("li", { class: "fallo" },
+    el("p", { class: "fallo-titulo" }, el("span", { class: "marca-mal", "aria-label": "falla" }, "✗"),
+      el("span", null, el("span", { class: "fallo-etiqueta" }, total > 1 ? "Causa " + (i + 1) + " de " + total : "Una causa"),
+        grupo.filas.length > 1 ? "Hace fallar " + grupo.filas.length + " comprobaciones:" : f.que)),
+    grupo.filas.length > 1 ? el("ul", { class: "afectadas" }, grupo.filas.map((x) => el("li", null, x.que))) : null,
+    el("dl", { class: "fallo-detalle" },
+      el("dt", null, "Ocurrió"), el("dd", null, f.explicacion || "La prueba no pasó."),
+      f.donde ? [el("dt", null, "Dónde"), el("dd", null, f.donde.archivo + ", línea " + f.donde.linea + ", en " + f.donde.funcion + "(): ",
+        el("code", null, f.donde.codigo || ""))] : null,
+      f.si_falla ? [el("dt", null, "Prueba esto"), el("dd", null, f.si_falla)] : null),
+    concepto ? el("p", { class: "fallo-concepto" }, concepto) : null);
+}
+
+// Qué cambió desde la comprobación anterior de este microdesafío (lo calcula la terminal, no esta página).
+function cambioDesdeAntes(ultimo) {
+  const antes = ultimo.antes;
+  if (!antes || antes.total == null) return null;
+  const c = ultimo.cambios || {};
+  if (antes.pasan === ultimo.pasan && !(c.ahora_pasan || []).length && !(c.dejaron || []).length) return null; // Nada cambió.
+  return el("div", { class: "cambio" },
+    el("p", null, el("strong", null, "Desde tu comprobación anterior: "), antes.pasan + " de " + antes.total + " → " + (ultimo.pasan ?? 0) + " de " + (ultimo.total ?? 0) + "."),
+    lista("cambio-bien", "✓ Ahora pasa", c.ahora_pasan), lista("cambio-mal", "✗ Dejó de pasar", c.dejaron));
+  // Hasta dos se nombran; más, solo se cuentan (la lista completa está en las comprobaciones).
+  function lista(clase, titulo, cuales) {
+    if (!(cuales || []).length) return null;
+    return el("p", { class: clase }, titulo + ": " + (cuales.length > 2 ? cuales.length + " comprobaciones" : cuales.join(" · ")));
+  }
+}
+
 function sinConexionPanel(que) {
   return [el("p", { class: "veredicto espera" }, FASES[conexion.fase][1]),
     el("p", { class: "panel-texto" }, "Para ver " + que + ", esta página necesita tu servidor local. ", el("a", { href: "#/preparar/7" }, "Ver la conexión →"))];
@@ -1079,9 +1124,13 @@ function pintarResultado(zona, clave) {
         : "✗ Todavía no: " + buenas.length + " de " + evidencia.length + " comprobaciones pasan"));
     partes.push(el("div", { class: "medidor", "aria-hidden": "true" },
       evidencia.map((f) => el("span", { class: f.ok ? "ok" : "mal" }))));
+    partes.push(cambioDesdeAntes(ultimo));
     if (malas.length) {
-      partes.push(el("p", { class: "titulo-grupo" }, "Lo que falta corregir · " + malas.length));
-      partes.push(el("ul", { class: "lista-fallos" }, malas.map(filaFallo)));
+      const grupos = gruposDeFallas(malas);
+      partes.push(el("p", { class: "titulo-grupo" }, grupos.length === 1
+        ? "Lo que falta corregir · " + (malas.length === 1 ? "1 comprobación" : "una causa, " + malas.length + " comprobaciones")
+        : "Lo que falta corregir · " + grupos.length + " causas · empieza por la 1"));
+      partes.push(el("ul", { class: "lista-fallos" }, grupos.map((g, i) => filaCausa(g, i, grupos.length))));
     }
     if (buenas.length) {
       const lista = el("ul", { class: "resultado-lista" }, buenas.map((f) => el("li", { class: "ok" },

@@ -158,6 +158,12 @@ button:disabled { opacity: .5; cursor: default; }
 .etiqueta-aplicacion { color: var(--python); background: var(--python-suave); }
 .etiqueta-turno { color: var(--usuario); background: var(--usuario-suave); }
 .etiqueta-prediccion { color: var(--modelo); background: var(--modelo-suave); }
+.afectadas { margin: 0 0 .5rem 1.6rem; padding-left: 1rem; font-size: .84rem; }
+.afectadas li { margin: .1rem 0; }
+.cambio { font-size: .84rem; margin: .5rem 0 .7rem; padding: .45rem .6rem; border-radius: 8px; background: var(--arena-suave); border: 1px solid var(--linea); }
+.cambio p { margin: .1rem 0 !important; }
+.cambio-bien { color: var(--exito); }
+.cambio-mal { color: var(--error); }
 .bloque-problema { background: var(--terracota-suave); border-color: #EBD3C7; }
 .bloque-problema .lead { color: var(--tinta); margin: 0; }
 .bloque-turno { border: 1.5px solid #B9CDE4; box-shadow: inset 4px 0 0 var(--usuario); }
