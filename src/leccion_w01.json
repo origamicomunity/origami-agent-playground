@@ -1,0 +1,952 @@
+{
+  "version": 3,
+  "nota": "Contenido de la lección W01. Marcas: `código` y **negrita**. En los ejemplos, ⟨n⟩ al final de una línea la enlaza con la parte n de «Parte por parte». Las plantillas «Con huecos» se comprueban contra checkpoints/w01 (D-84) y los conceptos contra tests/microdesafios.json (D-97). Textos nuevos: esperan aprobación, salvo etapa.pregunta y cierre.conecta, literales de 02.",
+  "taller": {
+    "titulo": "Workshop 01 · Construye un agente sin SDK",
+    "pregunta": "¿Qué taller virtual inicial tiene cupo para dos personas y cuesta en total hasta 500 MXN?",
+    "tesis": "El modelo propone · Python ejecuta · la aplicación conserva el contexto y controla el ciclo · un verificador comprueba."
+  },
+  "preparar": {
+    "titulo": "Prepara tu entorno",
+    "subtitulo": "Siete pasos, una sola vez. Al final, esta página y tu terminal quedan conectadas.",
+    "como": [
+      "**Esta página** explica, muestra tu código y lo que dijo tu terminal. No ejecuta nada.",
+      "**Tu editor** (VS Code o el que prefieras) es donde escribes el código real, en tus archivos.",
+      "**Tu terminal** comprueba tu código y ejecuta al agente. Lo que hace aparece aquí solo."
+    ],
+    "pasos": [
+      {
+        "titulo": "Requisitos",
+        "lead": "Necesitas tres programas: **Python 3.11 o más nuevo**, **Git** y un **editor de código** (VS Code o el que prefieras). Abre una terminal y comprueba que están.",
+        "comandos": [
+          {
+            "cmd": "{python} --version",
+            "que": "Python ejecuta el agente y las comprobaciones. Debe decir 3.11 o un número mayor."
+          },
+          {
+            "cmd": "git --version",
+            "que": "Git descarga (clona) el repositorio del taller."
+          },
+          {
+            "cmd": "code --version",
+            "que": "Opcional: comprueba que la terminal puede abrir VS Code. Si usas otro editor, sáltalo."
+          }
+        ],
+        "espera": "Python 3.11.x (o 3.12, 3.13…) · git version 2.x",
+        "notas": {
+          "mac": "Si `python3` no existe o dice 3.9, instala Python desde python.org. Si `git --version` te ofrece instalar las «herramientas de línea de comandos», acepta: así se instala Git. Para que `code` funcione, en VS Code: Cmd+Shift+P → «Shell Command: Install 'code' command in PATH».",
+          "windows": "Usa `py -3`, el lanzador que instala python.org. Si `py` no existe, instala Python desde python.org. Git se instala desde git-scm.com. VS Code agrega `code` al instalarlo (abre una terminal nueva después).",
+          "linux": "Usa `python3`. Algunas distribuciones traen una versión anterior a 3.11: mira el número. Si falta algo, instálalo con el gestor de paquetes de tu distribución."
+        },
+        "problemas": [
+          {
+            "si": "«command not found» o «no se reconoce como comando»",
+            "haz": "Ese programa no está instalado o la terminal no lo encuentra. Instálalo y abre una terminal nueva."
+          },
+          {
+            "si": "Python 3.10 o anterior",
+            "haz": "Instala una versión más nueva desde python.org. Puedes tener varias a la vez."
+          }
+        ]
+      },
+      {
+        "titulo": "Obtener el repositorio",
+        "lead": "El repositorio **{repo_nombre}** tiene el código del agente que vas a completar, las pruebas de cada microdesafío y `comprobar.py`, la herramienta que usas en la terminal. Lo descargas una vez y trabajas en tu copia.",
+        "comandos": [
+          {
+            "cmd": "git clone {repo_url}",
+            "que": "Crea la carpeta {repo_nombre} con todo el proyecto, dentro de la carpeta donde está tu terminal (por ejemplo, Documentos)."
+          }
+        ],
+        "espera": "Cloning into '{repo_nombre}'... y termina sin errores.",
+        "alternativa": "¿Sin Git? En la página del repositorio, botón «Code» → «Download ZIP», y descomprímelo donde quieras trabajar.",
+        "problemas": [
+          {
+            "si": "«Repository not found» o te pide usuario y contraseña",
+            "haz": "Revisa que copiaste la dirección completa. Si el repositorio es privado, pide acceso a quien facilita."
+          },
+          {
+            "si": "«destination path already exists»",
+            "haz": "Ya lo descargaste antes en esa carpeta: usa esa copia o borra la carpeta y vuelve a clonar."
+          }
+        ]
+      },
+      {
+        "titulo": "Abrir el proyecto",
+        "lead": "Entra en la carpeta y ábrela en tu editor. Desde ahora, **todos los comandos del taller se ejecutan dentro de esa carpeta**.",
+        "comandos": [
+          {
+            "cmd": "cd {repo_nombre}",
+            "que": "`cd` («change directory») mueve tu terminal a la carpeta del proyecto."
+          },
+          {
+            "cmd": "code .",
+            "que": "Abre en VS Code la carpeta actual: el punto significa «aquí». Si `code` no existe, abre VS Code y usa Archivo → Abrir carpeta."
+          }
+        ],
+        "espera": "VS Code muestra a la izquierda agent.py, comprobar.py, provider.py y las carpetas del proyecto.",
+        "notas": {
+          "todos": "En W01 vas a tocar un solo archivo: `provider.py`. El resto ya está preparado."
+        },
+        "problemas": [
+          {
+            "si": "«No such file or directory» al hacer cd",
+            "haz": "Tu terminal no está donde descargaste el repositorio. Escribe `cd ` (con espacio), arrastra la carpeta a la terminal y presiona Enter."
+          }
+        ]
+      },
+      {
+        "titulo": "Dependencias",
+        "lead": "**No hay nada que instalar.** El taller usa solo la biblioteca estándar de Python, a propósito: así ves todo el mecanismo del agente, sin librerías que lo escondan. No ejecutes `pip install`.",
+        "opcional": {
+          "titulo": "Opcional · entorno virtual",
+          "texto": "Si tu organización lo pide o lo usas por costumbre, puedes trabajar dentro de un entorno virtual. No cambia nada del taller.",
+          "comandos": {
+            "mac": [
+              {
+                "cmd": "python3 -m venv .venv",
+                "que": "Crea el entorno en la carpeta .venv (no va a Git)."
+              },
+              {
+                "cmd": "source .venv/bin/activate",
+                "que": "Lo activa en esta terminal: verás (.venv) al principio de la línea."
+              }
+            ],
+            "linux": [
+              {
+                "cmd": "python3 -m venv .venv",
+                "que": "Crea el entorno en la carpeta .venv (no va a Git). En Debian y Ubuntu puede pedirte el paquete python3-venv."
+              },
+              {
+                "cmd": "source .venv/bin/activate",
+                "que": "Lo activa en esta terminal: verás (.venv) al principio de la línea."
+              }
+            ],
+            "windows": [
+              {
+                "cmd": "py -3 -m venv .venv",
+                "que": "Crea el entorno en la carpeta .venv (no va a Git)."
+              },
+              {
+                "cmd": ".venv\\Scripts\\Activate.ps1",
+                "que": "Lo activa en PowerShell. En «Símbolo del sistema» (cmd) usa .venv\\Scripts\\activate.bat. Si PowerShell no deja ejecutar el script, sáltate este paso: es opcional."
+              }
+            ]
+          },
+          "pie": "Para salir del entorno: `deactivate`. Activo o no, los comandos de esta página funcionan igual."
+        },
+        "problemas": []
+      },
+      {
+        "titulo": "Verificar el entorno",
+        "lead": "Un comando revisa todo lo que el taller necesita: la versión de Python, los archivos del repositorio, la configuración y el puerto del servidor local. **No usa internet, ni clave de API, ni tu código.**",
+        "comandos": [
+          {
+            "cmd": "{python} comprobar.py entorno",
+            "que": "Cada línea dice OK, AVISO o FALLA. Debajo de cada FALLA está cómo resolverla."
+          }
+        ],
+        "espera": "✓ Entorno listo",
+        "notas": {
+          "todos": "Esta página leerá el resultado cuando la conectes, en el paso 7."
+        },
+        "problemas": [
+          {
+            "si": "«can't open file 'comprobar.py'»",
+            "haz": "Tu terminal no está en la carpeta del proyecto: vuelve al paso 3."
+          },
+          {
+            "si": "FALLA · plataforma.json no indica plataforma_url",
+            "haz": "Ese dato lo completa quien facilita el taller. Avísale: sin él, esta página no puede conectarse."
+          }
+        ]
+      },
+      {
+        "titulo": "Iniciar el servidor local",
+        "lead": "El servidor local deja que esta página lea lo que hace tu terminal: tus resultados, tu código y los eventos del agente. **Solo lee**: no ejecuta nada, no cambia tus archivos y no lee tu `.env`. Escucha únicamente en tu computadora (127.0.0.1).",
+        "comandos": [
+          {
+            "cmd": "{python} visualizer/server.py",
+            "que": "Inicia el servidor e imprime el enlace para conectar esta página."
+          }
+        ],
+        "espera": "Un enlace que termina en #conectar= seguido de un código.",
+        "notas": {
+          "todos": "**Deja esa terminal abierta durante todo el taller.** Para tus comandos, abre otra terminal en la misma carpeta (en VS Code: Terminal → Nueva terminal). Ctrl+C cierra el servidor; si lo vuelves a iniciar, la página se reconecta sola."
+        },
+        "problemas": [
+          {
+            "si": "«El puerto 8765 está ocupado»",
+            "haz": "Ya hay un servidor abierto (ciérralo con Ctrl+C) o lo usa otro programa: inicia este con `{python} visualizer/server.py --puerto 8766` y usa el enlace nuevo."
+          },
+          {
+            "si": "AVISO · plataforma.json no tiene plataforma_url",
+            "haz": "Falta la dirección de esta página en el repositorio. Avisa a quien facilita."
+          }
+        ]
+      },
+      {
+        "titulo": "Conectar y confirmar",
+        "lead": "Abre el enlace que imprimió el servidor (Ctrl o Cmd + clic en la terminal) o pega aquí el código de conexión. Esta página lo guarda en este navegador y se conecta sola.",
+        "permiso": "La primera vez, tu navegador pregunta si esta página puede acceder a otros dispositivos o apps de tu computadora o tu red local. **Permítelo**: solo lee 127.0.0.1, que es tu propia computadora. En una ventana privada vuelve a preguntar. Si lo rechazaste, cámbialo en el candado (o el ícono de ajustes) de la barra de direcciones y recarga.",
+        "problemas": [
+          {
+            "si": "Sin conexión",
+            "haz": "Revisa que la terminal del servidor siga abierta y que el número de puerto sea el mismo que imprimió."
+          },
+          {
+            "si": "El código de conexión no coincide",
+            "haz": "Reiniciaste el taller o el servidor generó un código nuevo: usa el enlace que imprimió la última vez."
+          },
+          {
+            "si": "No conecta aunque el servidor está abierto",
+            "haz": "Mira si rechazaste el permiso de red local (candado de la barra de direcciones). Si no, la dirección de esta página debe estar en plataforma.json del repositorio: el servidor la imprime al arrancar."
+          }
+        ],
+        "navegadores": "Funciona en Chrome, Edge y Brave recientes y en Firefox 153 o más nuevo. **Safari todavía no lo permite**: usa otro navegador para el taller."
+      }
+    ]
+  },
+  "etapa": {
+    "id": "W01",
+    "titulo": "Comunicarse con un proveedor de IA sin SDK",
+    "duracion": "12 min",
+    "archivo": "provider.py",
+    "pregunta": "No necesitamos instalar un SDK para hablar con un modelo. ¿Qué información espera recibir el proveedor y qué nos devuelve?",
+    "construiras": "Al terminar W01, tu programa en Python le hace una pregunta a un modelo de IA y lee su respuesta, sin instalar nada: armas el pedido, lo envías y extraes lo que contestó.",
+    "flujo": [
+      {
+        "id": "usuario",
+        "titulo": "Usuario",
+        "texto": "hace una pregunta"
+      },
+      {
+        "id": "payload",
+        "titulo": "construir_payload()",
+        "texto": "W01.1 · arma el pedido"
+      },
+      {
+        "id": "proveedor",
+        "titulo": "enviar()",
+        "texto": "W01.2 · lo envía al proveedor"
+      },
+      {
+        "id": "extraer",
+        "titulo": "extraer()",
+        "texto": "W01.3 · lee la respuesta"
+      },
+      {
+        "id": "final",
+        "titulo": "Respuesta",
+        "texto": "lo que ve el usuario"
+      }
+    ],
+    "recorrido": [
+      [
+        "Aprende",
+        "6 ideas cortas, con ejemplos. 4 minutos."
+      ],
+      [
+        "Construye",
+        "3 microdesafíos en tu editor, en cualquier orden."
+      ],
+      [
+        "Comprueba",
+        "cada uno en tu terminal; el resultado aparece aquí."
+      ],
+      [
+        "Observa",
+        "al agente corriendo con tu código, paso a paso."
+      ]
+    ],
+    "objetivos": [
+      "Decir qué envía tu programa a un proveedor de IA (`model`, `messages`) y qué recibe (`message`, `finish_reason`, `usage`).",
+      "Enviar la petición sin SDK, con un tiempo máximo y un tamaño máximo.",
+      "Distinguir una respuesta del modelo de un fallo de la API."
+    ],
+    "preparado": "Ya vienen escritos y puedes leerlos: la clave y el modelo (desde el entorno, nunca en pantalla), la dirección del proveedor, las cabeceras, los límites y el manejo de errores.",
+    "fuera": "Fuera de alcance: cómo funciona internet por dentro (TCP/IP, DNS, TLS) y la lista completa de códigos HTTP.",
+    "prediccion": {
+      "pregunta": "¿Qué necesita como mínimo la petición al proveedor?",
+      "opciones": [
+        "Solo la pregunta, como texto.",
+        "El modelo (`model`) y la lista de mensajes (`messages`).",
+        "El catálogo de talleres."
+      ],
+      "correcta": 1,
+      "explicacion": "El contrato de Chat Completions pide `model` y `messages`. El catálogo no viaja si no lo incluimos: por eso el modelo no tiene evidencia de él."
+    }
+  },
+  "conceptos": [
+    {
+      "id": "api",
+      "titulo": "El modelo vive en otra computadora",
+      "resumen": "API, proveedor y clave",
+      "problema": "Queremos que nuestro programa le haga una pregunta a un modelo de IA. Pero el modelo no está en tu computadora: es enorme y corre en los servidores de un **proveedor**.",
+      "concepto": [
+        "Un **proveedor de IA** es un servicio que ejecuta modelos y deja que otros programas los usen. En este taller el proveedor es OpenRouter, que da acceso a muchos modelos con una misma forma de pedirles algo.",
+        "Esa forma de pedir es una **API**: un acuerdo sobre qué tiene que enviar tu programa, a qué dirección, y qué recibe de vuelta. Si respetas el acuerdo, el proveedor responde."
+      ],
+      "ejemplo": {
+        "tipo": "diagrama",
+        "titulo": "Quién está en cada lado",
+        "izquierda": {
+          "titulo": "Tu programa",
+          "texto": "Python · provider.py · en tu computadora"
+        },
+        "derecha": {
+          "titulo": "Proveedor de IA",
+          "texto": "OpenRouter · en internet · hoy: un simulador local"
+        },
+        "ida": "pedido ⟨1⟩ ⟨2⟩ ⟨3⟩",
+        "vuelta": "respuesta ⟨4⟩"
+      },
+      "partes": [
+        {
+          "marca": "1",
+          "termino": "Dirección (endpoint)",
+          "texto": "a dónde se envía el pedido: `https://openrouter.ai/api/v1/chat/completions`."
+        },
+        {
+          "marca": "2",
+          "termino": "Clave (API key)",
+          "texto": "dice quién pide y quién paga. Viaja oculta y nunca se muestra en pantalla."
+        },
+        {
+          "marca": "3",
+          "termino": "Modelo",
+          "texto": "cuál de los modelos del proveedor debe contestar."
+        },
+        {
+          "marca": "4",
+          "termino": "Contrato",
+          "texto": "qué datos se envían y qué datos vuelven. Lo verás en Aprende 4 y 5."
+        }
+      ],
+      "relacion": "Todo lo que haga el agente en las próximas etapas pasa por aquí: cada vez que necesite al modelo, tu programa le vuelve a escribir al proveedor. En el modo simulado de este taller, un simulador local hace de proveedor: sin internet, sin clave y sin costo, pero con el mismo contrato.",
+      "aplicacion": {
+        "texto": "En `provider.py`, la dirección, la clave y los límites ya vienen preparados. Léelos: no los vas a modificar.",
+        "codigo": "ENDPOINT = \"https://openrouter.ai/api/v1/chat/completions\"\nTIMEOUT_S = 15          # segundos máximos de espera\nMAX_BYTES = 1_000_000   # tamaño máximo de la respuesta",
+        "retos": []
+      }
+    },
+    {
+      "id": "peticion",
+      "titulo": "Petición y respuesta",
+      "resumen": "Cómo viaja el pedido · qué es un SDK",
+      "problema": "Ya sabemos a quién escribirle. ¿Cómo viaja el pedido y cómo vuelve la respuesta?",
+      "concepto": [
+        "Siempre van de a dos: tu programa envía una **petición** (request) y el proveedor contesta con una **respuesta** (response). El proveedor nunca te escribe primero.",
+        "Viajan por **HTTP**, el mismo medio que usa tu navegador. No hace falta estudiarlo: piensa en un sobre con dirección y remitente, y adentro una carta con los datos."
+      ],
+      "ejemplo": {
+        "tipo": "codigo_doble",
+        "izquierda": {
+          "titulo": "La petición que sale",
+          "codigo": "POST /api/v1/chat/completions  ⟨1⟩\nAuthorization: Bearer ••••••••  ⟨2⟩\nContent-Type: application/json\n\n{\"model\": …, \"messages\": […]}  ⟨3⟩"
+        },
+        "derecha": {
+          "titulo": "La respuesta que vuelve",
+          "codigo": "200 OK  ⟨4⟩\nContent-Type: application/json\n\n{\"choices\": […], \"usage\": {…}}  ⟨5⟩"
+        }
+      },
+      "partes": [
+        {
+          "marca": "1",
+          "termino": "POST y dirección",
+          "texto": "enviamos datos para que el proveedor los procese, a la dirección del endpoint."
+        },
+        {
+          "marca": "2",
+          "termino": "Cabeceras",
+          "texto": "datos del sobre. La clave va en `Authorization`; `Content-Type` avisa que el cuerpo es JSON."
+        },
+        {
+          "marca": "3",
+          "termino": "Cuerpo de la petición",
+          "texto": "el JSON con lo que pedimos: el payload (Aprende 4)."
+        },
+        {
+          "marca": "4",
+          "termino": "Código de estado",
+          "texto": "`200` = todo bien. `401` = clave rechazada, `429` = demasiadas peticiones, `5xx` = problema del proveedor."
+        },
+        {
+          "marca": "5",
+          "termino": "Cuerpo de la respuesta",
+          "texto": "otro JSON, con lo que contestó el modelo (Aprende 5)."
+        }
+      ],
+      "relacion": "Un **SDK** es una biblioteca que arma esta petición y lee la respuesta por ti. Es cómodo, pero esconde el mecanismo. Hoy usamos `urllib.request`, que viene con Python, para ver cada paso. Lo que aprendes aquí es lo que hace cualquier SDK por dentro.",
+      "aplicacion": {
+        "texto": "En W01.2, `enviar()` recibe la petición ya armada por `preparar_solicitud()`. Tu parte es abrirla y leer lo que vuelve.",
+        "codigo": "solicitud = preparar_solicitud(payload)  # preparado: dirección, POST, cabeceras y cuerpo\n# tu parte (W01.2): abrir la solicitud y leer la respuesta",
+        "retos": [
+          "1.2"
+        ]
+      }
+    },
+    {
+      "id": "json",
+      "titulo": "JSON, el formato del intercambio",
+      "resumen": "Datos con estructura escritos como texto",
+      "problema": "La petición y la respuesta viajan como texto. ¿Cómo escribimos datos con estructura (campos, listas, números) para que cualquier programa los entienda?",
+      "concepto": [
+        "**JSON** es un formato de texto para datos. Tiene objetos `{ }` con pares `\"clave\": valor`, listas `[ ]`, textos entre comillas dobles, números, `true`/`false` y `null`.",
+        "En Python trabajas con diccionarios y listas. El módulo `json` traduce en los dos sentidos: de diccionario a texto para enviar, y de texto a diccionario al recibir."
+      ],
+      "ejemplo": {
+        "tipo": "codigo_doble",
+        "izquierda": {
+          "titulo": "Texto JSON (lo que viaja)",
+          "codigo": "{  ⟨1⟩\n  \"role\": \"user\",\n  \"precio\": 450,\n  \"virtual\": true,  ⟨2⟩\n  \"nota\": null,  ⟨3⟩\n  \"etiquetas\": [\"inicial\", \"virtual\"]  ⟨4⟩\n}"
+        },
+        "derecha": {
+          "titulo": "Diccionario de Python (con lo que trabajas)",
+          "codigo": "{\n  \"role\": \"user\",\n  \"precio\": 450,\n  \"virtual\": True,\n  \"nota\": None,\n  \"etiquetas\": [\"inicial\", \"virtual\"]\n}"
+        }
+      },
+      "partes": [
+        {
+          "marca": "1",
+          "termino": "Objeto `{ }` → `dict`",
+          "texto": "pares `clave: valor`. En JSON las claves van siempre entre comillas dobles."
+        },
+        {
+          "marca": "2",
+          "termino": "`true` / `false` → `True` / `False`",
+          "texto": "en JSON van en minúscula."
+        },
+        {
+          "marca": "3",
+          "termino": "`null` → `None`",
+          "texto": "no hay valor."
+        },
+        {
+          "marca": "4",
+          "termino": "Lista `[ ]` → `list`",
+          "texto": "elementos en orden."
+        },
+        {
+          "marca": "",
+          "termino": "`json.dumps()` y `json.loads()`",
+          "texto": "`dumps`: de diccionario a texto (para enviar). `loads`: de texto a diccionario (al recibir)."
+        }
+      ],
+      "relacion": "Tu programa arma un diccionario, `json.dumps` lo vuelve texto, viaja, y la respuesta en texto vuelve a ser diccionario con `json.loads`. Las dos traducciones ya están preparadas en `provider.py`: tú trabajas con diccionarios.",
+      "aplicacion": {
+        "texto": "En W01.1 armas un diccionario, no texto. En W01.2 dejas los bytes que llegan en `cuerpo`; la línea preparada que sigue a tu región los convierte en diccionario.",
+        "codigo": "data=json.dumps(payload).encode(\"utf-8\")   # en preparar_solicitud(): dict → texto\nreturn json.loads(cuerpo.decode(\"utf-8\"))   # en enviar(), después de tu región: texto → dict",
+        "retos": [
+          "1.1",
+          "1.2"
+        ]
+      }
+    },
+    {
+      "id": "payload",
+      "titulo": "El payload: model y messages",
+      "resumen": "Qué lleva el pedido",
+      "problema": "¿Qué tiene que llevar el cuerpo de la petición para que el proveedor pueda contestar?",
+      "concepto": [
+        "El **payload** es el cuerpo de la petición: el JSON con lo que pedimos. El contrato de Chat Completions pide como mínimo dos campos: `model` y `messages`.",
+        "`messages` es una **lista** porque representa una conversación. Cada mensaje dice quién habla (`role`) y qué dice (`content`). El modelo no recuerda nada entre peticiones: lo que no va en `messages`, para él no existe."
+      ],
+      "ejemplo": {
+        "tipo": "codigo",
+        "titulo": "El payload de W01, tal como sale",
+        "codigo": "{\n  \"model\": \"modelo-simulado\",  ⟨1⟩\n  \"messages\": [  ⟨2⟩\n    {\n      \"role\": \"user\",  ⟨3⟩\n      \"content\": \"¿Qué taller virtual inicial tiene cupo para dos personas y cuesta en total hasta 500 MXN?\"  ⟨4⟩\n    }\n  ]\n}"
+      },
+      "partes": [
+        {
+          "marca": "1",
+          "termino": "`model`",
+          "texto": "qué modelo debe contestar. Sale de la configuración (`cfg[\"modelo\"]`); no se escribe a mano."
+        },
+        {
+          "marca": "2",
+          "termino": "`messages`",
+          "texto": "la conversación: una lista de mensajes, en orden."
+        },
+        {
+          "marca": "3",
+          "termino": "`role`",
+          "texto": "quién habla: `user` (la persona), `assistant` (el modelo), `system` (instrucciones) o `tool` (resultados de herramientas, W04)."
+        },
+        {
+          "marca": "4",
+          "termino": "`content`",
+          "texto": "lo que dice ese mensaje."
+        }
+      ],
+      "relacion": "En W01 la lista tiene un solo mensaje. En W02 la conversación crece: para entender una segunda pregunta, el modelo necesita recibir también las anteriores. En W03 el payload suma `tools`. Después de tu región, el código preparado agrega dos campos más: `max_completion_tokens` (límite de la respuesta) y `provider` (exige un proveedor que admita lo pedido).",
+      "aplicacion": {
+        "texto": "En W01.1, `construir_payload()` crea este diccionario. El resto del agente lo envía tal cual.",
+        "codigo": "def construir_payload(messages, tools=None):\n    cfg = configuracion()   # preparado: el modelo está en cfg[\"modelo\"]\n    # tu parte (W01.1): payload = {…}",
+        "retos": [
+          "1.1"
+        ]
+      }
+    },
+    {
+      "id": "respuesta",
+      "titulo": "La respuesta: message, finish_reason y usage",
+      "resumen": "Dónde está lo que dijo el modelo · tokens",
+      "problema": "El proveedor contesta con un JSON grande. ¿Dónde está lo que dijo el modelo y cómo sabemos si terminó bien?",
+      "concepto": [
+        "La respuesta trae una lista `choices` con las respuestas posibles. Casi siempre hay una sola: `choices[0]`. Dentro está el **mensaje** del modelo y el **motivo** por el que dejó de escribir.",
+        "Los modelos leen y escriben en **tokens**: pedazos de texto (una palabra corta, parte de una palabra o un signo). El proveedor cuenta tokens para cobrar y para limitar la longitud: eso informa `usage`."
+      ],
+      "ejemplo": {
+        "tipo": "codigo",
+        "titulo": "La respuesta del simulador (abreviada)",
+        "codigo": "{\n  \"id\": \"gen-sim-001\",\n  \"model\": \"modelo-simulado\",\n  \"choices\": [  ⟨1⟩\n    {\n      \"index\": 0,\n      \"message\": {  ⟨2⟩\n        \"role\": \"assistant\",\n        \"content\": \"[Respuesta simulada] No tengo acceso al catálogo…\"\n      },\n      \"finish_reason\": \"stop\"  ⟨3⟩\n    }\n  ],\n  \"usage\": {  ⟨4⟩\n    \"prompt_tokens\": 30,\n    \"completion_tokens\": 44,\n    \"total_tokens\": 74\n  }\n}",
+        "nota": "SIMULADA: la produce el simulador local con fixtures/provider_success.json, no un modelo. Sus tokens son una estimación (caracteres ÷ 4); un proveedor real los cuenta."
+      },
+      "partes": [
+        {
+          "marca": "1",
+          "termino": "`choices`",
+          "texto": "la lista de respuestas. Tomamos la primera: `respuesta[\"choices\"][0]`."
+        },
+        {
+          "marca": "2",
+          "termino": "`message`",
+          "texto": "el mensaje completo del modelo: `role` y `content` (en W03, también `tool_calls`). Se guarda entero, no solo el texto."
+        },
+        {
+          "marca": "3",
+          "termino": "`finish_reason`",
+          "texto": "por qué terminó. `stop`: terminó normal. `length`: se cortó por el límite de tokens, no es una respuesta válida. `tool_calls`: pide una herramienta (W03)."
+        },
+        {
+          "marca": "4",
+          "termino": "`usage`",
+          "texto": "tokens de entrada (`prompt_tokens`), de salida (`completion_tokens`) y el total. Está fuera de `choices` y puede faltar."
+        }
+      ],
+      "relacion": "El agente decide con estos datos: con `finish_reason` sabe si la respuesta está completa, y con `message` sabe qué contestar o qué herramienta se pide. Los demás campos (`id`, `model`…) no los necesita.",
+      "aplicacion": {
+        "texto": "En W01.3, `extraer()` saca estos tres datos y los devuelve en un diccionario pequeño. El resto del agente solo ve ese diccionario.",
+        "codigo": "def extraer(respuesta):\n    # respuesta: el diccionario que devolvió enviar()\n    # tu parte (W01.3): devolver {\"message\": …, \"finish_reason\": …, \"usage\": …}",
+        "retos": [
+          "1.3"
+        ]
+      }
+    },
+    {
+      "id": "fallos",
+      "titulo": "Cuando algo falla",
+      "resumen": "Fallo de la API ≠ respuesta del modelo",
+      "problema": "La red se corta, la clave está mal, el proveedor tarda o devuelve algo raro. ¿Cómo evitamos confundir un fallo con una respuesta del modelo?",
+      "concepto": [
+        "Son dos cosas distintas. Una **respuesta del modelo** trae un `message` y un `finish_reason`. Un **fallo de la API** significa que no hay respuesta del modelo, y nunca se muestra como si el modelo lo hubiera dicho.",
+        "`provider.py` convierte cada fallo en un `ErrorProveedor` con su tipo, y el agente lo informa como fallo. Dos límites protegen al programa: un **tiempo máximo** (`TIMEOUT_S`) y un **tamaño máximo** (`MAX_BYTES`)."
+      ],
+      "ejemplo": {
+        "tipo": "tabla",
+        "titulo": "Lo que puede pasar y cómo lo informa provider.py",
+        "columnas": [
+          "Qué pasa",
+          "Qué ve tu programa",
+          "tipo del ErrorProveedor"
+        ],
+        "filas": [
+          [
+            "La clave es incorrecta",
+            "HTTP 401",
+            "`http`"
+          ],
+          [
+            "Demasiadas peticiones",
+            "HTTP 429",
+            "`http`"
+          ],
+          [
+            "El proveedor no contesta a tiempo",
+            "pasan `TIMEOUT_S` segundos",
+            "`timeout`"
+          ],
+          [
+            "No hay conexión",
+            "error de red",
+            "`red`"
+          ],
+          [
+            "Llega algo que no es JSON",
+            "`json.loads` falla",
+            "`json_invalido`"
+          ],
+          [
+            "Estado 200, pero con un error adentro",
+            "`{\"error\": {…}}`",
+            "`proveedor`"
+          ],
+          [
+            "Llega una respuesta enorme",
+            "más de `MAX_BYTES` bytes",
+            "`respuesta_grande`"
+          ]
+        ]
+      },
+      "partes": [
+        {
+          "marca": "",
+          "termino": "`ErrorProveedor`",
+          "texto": "el error propio del archivo: lleva `tipo`, `mensaje` y, si lo hay, el código HTTP."
+        },
+        {
+          "marca": "",
+          "termino": "`try` / `except` preparados",
+          "texto": "rodean tu región en `enviar()` y traducen cada fallo. Tu código no atrapa excepciones: las deja subir."
+        },
+        {
+          "marca": "",
+          "termino": "`read(MAX_BYTES + 1)`",
+          "texto": "lee como máximo un byte más que el límite: si llegan más de `MAX_BYTES`, sabemos que la respuesta se pasó."
+        },
+        {
+          "marca": "",
+          "termino": "`finish_reason: length`",
+          "texto": "no es un fallo de la API, pero tampoco una respuesta válida: el agente la rechaza."
+        }
+      ],
+      "relacion": "En «Observa al agente» puedes provocar estos fallos con el simulador y ver cómo el agente termina sin respuesta final, en vez de inventar una.",
+      "aplicacion": {
+        "texto": "En W01.2 tu código va dentro del `try` preparado, con los dos límites: `timeout=TIMEOUT_S` y `read(MAX_BYTES + 1)`.",
+        "codigo": "try:\n    # tu parte (W01.2): abrir la solicitud y leer, con los dos límites\nexcept urllib.error.HTTPError as error:   # preparado\n    raise _error_http(error) from None",
+        "retos": [
+          "1.2"
+        ]
+      }
+    }
+  ],
+  "retos": {
+    "1.1": {
+      "mision": "Arma el cuerpo de la petición: el modelo y la lista de mensajes.",
+      "por_que": "Es lo mínimo que el proveedor necesita para contestar. Sin `messages` no hay conversación; sin `model`, no sabe qué modelo usar.",
+      "conceptos": [
+        "json",
+        "payload"
+      ],
+      "ruta_sugerida": "cero",
+      "lectura": [
+        {
+          "codigo": "def construir_payload(messages, tools=None):",
+          "que": "Recibe la conversación (`messages`, una lista) y, desde W03, las herramientas."
+        },
+        {
+          "codigo": "cfg = configuracion()",
+          "que": "Preparado: lee la configuración. El modelo está en `cfg[\"modelo\"]`."
+        },
+        {
+          "codigo": "# >>> TODO W01 … # <<< TODO W01",
+          "que": "Tu región: aquí creas la variable `payload`.",
+          "tuya": true
+        },
+        {
+          "codigo": "if tools: …  # TODO W03",
+          "que": "De W03: agrega las herramientas. Hoy no lo toques."
+        },
+        {
+          "codigo": "payload[CAMPO_LIMITE] = …",
+          "que": "Preparado: agrega el límite de la respuesta y la exigencia al proveedor."
+        },
+        {
+          "codigo": "return payload",
+          "que": "Devuelve tu diccionario. El agente lo envía tal cual."
+        }
+      ],
+      "plantilla": "payload = {\"___\": cfg[\"modelo\"], \"___\": ___}",
+      "requisitos": [
+        "Crea la variable `payload`: un diccionario de Python.",
+        "Con la clave `\"model\"` y el valor `cfg[\"modelo\"]`. No escribas el nombre del modelo a mano.",
+        "Con la clave `\"messages\"` y el valor `messages`, la lista que recibe la función.",
+        "Las claves van en inglés: son el contrato del proveedor. No agregues `tools`: es de W03."
+      ],
+      "esperado": "Con la pregunta del taller: `{\"model\": \"modelo-simulado\", \"messages\": [{\"role\": \"user\", …}]}`.",
+      "pistas": [
+        "Mira la línea de arriba de tu región: `cfg = configuracion()`. Ahí está el modelo. La lista de mensajes es el parámetro `messages` de la función.",
+        "La forma es `payload = {clave: valor, clave: valor}`. Las dos claves son textos: `\"model\"` y `\"messages\"`."
+      ],
+      "llevate": "La petición mínima es `model` + `messages`. Lo demás es configuración.",
+      "titulo": "Arma el payload",
+      "archivo": "provider.py",
+      "funcion": "construir_payload",
+      "region": "W01"
+    },
+    "1.2": {
+      "mision": "Envía la petición ya preparada y guarda lo que responde el proveedor.",
+      "por_que": "Aquí el pedido sale de tu programa. Con un tiempo máximo, un proveedor lento no congela tu programa; con un tamaño máximo, una respuesta enorme no lo satura.",
+      "conceptos": [
+        "peticion",
+        "fallos"
+      ],
+      "ruta_sugerida": "huecos",
+      "lectura": [
+        {
+          "codigo": "def enviar(payload):",
+          "que": "Recibe el payload (un diccionario) y devuelve la respuesta del proveedor, también como diccionario."
+        },
+        {
+          "codigo": "solicitud = preparar_solicitud(payload)",
+          "que": "Preparado: arma la petición con la dirección, POST, las cabeceras (con la clave) y el payload como JSON."
+        },
+        {
+          "codigo": "try:",
+          "que": "Preparado: lo que pase dentro se vigila. Tu región va aquí adentro."
+        },
+        {
+          "codigo": "# >>> TODO W01 … # <<< TODO W01",
+          "que": "Tu región: abrir la solicitud con un tiempo máximo y dejar los bytes de la respuesta en `cuerpo`.",
+          "tuya": true
+        },
+        {
+          "codigo": "except urllib.error.HTTPError …",
+          "que": "Preparado: convierte cada fallo (401, 429, tiempo agotado, sin red) en un `ErrorProveedor`."
+        },
+        {
+          "codigo": "if len(cuerpo) > MAX_BYTES: …",
+          "que": "Preparado: rechaza una respuesta demasiado grande. Por eso tu código tiene que dejar los bytes en `cuerpo`."
+        },
+        {
+          "codigo": "return json.loads(cuerpo.decode(\"utf-8\"))",
+          "que": "Preparado: convierte los bytes en diccionario y lo devuelve."
+        }
+      ],
+      "plantilla": "with urllib.request.___(solicitud, timeout=___) as respuesta:\n    cuerpo = respuesta.___(MAX_BYTES + 1)",
+      "requisitos": [
+        "Abre la `solicitud` que ya está preparada con `urllib.request.urlopen`. No armes otra.",
+        "Pásale el tiempo máximo con `timeout=TIMEOUT_S`. Usa la constante, no el número.",
+        "Lee como máximo `MAX_BYTES + 1` bytes y guárdalos en la variable `cuerpo`.",
+        "No atrapes excepciones: el `try` que rodea tu región ya las convierte en `ErrorProveedor`."
+      ],
+      "esperado": "`cuerpo` contiene los bytes de la respuesta. Después de tu región, el código preparado revisa el tamaño y los convierte a diccionario.",
+      "pistas": [
+        "Arriba de tu región está `solicitud = preparar_solicitud(payload)`. Debajo, `if len(cuerpo) > MAX_BYTES`: tu código tiene que dejar los bytes en `cuerpo`.",
+        "`with urllib.request.urlopen(…, timeout=…) as respuesta:` abre la conexión y la cierra al terminar. Dentro, `respuesta.read(n)` lee como máximo n bytes."
+      ],
+      "llevate": "Enviar es abrir una petición ya preparada, con un tiempo y un tamaño máximos. Un fallo de la API se informa como fallo, nunca como respuesta del modelo.",
+      "titulo": "Envía la petición",
+      "archivo": "provider.py",
+      "funcion": "enviar",
+      "region": "W01"
+    },
+    "1.3": {
+      "mision": "Extrae de la respuesta lo que nos importa: el mensaje, el motivo de término y el uso de tokens.",
+      "por_que": "El agente decide con el mensaje completo y con `finish_reason`. Una respuesta cortada (`length`) no es una respuesta válida.",
+      "conceptos": [
+        "respuesta"
+      ],
+      "ruta_sugerida": "huecos",
+      "lectura": [
+        {
+          "codigo": "def extraer(respuesta):",
+          "que": "Recibe el diccionario que devolvió `enviar()`: la respuesta completa del proveedor."
+        },
+        {
+          "codigo": "# >>> TODO W01 … # <<< TODO W01",
+          "que": "Tu región: devolver un diccionario con `message`, `finish_reason` y `usage`.",
+          "tuya": true
+        },
+        {
+          "codigo": "def request(messages, tools=None): …",
+          "que": "Preparado, más abajo: llama a `construir_payload`, `enviar` y `extraer`, en ese orden. Si `extraer` falla, informa una respuesta incompleta."
+        }
+      ],
+      "plantilla": "opcion = respuesta[\"___\"][0]\nreturn {\n    \"message\": opcion[\"___\"],\n    \"finish_reason\": opcion[\"___\"],\n    \"usage\": respuesta.___(\"usage\"),\n}",
+      "requisitos": [
+        "Toma la primera opción: `respuesta[\"choices\"][0]`.",
+        "Devuelve un diccionario con `\"message\"` (el mensaje completo, no solo el texto) y `\"finish_reason\"`, los dos de esa opción.",
+        "Agrega `\"usage\"`, que está fuera de `choices`. Puede faltar: no debe fallar si no viene.",
+        "Lee los valores de la respuesta que recibes: no escribas un mensaje a mano."
+      ],
+      "esperado": "`{\"message\": {\"role\": \"assistant\", \"content\": …}, \"finish_reason\": \"stop\", \"usage\": {…}}`.",
+      "pistas": [
+        "Mira el ejemplo de Aprende 5: `message` y `finish_reason` están dentro de `choices[0]`; `usage` está afuera.",
+        "Guarda `respuesta[\"choices\"][0]` en una variable y arma un diccionario con tres claves. Para `usage`, `.get` devuelve `None` si no existe."
+      ],
+      "llevate": "El mensaje completo está en `choices[0].message`; `finish_reason` dice por qué terminó; `usage`, cuántos tokens se usaron, si viene.",
+      "titulo": "Extrae la respuesta",
+      "archivo": "provider.py",
+      "funcion": "extraer",
+      "region": "W01"
+    }
+  },
+  "observar": {
+    "titulo": "Observa al agente",
+    "intro": "Tu `provider.py` ya arma, envía y lee. Ahora ejecuta la etapa completa y mira, evento por evento, qué hizo el agente con tu código.",
+    "comando": "python comprobar.py ver 1",
+    "comando_continuo": "python comprobar.py ver 1 --continuo",
+    "como": "En la pausa, el agente se detiene de verdad antes de enviar la petición: mira el diagrama, predice y pulsa Enter en tu terminal.",
+    "prediccion": {
+      "pregunta": "Antes de ejecutar: ¿el modelo sabrá qué taller cumple la pregunta?",
+      "opciones": [
+        "Sí: elegirá el taller correcto.",
+        "No tiene evidencia: el catálogo no viaja en la petición.",
+        "Sí, porque el proveedor guarda nuestro catálogo."
+      ],
+      "correcta": 1,
+      "explicacion": "Solo enviamos la pregunta. Un modelo real podría acertar por casualidad o inventar; no tiene evidencia del catálogo. El simulador responde que no tiene acceso. Por eso no juzgamos la respuesta en W01."
+    },
+    "nodos": [
+      {
+        "id": "usuario",
+        "titulo": "Usuario",
+        "rol": "la pregunta",
+        "color": "usuario"
+      },
+      {
+        "id": "historial",
+        "titulo": "messages",
+        "rol": "la conversación",
+        "color": "python"
+      },
+      {
+        "id": "payload",
+        "titulo": "construir_payload()",
+        "rol": "W01.1 · arma el JSON",
+        "color": "python"
+      },
+      {
+        "id": "proveedor",
+        "titulo": "Proveedor",
+        "rol": "enviar() · W01.2 · simulado",
+        "color": "modelo"
+      },
+      {
+        "id": "extraer",
+        "titulo": "extraer()",
+        "rol": "W01.3 · lee la respuesta",
+        "color": "python"
+      },
+      {
+        "id": "final",
+        "titulo": "Respuesta final",
+        "rol": "lo que ve el usuario",
+        "color": "usuario"
+      }
+    ],
+    "eventos": {
+      "run_started": {
+        "titulo": "Empieza la corrida",
+        "donde": "agent.py e infra.py · preparado",
+        "que_pasa": "Arranca el agente de la etapa 1 en modo simulado.",
+        "por_que": "Cada `ver 1` empieza de cero: el agente no recuerda corridas anteriores."
+      },
+      "user_request": {
+        "titulo": "Llega la pregunta",
+        "donde": "infra.py · paso_1() · preparado",
+        "que_pasa": "El usuario hace la pregunta del taller.",
+        "por_que": "Es lo que el agente tiene que contestar."
+      },
+      "history_updated": {
+        "titulo": "La pregunta entra en messages",
+        "donde": "infra.py · paso_1() · preparado",
+        "que_pasa": "La pregunta se guarda como primer mensaje de la conversación: `{\"role\": \"user\", \"content\": …}`.",
+        "por_que": "El proveedor recibe la conversación como una lista de mensajes (Aprende 4)."
+      },
+      "gate_waiting": {
+        "titulo": "Pausa antes de enviar",
+        "donde": "infra.py · preparado",
+        "que_pasa": "El agente se detuvo antes de armar y enviar la petición. Todavía no salió nada hacia el proveedor.",
+        "por_que": "Para que mires el diagrama y predigas antes de que el pedido salga. En paso a paso la libera tu Enter; con `--continuo`, `comprobar.py` la libera al instante."
+      },
+      "provider_request": {
+        "titulo": "Sale la petición",
+        "donde": "provider.py · construir_payload() · tu W01.1",
+        "que_pasa": "Tu `construir_payload()` armó el payload, y `enviar()` lo manda al proveedor.",
+        "por_que": "El modelo no sabe nada hasta que le llega este JSON: solo conoce lo que va en `messages`."
+      },
+      "provider_response": {
+        "titulo": "Vuelve la respuesta",
+        "donde": "provider.py · enviar() y extraer() · tu W01.2 y W01.3",
+        "que_pasa": "Este evento junta dos pasos: tu `enviar()` trajo el JSON del proveedor y tu `extraer()` sacó de él el mensaje, `finish_reason` y `usage`.",
+        "por_que": "El agente no usa el JSON completo: decide con lo que extrajo."
+      },
+      "provider_error": {
+        "titulo": "Falla la API",
+        "donde": "provider.py · enviar() · manejo de errores preparado",
+        "que_pasa": "El proveedor no entregó una respuesta del modelo. Se informa como `ErrorProveedor`.",
+        "por_que": "Un fallo nunca se muestra como si el modelo lo hubiera dicho (Aprende 6)."
+      },
+      "final_response": {
+        "titulo": "Respuesta final",
+        "donde": "infra.py · paso_1() · preparado",
+        "que_pasa": "El texto del mensaje que extrajo tu `extraer()` se entrega como respuesta.",
+        "por_que": "En W01 no se juzga si es correcta: el modelo no recibió nuestro catálogo."
+      },
+      "run_error": {
+        "titulo": "Sin respuesta final válida",
+        "donde": "infra.py · preparado",
+        "que_pasa": "La corrida termina sin respuesta final.",
+        "por_que": "Un fallo de la API o una respuesta cortada no se convierten en una respuesta inventada."
+      },
+      "todo_pending": {
+        "titulo": "Falta un TODO",
+        "donde": "la región indicada",
+        "que_pasa": "El agente llegó a una región que todavía tiene `raise NotImplementedError`.",
+        "por_que": "Sin tu código, el agente no puede seguir. Complétala y vuelve a ejecutar."
+      },
+      "step_summary": {
+        "titulo": "Resumen de la etapa",
+        "donde": "infra.py · preparado",
+        "que_pasa": "El agente resume lo que hizo visible la etapa.",
+        "por_que": "Es un resumen, no un paso nuevo."
+      },
+      "run_finished": {
+        "titulo": "Termina la corrida",
+        "donde": "infra.py · preparado",
+        "que_pasa": "El agente terminó y cerró el registro de eventos.",
+        "por_que": "Desde aquí, lo que ves es un repaso de algo que ya ocurrió."
+      }
+    },
+    "experimentos": [
+      {
+        "comando": "python comprobar.py ver 1 --escenario error_401",
+        "que": "La API rechaza la clave. ¿Aparece una respuesta del modelo?"
+      },
+      {
+        "comando": "python comprobar.py ver 1 --escenario truncada",
+        "que": "La respuesta llega cortada (`finish_reason: length`). ¿Se acepta?"
+      },
+      {
+        "comando": "python comprobar.py ver 1 --escenario error_en_200",
+        "que": "Estado 200, pero el cuerpo trae un error. ¿Es una respuesta?"
+      }
+    ]
+  },
+  "cierre": {
+    "titulo": "Lo que construiste en W01",
+    "puntos": [
+      "Una petición mínima a un proveedor de IA: `model` y `messages`.",
+      "El envío con `urllib.request`, con tiempo y tamaño máximos, sin SDK.",
+      "La lectura del mensaje completo, de `finish_reason` y de `usage`."
+    ],
+    "transferir": "Con otro proveedor cambian los nombres de los campos y dónde viene el mensaje. La idea es la misma: envías la conversación y recibes un mensaje con un motivo de término.",
+    "conecta": "Si el proveedor recibe una lista de mensajes, ¿qué necesitamos agregar para que entienda nuestra segunda pregunta?",
+    "siguiente": "W02 · La conversación"
+  },
+  "proximas": [
+    {
+      "id": "W02",
+      "titulo": "La conversación"
+    },
+    {
+      "id": "W03",
+      "titulo": "La herramienta"
+    },
+    {
+      "id": "W04",
+      "titulo": "El resultado"
+    },
+    {
+      "id": "W05",
+      "titulo": "El agente"
+    },
+    {
+      "id": "W06",
+      "titulo": "La evidencia"
+    }
+  ]
+}
