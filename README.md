@@ -1,0 +1,153 @@
+# ORIGAMI · Agent Playground — plataforma web
+
+La página del taller **W01 · Construye un agente sin SDK**: preparación del entorno, lección, microdesafíos, pistas y la vista que dibuja lo que hizo el agente. Es un **sitio estático** (HTML, CSS y JavaScript sin dependencias) pensado para publicarse en Vercel.
+
+La plataforma **no ejecuta nada**. Cada alumna clona el repositorio de ejercicios ([`origami-agent-workshop`](#2-el-otro-repositorio-origami-agent-workshop)), escribe el código en su editor, lo comprueba en su terminal con `python comprobar.py …` y arranca un servidor local de solo lectura. La página lee ese servidor en `http://127.0.0.1:PUERTO` y muestra lo que pasó.
+
+```
+ Vercel (https)                     computadora de la alumna
+┌──────────────────────┐  fetch    ┌───────────────────────────────────────┐
+│ origami-agent-       │ ────────▶ │ python visualizer/server.py           │
+│ playground (estático)│  solo GET │  · escucha solo en 127.0.0.1          │
+│  · lección, retos    │ ◀──────── │  · lee .origami/ (resultados, eventos)│
+│  · localStorage:     │   JSON    │  · nunca lee .env ni ejecuta nada     │
+│    navegación        │           │ python comprobar.py 1.1 · ver 1 …     │
+└──────────────────────┘           └───────────────────────────────────────┘
+```
+
+## 1. Qué hay aquí
+
+| Ruta | Qué es |
+|---|---|
+| `src/index.html`, `src/curso.css`, `src/curso.js` | La página. Sin frameworks ni dependencias; CSP estricta (sin scripts en línea) |
+| `src/leccion_w01.json` | Todos los textos: preparación (7 pasos), lección, microdesafíos, pistas, experimentos y cierre |
+| `origami.config.json` | Configuración única: nombre del repositorio de ejercicios, puerto predeterminado, versión de API compatible |
+| `scripts/build.mjs` | Genera `dist/` y `dist/config.json` (con `ORIGAMI_REPO_URL`) |
+| `scripts/servir.mjs` | Servidor estático para desarrollo, con las **mismas cabeceras** que `vercel.json` |
+| `vercel.json` | Sitio estático, sin instalación, cabeceras de seguridad |
+| `tests/plataforma.test.mjs` | Pruebas sin navegador: configuración, cabeceras, servidor estático, reglas de seguridad de la página |
+| `tests/e2e.mjs` | W01 de punta a punta con Chrome real y una copia del repositorio de ejercicios |
+
+## 2. El otro repositorio: `origami-agent-workshop`
+
+Es lo que clona cada alumna: `agent.py`, `provider.py`, `comprobar.py`, pruebas, checkpoints y el servidor local de solo lectura (`visualizer/server.py`). No contiene la interfaz.
+
+Las dos piezas se conocen por configuración, no por código:
+
+| Dato | Dónde se escribe | Para qué |
+|---|---|---|
+| Dirección del repositorio de ejercicios | Aquí: variable `ORIGAMI_REPO_URL` en Vercel | La página muestra el `git clone` correcto en «Prepara tu entorno → 2» |
+| Dirección publicada de la plataforma | Allá: `plataforma.json` → `plataforma_url` | El servidor local solo responde a ese origen (CORS explícito) e imprime el enlace para conectarse |
+
+Si cambias el dominio de la plataforma, hay que actualizar `plataforma.json` en el repositorio de ejercicios. Si no, el servidor de cada alumna rechaza la página.
+
+## 3. Ejecutar en tu computadora
+
+Requisito: **Node 22 o más nuevo**. No hay `npm install`: no hay dependencias.
+
+```bash
+ORIGAMI_REPO_URL=https://github.com/TU-USUARIO/origami-agent-workshop npm run build
+```
+
+```bash
+node scripts/servir.mjs
+```
+
+La plataforma queda en `http://127.0.0.1:5173`. En la copia del repositorio de ejercicios, arranca el servidor local aceptando ese origen:
+
+```bash
+python visualizer/server.py --origen http://127.0.0.1:5173
+```
+
+Abre el enlace que imprime, o pega su código en «Prepara tu entorno → 7». `localhost:5173` también se acepta: el servidor agrega solo la variante con `localhost` o con `127.0.0.1`.
+
+`npm run dev` hace el build y sirve en un paso (usa `ORIGAMI_REPO_URL` si está exportada).
+
+## 4. Pruebas
+
+```bash
+npm test
+```
+
+9 pruebas sin navegador, en menos de un segundo.
+
+```bash
+npm run e2e
+```
+
+Recorrido completo de W01 con Chrome real (Node 22+, Chrome o Chromium, Python 3.11+, `openssl`). Por defecto usa `../origami-agent-workshop/entregas/participante/origami-agent-workshop`; genérala antes con `python3 herramientas/generar_entregas.py` en ese repositorio, o indica otra carpeta con `--workshop`.
+
+| Opción | Qué hace |
+|---|---|
+| `--modo publico` (predeterminado) | **Simula** el despliegue: la plataforma por HTTPS en `https://origami-prueba.test` con certificado propio, y Chrome la trata como dirección pública, así que se activa de verdad su regla de «acceso a la red local». Prueba el permiso concedido y negado |
+| `--modo local` | La plataforma en `http://127.0.0.1` (desarrollo) |
+| `--capturas carpeta` | Guarda capturas PNG de cada escenario |
+| `--chrome ruta` · `--python python3` | Si no los encuentra solo |
+
+Escenarios: **A** primera visita y preparación · **B** los tres microdesafíos, con fallos y correcciones escritos en los archivos reales · **C** `comprobar.py ver 1` con pausa real, repaso y un experimento · **D** recarga, servidor cerrado y reiniciado, ventana privada, «Reiniciar recorrido» · **E** HTTPS y permiso de red local. Además: celular de 375 px y que la página solo haga lecturas `GET` a `127.0.0.1`.
+
+El modo `publico` es una simulación local. **No reemplaza** probar el dominio real de Vercel (sección 7).
+
+## 5. Publicar en Vercel
+
+Lo haces tú: este repositorio no publica nada por su cuenta.
+
+1. Sube este repositorio a GitHub (privado o público: no tiene secretos).
+2. En Vercel: **Add New → Project**, importa el repositorio. Vercel lee `vercel.json`: preset **Other**, sin instalación, build `node scripts/build.mjs`, salida `dist`. No cambies nada.
+3. **Settings → Environment Variables**: crea `ORIGAMI_REPO_URL` con la dirección `https://` del repositorio de ejercicios, para **Production** y **Preview**. Sin ella, el build en Vercel **falla a propósito**, para no publicar una página con el `git clone` vacío.
+4. Despliega. Anota la dirección de producción, por ejemplo `https://origami-agent-playground.vercel.app`.
+5. En el repositorio de ejercicios, escribe esa dirección en `plataforma.json` y súbelo:
+
+   ```bash
+   python3 herramientas/generar_entregas.py --plataforma-url https://origami-agent-playground.vercel.app
+   ```
+
+   (Desde el repositorio de facilitación; genera la copia del participante con `plataforma.json` completo.) Para probar un despliegue de vista previa, agrega su dirección en `origenes_permitidos` de `plataforma.json`.
+
+La plataforma no necesita variables secretas. `ORIGAMI_REPO_URL` termina en `config.json`, que es público. Solo debe contener una dirección `https://` sin usuario, contraseña ni `?token=`: el build lo rechaza.
+
+## 6. Acceso privado para testers
+
+Se usa la protección integrada de Vercel. No hay contraseñas en el código ni base de datos de usuarios.
+
+Datos de la documentación de Vercel, consultada el 15-dic-2026 ([Deployment Protection](https://vercel.com/docs/deployment-protection)):
+
+| Método | Plan | Notas |
+|---|---|---|
+| **Vercel Authentication**, alcance **All Deployments** | Todos, incluido Hobby | Protege también el dominio de producción. El alcance **Standard Protection** deja la producción pública |
+| **Shareable Link** («Anyone with the link») | Todos | Deja entrar a quien tenga el enlace, sin cuenta de Vercel. **Hobby: un solo enlace por cuenta** |
+| Solicitudes de acceso | Todos | Para personas con cuenta de Vercel. **Hobby: un solo usuario externo por cuenta** |
+| Password Protection | Solo Pro (20 USD al mes por proyecto) y Enterprise | No disponible en Hobby |
+
+Recomendado para la primera prueba (Hobby):
+
+1. **Settings → Deployment Protection → Vercel Authentication**: actívala, elige **All Deployments** y guarda.
+2. Abre el despliegue de producción → **Share** → **Anyone with the link** y copia el enlace. Ese enlace es lo que mandas a las testers.
+3. Comprueba en una ventana privada: sin el enlace, Vercel pide iniciar sesión. Con el enlace, se ve la plataforma.
+
+Para **cambiar** quién entra: en **Share**, pasa a **Only people with access** (el enlace viejo deja de servir) y crea uno nuevo. Para **quitar** la protección: desactiva Vercel Authentication en **Deployment Protection**; todos los despliegues quedan públicos. Con Pro puedes usar Password Protection en lugar del enlace.
+
+Esto no lo pude probar sin una cuenta: si el enlace compartido sigue funcionando después de recargar o navegar dentro de la plataforma (no lo documenta Vercel), y cómo se ve el aviso de inicio de sesión. Revísalo en el paso 3.
+
+## 7. Probar como tester nueva
+
+En una **ventana privada** de Chrome, Edge o Firefox (Safari no sirve: ver sección 8):
+
+1. Abre el enlace compartido. La página arranca en **Prepara tu entorno**, sin conexión.
+2. Sigue los 7 pasos. El 2 debe mostrar tu `git clone` real.
+3. En el paso 6, `python visualizer/server.py` imprime un enlace `https://…/#conectar=8765-…`. Ábrelo.
+4. El navegador pregunta si la página puede acceder a la red local o a otros dispositivos: **Permitir**.
+5. La cabecera pasa a **Servidor disponible** y el paso 7 muestra **Entorno listo**.
+6. Haz W01.1 a W01.3 y `python comprobar.py ver 1`: la página cambia sola, sin recargar.
+7. Cierra el navegador y vuelve: retoma donde ibas. Otra ventana privada empieza de cero.
+
+Qué anotar: cualquier paso donde dudaste, cualquier mensaje que no entendiste y el texto exacto de los avisos del navegador.
+
+## 8. Seguridad y límites conocidos
+
+- **La aprobación sale solo de la terminal.** `localStorage` (clave `origami-v1`) guarda navegación, ruta elegida, pistas abiertas, la conexión y una copia del último estado, rotulada «último estado conocido». Al conectarse, manda lo que dice el servidor: un `localStorage` manipulado no aprueba nada (probado en el escenario B).
+- **La página solo lee.** Hace `GET` a `http://127.0.0.1:PUERTO`, con el código de conexión en la cabecera `X-Origami-Token`, nunca en la URL. CSP: `connect-src 'self' http://127.0.0.1:*`.
+- **El servidor local** escucha solo en `127.0.0.1`, comprueba `Host`, acepta solo los orígenes exactos de `plataforma.json` (nunca `*` ni `null`), sirve una lista cerrada de rutas y nunca lee `.env`.
+- **Safari** (hasta la versión 27.3) bloquea `http://127.0.0.1` desde una página `https://` como contenido mixto. La página lo detecta y lo dice. Las alumnas con Mac usan Chrome, Edge, Brave o Firefox.
+- **Chrome 142+, Edge, Brave y Firefox 153+** piden permiso de «red local» una vez por sitio, y otra vez en ventana privada. Si se rechaza, la página explica cómo permitirlo (probado en el escenario E, simulado).
+- **Brave** tiene errores abiertos donde estas lecturas se quedan colgadas: no lo pude probar.
