@@ -1,0 +1,7 @@
+{
+  "_leeme": "Configuración única de la plataforma. repo_url es la dirección del repositorio de ejercicios (origami-agent-workshop) que clona cada alumna: complétala aquí o, mejor, con la variable ORIGAMI_REPO_URL en Vercel (la variable gana). En Vercel el build falla si falta. La dirección publicada de esta plataforma se configura del otro lado, en plataforma.json del repositorio de ejercicios.",
+  "repo_url": "",
+  "repo_nombre": "origami-agent-workshop",
+  "puerto_predeterminado": 8765,
+  "api_compatible": 1
+}
