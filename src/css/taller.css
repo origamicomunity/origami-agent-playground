@@ -131,7 +131,7 @@
 .selector-unidad button:hover {color:var(--hielo)}
 .selector-unidad button[aria-pressed=true] {background:var(--t-acento);color:var(--fondo);font-weight:650}
 .proyecto-python .pf-consola {container-type:inline-size}
-.ficha-python .proyecto-python pre {white-space:pre;min-height:10em;padding:1em;font-size:min(3.48cqw,1rem);line-height:1.6}
+.ficha-python .proyecto-python pre {white-space:pre;min-height:10em;padding:1em;font-size:min(3.18cqw,1rem);line-height:1.6}
 .proyecto-python .pf-consola span {padding:.86rem 1rem;font-size:.78rem}
 @media(max-width:560px){
   .unidades-python h3 a {grid-template-columns:1fr auto;gap:.45rem}
@@ -139,4 +139,7 @@
   .unidades-python nav {column-gap:.95rem}
   .unidades-python nav a {font-size:.875rem}
   .selector-unidad button {font-size:.8rem}
+}
+@media(max-width:560px){
+  .ficha-python .selector-unidad {display:grid;grid-template-columns:1fr 1fr}
 }

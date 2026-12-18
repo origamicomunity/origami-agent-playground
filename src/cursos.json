@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "3",
+          "valor": "4",
           "texto": "prácticas disponibles"
         },
         {
@@ -320,7 +320,7 @@
           "id": "03",
           "titulo": "Variables",
           "objetivo": "Guarda nombre, versión y ancho en variables. Comprueba que al cambiar la versión también cambia la cabecera.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "04",

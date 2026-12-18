@@ -22,7 +22,7 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
-  const seccion=hash.match(/^#\/foundations\/(01|02)\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  const seccion=hash.match(/^#\/foundations\/(0[123])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){
     const grupo=["teoria","practica","repaso"].indexOf(seccion[2]);
     const paso=Number(seccion[3]||0);
@@ -70,7 +70,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (location.hash === "#/prep") history.replaceState(null, "", location.pathname + "#/preparar"); // Dirección de la versión anterior.
   // Sin dirección (o una que no existe): la portada. Desde allí, «Continuar» lleva a la última pantalla del curso.
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
-  const unidad = /^#\/foundations\/0[12]\//.test(location.hash);
+  const unidad = /^#\/foundations\/0[123]\//.test(location.hash);
   document.body.classList.toggle("unidad-py", unidad);
   document.body.classList.toggle("curso-python", location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");

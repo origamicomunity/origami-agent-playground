@@ -103,3 +103,54 @@ test("Unidad 02 · ejemplos, variaciones, laboratorios y entrega acumulativa", {
   for(const clave of ["1","2.1","2.2","2","lab-extra02"])assert.equal(d[clave].ok,true);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import {lecciones as variables} from "../src/js/variables.js";
+
+test("Unidad 03 · ocho ejemplos, dieciséis variaciones, laboratorios y proyecto desde la unidad 02", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"variables-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"]) cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    assert.equal(variables.length,8);
+    for(const [i,l] of variables.entries()){
+      for(const [codigo,salida] of [[l.ejemplo,l.salida],...l.cambios.map(c=>[c[1],c[2]]),[l.sol,l.meta]]){
+        assert.equal(run(dir,"-c",codigo).stdout,salida+"\n",codigo);
+      }
+      const id="03."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra03");
+    writeFileSync(join(dir,"labs/extra03.py"),'sala="Norte"\nanterior=sala\nsala="Sur"\nprint(anterior, "->", sala)');
+    comprobar(0,"lab","extra03");
+    const programa=(inicio,ancho,titulo)=>{
+      const barra='print("=" * '+ancho+')';
+      writeFileSync(join(dir,"main.py"),[inicio,barra,'print('+titulo+'.center('+ancho+'))',barra,"print()",'print("Bienvenido a tu centro de comandos.")'].join("\n"));
+    };
+    const nombre='"PYTHON COMMAND CENTER"';
+    programa("","44",nombre);
+    comprobar(0,"2");
+    comprobar(1,"3.1");
+    programa("ancho=44","ancho",nombre);
+    comprobar(0,"3.1");
+    comprobar(1,"3.2");
+    const config=(n,v)=>'ancho='+n+'\nnombre='+nombre+'\nversion="'+v+'"\ntitulo=nombre+" v"+version';
+    programa(config(44,"1.0"),"ancho","titulo");
+    comprobar(0,"3.2");
+    comprobar(1,"3.3");
+    programa(config(48,"1.1"),"ancho",'"PYTHON COMMAND CENTER v1.1"');
+    comprobar(1,"3");
+    programa(config(48,"1.1"),"ancho","titulo");
+    comprobar(0,"3.3");
+    comprobar(0,"3");
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["2","3.1","3.2","3","lab-extra03"])assert.equal(datos[clave].ok,true);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
