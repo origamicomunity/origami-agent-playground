@@ -20,14 +20,14 @@ function continuarCurso(curso) {
   return rutaDeCurso(curso, prefs.ultima_ruta) && paginaDe(prefs.ultima_ruta) ? { ruta: prefs.ultima_ruta, titulo: prefs.ultima_titulo } : null;
 }
 
-function accesoCurso(curso, { conNombre = false, junto = null } = {}) {
+function accesoCurso(curso, { conNombre = false, junto = null, inicio = null } = {}) {
   if (curso.estado !== "disponible") return el("p", { class: "nota" }, "Próximamente: todavía no está disponible.");
   const seguir = continuarCurso(curso);
   const nombre = conNombre ? " el " + curso.numero : "";
   return el("div", { class: "acceso-curso" },
     el("div", { class: "acceso-fila" },
       el("a", { class: "boton-principal", href: seguir ? seguir.ruta : curso.entrada },
-        (seguir ? "Continuar" + (nombre || " donde quedaste") : "Empezar" + (nombre || " el curso")) + " →"),
+        (seguir ? "Continuar" + (nombre || " donde quedaste") : inicio || "Empezar" + (nombre || " el curso")) + " →"),
       junto),
     seguir ? el("p", { class: "nota" }, seguir.titulo ? ["Te quedaste en «", seguir.titulo, "». "] : null,
       el("a", { href: curso.entrada }, "Ir al principio del curso")) : null);
@@ -232,46 +232,39 @@ function tablaEtapas(curso) {
     }))));
 }
 
-function fichaPython(curso) {
-  const unidad = "#/foundations/01/";
-  const titulo = el("h2", {id:"titulo-etapas", tabindex:"-1"}, "Programa del curso");
-  const proyecto = el("h2", {tabindex:"-1", id:"proyecto-python"}, "Python Command Center");
-  navPortada(el("a", {href:"#/"}, "← Todos los cursos"),
-    el("button", {type:"button", onclick:irA(titulo)}, "Programa"),
-    el("a", {href:unidad+"practica"}, "Conectar proyecto ↗"));
-  const pasos = [
-    ["teoria", "Teoría", "8 microlecciones"],
-    ["practica", "Práctica", "3 retos y 8 laboratorios"],
-    ["repaso", "Preguntas de repaso", "Diagnóstico y evaluación"]
+const unidadPython = "#/foundations/01/";
+
+function materialPython(curso, recurso) {
+  const programa = curso.etapas.map(e => {
+    const activa = e.estado === "disponible";
+    const href = e.id === "01" ? unidadPython+"teoria" : "#/foundations/"+e.id+"/1";
+    return el("a",{class:"pf-fila",href},
+      el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),
+      el("span",{class:"pf-ir"},activa ? "Abrir →" : "Ver plan →"));
+  });
+  return [
+    recurso("Requisitos y herramientas",
+      el("dl",{class:"curso-ficha"},curso.ficha.map(f=>[el("dt",null,f.etiqueta),el("dd",null,rico(f.valor))])),
+      el("a",{href:curso.entrada},"Preparar mi primera ejecución →")),
+    recurso("Proyecto y código de partida",
+      el("p",null,"En el primer reto cambiarás el título a mayúsculas. Busca esta línea en tu archivo y conserva las marcas que indican dónde trabajar."),
+      el("div",{class:"pf-consola"},el("span",null,"main.py  /  Reto 1.1"),
+        el("pre",{tabindex:"0"},'print("Python Command Center")')),
+      el("a",{href:unidadPython+"practica"},"Conectar el proyecto →")),
+    recurso("Programa completo · "+curso.etapas.length+" unidades",
+      el("p",null,"Las unidades 00 y 01 están disponibles. En las siguientes puedes consultar el plan de estudio."),
+      el("div",{class:"pf-modulo"},programa))
   ];
-  const disponibles = curso.etapas.filter(e=>e.estado==="disponible");
-  const futuras = curso.etapas.filter(e=>e.estado!=="disponible");
-  const abrir = e => el("a",{class:"pf-fila",href:e.id==="01" ? unidad+"teoria" : "#/foundations/"+e.id+"/1"},
-    el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),el("span",{class:"pf-ir"},"Abrir →"));
-  const portada = el("section",{class:"pf-hero portada-hero"},
-    el("div",null,
-      el("p",{class:"rotulo"},"01   /   Python   ·   Desde cero"),
-      el("h1", null, "Python ", el("span", {class:"pf-acento"}, "Foundations")),
-      el("p",{class:"portada-lead"},"Aprende a programar desde tu primera línea. Construye un centro de comandos en Python y comprueba cada avance en tu terminal."),
-      accesoCurso(curso, {junto:el("a",{class:"pf-atajo",href:unidad+"teoria"},"Ir a la unidad 01 →")})),
-    el("img",{class:"pf-portada",src:curso.tarjeta.src,alt:curso.tarjeta.alt,width:1440,height:655}));
-  const programa = el("section",{class:"pf-programa"},
-    el("header", {class:"seccion-cabecera"},titulo,
-      el("span", {class:"pf-cuenta"}, disponibles.length + " de " + curso.etapas.length + " unidades disponibles")),
-    disponibles.map(e=>el("div",{class:"pf-modulo"},abrir(e),
-      e.id==="01" ? el("div",{class:"pf-accesos"},pasos.map(([ruta,nombre,desc])=>
-        el("a",{href:unidad+ruta},el("strong",null,nombre),el("span",null,desc)))) : null)),
-    el("details",{class:"pf-futuras"},el("summary",null,"Ver las próximas " + futuras.length + " unidades"),
-      futuras.map(e=>el("a",{class:"pf-fila",href:"#/foundations/"+e.id+"/1"},
-        el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),el("span",{class:"pf-ir"},"Ver plan →")))));
-  const info = el("section",{class:"pf-info"},
-    el("div",null,el("p",{class:"rotulo"},"Proyecto del curso"),proyecto,
-      el("p",null,"Empieza con un título, un marco y un saludo. En las próximas unidades añadirás opciones a tu programa.")),
-    el("div",{class:"pf-consola"},el("span",null,"main.py  /  Salida de la unidad 01"),
-      el("pre",{tabindex:"0"},["=".repeat(36),"       PYTHON COMMAND CENTER","=".repeat(36),"","Bienvenido a tu centro de comandos."].join("\n"))));
-  return {titulo:curso.titulo, nodo:el("div",{class:"portada ficha-curso ficha-python"},portada,programa,info,
-    el("footer",{class:"fin-portada"},el("a",{href:"#/"},"← Todos los cursos"),
-      el("a",{href:unidad+"practica"},"Conectar el proyecto →"))), refrescar:async()=>{}};
+}
+
+function proyectoPython() {
+  return el("aside",{class:"caso-taller"},
+    el("p",{class:"rotulo"},"Tu proyecto"),
+    el("h3",{class:"nombre-proyecto"},"Python Command Center"),
+    el("p",null,"Vas a construir una aplicación de terminal. En las primeras dos unidades crearás su pantalla de bienvenida."),
+    el("div",{class:"pf-consola"},el("span",null,"Resultado de la unidad 01"),
+      el("pre",{tabindex:"0"},["=".repeat(36),"       PYTHON COMMAND CENTER","=".repeat(36),"","Bienvenido a tu centro de comandos."].join("\n"))),
+    el("a",{href:unidadPython+"practica"},"Conectar el proyecto →"));
 }
 
 // Página de un curso (#/cursos/<id>): todo lo del curso, aparte de la portada. Desde aquí se empieza o se continúa.
@@ -280,58 +273,82 @@ export function paginaCurso(id) {
   const T = P.pagina_curso;
   const curso = estado.cursos.cursos.find((c) => c.id === id);
   const disponible = curso.estado === "disponible";
-  if (curso.id === "python-foundations") return fichaPython(curso);
-  const etapaInicial = (curso.etapas || []).find((e) => e.estado === "disponible");
-  const tituloEtapas = el("h2", { id: "titulo-etapas", tabindex: "-1" }, T.etapas.titulo);
+  const python = curso.id === "python-foundations";
+  const tituloEtapas = el("h2", { id: "titulo-etapas", tabindex: "-1" }, "Tu recorrido");
   navPortada(
     el("a", { href: "#/" }, el("span", { "aria-hidden": "true" }, "← "), T.volver),
-    (curso.etapas || []).length ? el("button", { type: "button", onclick: irA(tituloEtapas) }, T.etapas.titulo) : null,
-    curso.clonar && estado.config.repo_url ? el("a", { href: estado.config.repo_url, rel: "noopener noreferrer", target: "_blank" }, "Repositorio ↗") : null);
+    (curso.etapas || []).length ? el("button", { type: "button", onclick: irA(tituloEtapas) }, "Recorrido") : null,
+    python ? el("a",{href:unidadPython+"practica"},"Conectar proyecto →") : curso.clonar && estado.config.repo_url ? el("a", { href: estado.config.repo_url, rel: "noopener noreferrer", target: "_blank" }, "Repositorio ↗") : null);
   const zonaHero = el("div", { class: "acciones" });
   const zonaAvance = el("div", { class: "zona-avance" });
   const zonaCierre = el("div", { class: "acciones" });
   const pintar = pintorConFirma(() => {
-    poner(zonaHero, accesoCurso(curso, {junto:el("a",{class:"pf-atajo",href:"#/w01"},"Ir a W01 →")}));
+    poner(zonaHero, accesoCurso(curso, {inicio:python ? "Empezar la unidad 00" : "Empezar con la preparación", junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(tituloEtapas)},"Ver recorrido ↓")}));
     poner(zonaAvance, avanceCurso(curso));
     poner(zonaCierre, disponible ? accesoCurso(curso) : null);
   });
-  const [verbo, ...objetivo] = curso.titulo.split(" ");
+  const palabras = curso.titulo.split(" ");
+  const corte = python ? 1 : 2;
+  const pasos = python ? [
+    [curso.entrada, "00", "Ejecuta tu primer programa", "Guarda un archivo de Python, ejecútalo y encuentra tu mensaje en la terminal."],
+    [unidadPython+"teoria", "01", "Teoría", "Descubre cómo funciona print() a través de ocho microlecciones."],
+    [unidadPython+"practica", "01", "Práctica", "Conecta el proyecto y completa tres retos en main.py. Después puedes practicar en ocho laboratorios."],
+    [unidadPython+"repaso", "01", "Preguntas de repaso", "Predice qué aparecerá en pantalla y explica por qué antes de pasar a la evaluación."]
+  ] : [
+    [curso.entrada, "01", "Prepara tu entorno", "Instala las herramientas, descarga el proyecto y conecta tu terminal con Origami."],
+    ["#/python", "Opcional", "Repasa Python", "Si necesitas practicar funciones, diccionarios o errores, empieza por estos ejemplos."],
+    ["#/w01", "02", "Conecta el agente al modelo", "Completa tres funciones en provider.py y comprueba cada una desde la terminal."],
+    ["#/w01/ver", "03", "Observa la ejecución", "Sigue la pregunta paso a paso y revisa la respuesta que devuelve el simulador."]
+  ];
+  const recurso = (texto, ...contenido) => el("details",{class:"recurso-taller"},
+    el("summary",null,texto), el("div",{class:"detalle-taller"},contenido));
   const valorMetrica = (m) => (m.desde === "retos" ? String(retosW01().length) : m.desde === "etapas" ? String((curso.etapas || []).length) : m.valor);
-  const nodo = el("div", { class: "portada pagina-curso" },
+  const nodo = el("div", { class: "portada pagina-curso" + (python ? " ficha-python" : "") },
     el("section", { class: "portada-seccion portada-hero", "aria-labelledby": "titulo-curso" },
       el("div", {class:"ficha-curso"},
         el("div", {class:"pf-hero"},
           el("div", null,
-            el("p",{class:"rotulo"}, "02   /   Agentes   ·   Intermedio"),
-            el("h1", {id:"titulo-curso"}, verbo + " ", el("span",{class:"acento-agente"}, objetivo.join(" "))),
+            el("p",{class:"rotulo"}, (python ? "Bloque 01" : curso.numero) + "   /   " + curso.tarjeta.nivel),
+            el("h1", {id:"titulo-curso"}, palabras.slice(0,corte).join(" ") + " ", el("span",{class:"acento-agente"}, palabras.slice(corte).join(" "))),
             el("p", {class:"portada-lead"}, rico(curso.resumen)),
-            zonaHero, zonaAvance),
-          el("img",{class:"pf-portada",src:curso.tarjeta.src,alt:curso.tarjeta.alt,width:1440,height:655}))),
-      el("div",{class:"pf-accesos accesos-taller"},
-        [["#/preparar","Prepara tu entorno","Instalación y conexión"],["#/python","El Python de W01","Repasa los fundamentos"],["#/w01/mapa","El recorrido del dato","Explora provider.py"]].map(([href,t,d])=>
-          el("a",{href},el("strong",null,t),el("span",null,d)))),
-      curso.clonar ? el("div", { class: "portada-clonar" }, el("p", { class: "portada-mini" }, curso.clonar.titulo), comando(curso.clonar.comando)) : null,
-      curso.ide ? ventanaRepositorio(curso.ide) : curso.imagen ?
-        el("figure", {class:"vista-proyecto"}, el("img", {src:curso.imagen.src, alt:curso.imagen.alt, width:String(curso.imagen.ancho), height:String(curso.imagen.alto)})) : null),
-    curso.metricas ? el("ul", { class: "portada-metricas", "aria-label": "En números" }, curso.metricas.map((m) =>
-      el("li", null, el("span", { class: "metrica-valor" }, valorMetrica(m)), el("span", { class: "metrica-texto" }, m.texto)))) : null,
-    curso.pregunta || curso.ficha ? el("section", { class: "portada-seccion", "aria-labelledby": "titulo-proyecto" },
-      cabeceraSeccion(T.proyecto.antetitulo, el("h2", { id: "titulo-proyecto" }, T.proyecto.titulo), null),
-      el("div", { class: "curso-proyecto" },
-        curso.pregunta ? el("div", { class: "curso-pregunta" },
-          el("p", { class: "portada-mini" }, "La pregunta que responde tu agente"),
-          el("p", null, "«" + curso.pregunta + "»")) : null,
-        curso.ficha ? el("dl", { class: "curso-ficha" }, curso.ficha.map((f) => [el("dt", null, f.etiqueta), el("dd", null, rico(f.valor))])) : null)) : null,
-    (curso.etapas || []).length ? el("section", { class: "portada-seccion", "aria-labelledby": "titulo-etapas" },
-      cabeceraSeccion(T.etapas.antetitulo, tituloEtapas, null), tablaEtapas(curso)) : null,
-    disponible && curso.cierre ? el("section", { class: "portada-seccion portada-cierre", "aria-labelledby": "titulo-cierre" },
-      el("div", { class: "cierre-rejilla" },
-        el("div", null,
-          el("h2", { id: "titulo-cierre" }, curso.cierre.titulo),
-          el("p", { class: "cierre-texto" },
-            etapaInicial ? el("strong", null, etapaInicial.id + " · " + etapaInicial.titulo + ".") : null,
-            curso.requisitos ? [" Necesitas: ", curso.requisitos] : null)),
-        el("div", { class: "cierre-accion" }, curso.clonar ? comando(curso.clonar.comando) : null, zonaCierre))) : null,
+            zonaHero, zonaAvance,
+            el("p",{class:"nota-taller"},"Python 3.11+  ·  Git  ·  Editor de código")),
+          el("img",{class:"pf-portada",src:curso.tarjeta.src,alt:curso.tarjeta.alt,width:1440,height:655})))),
+    el("section",{class:"portada-seccion recorrido-taller","aria-labelledby":"titulo-etapas"},
+      el("div",{class:"pf-programa"},
+        el("header",{class:"seccion-cabecera"},tituloEtapas,
+          el("span",{class:"pf-cuenta"},python ? "Unidades 00 y 01 disponibles" : "W01 disponible · "+retosW01().length+" retos")),
+        el("div",{class:"curso-proyecto"},
+          el("ol",{class:"ruta-agente"},pasos.map(([href,num,nombre,descripcion])=>
+            el("li",null,el("a",{href},el("span",{class:"paso-id"},python ? "Unidad "+num : num),
+              el("div",null,el("strong",null,nombre),el("p",null,descripcion)),
+              el("span",{"aria-hidden":"true"},"→"))))),
+          python ? proyectoPython() : el("aside",{class:"caso-taller"},
+            el("p",{class:"rotulo"},"El caso del taller"),
+            el("blockquote",null,"«"+curso.pregunta+"»"),
+            el("p",null,"La meta del proyecto es consultar un catálogo y recomendar un taller que cumpla esas condiciones."),
+            el("h3",null,"¿Hasta dónde llegas en W01?"),
+            el("p",null,"Tu programa enviará la pregunta y leerá la respuesta de un modelo simulado. Todavía no podrá consultar el catálogo ni confirmar cupos."),
+            el("a",{href:"#/w01/mapa"},"Ver cómo viaja la pregunta →"))))),
+    el("section",{class:"portada-seccion recursos-taller","aria-labelledby":"titulo-recursos"},
+      el("h2",{id:"titulo-recursos"},python ? "Material del curso" : "Material del workshop"),
+      python ? materialPython(curso,recurso) : [recurso("Requisitos y herramientas",
+        el("dl",{class:"curso-ficha"},curso.ficha.map(f=>[el("dt",null,f.etiqueta),el("dd",null,rico(f.valor))])),
+        el("a",{href:"#/preparar/1"},"Comprobar los requisitos →")),
+      recurso("Proyecto y código de partida",
+        el("p",null,"Esta vista previa muestra el primer reto sin resolver. Para trabajar en él, abre el proyecto en tu editor."),
+        el("div",{class:"portada-clonar"},el("p",{class:"portada-mini"},curso.clonar.titulo),comando(curso.clonar.comando)),
+        ventanaRepositorio(curso.ide)),
+      recurso("Programa completo · "+curso.etapas.length+" etapas",
+        el("p",null,"Puedes empezar por W01. Las siguientes etapas se publicarán más adelante."),
+        tablaEtapas(curso),
+        el("ul",{class:"portada-metricas","aria-label":"En números"},curso.metricas.map(m=>
+          el("li",null,el("span",{class:"metrica-valor"},valorMetrica(m)),el("span",{class:"metrica-texto"},m.texto)))))]),
+    el("section",{class:"portada-seccion portada-cierre","aria-labelledby":"titulo-cierre"},
+      el("div",{class:"cierre-rejilla"},
+        el("div",null,el("h2",{id:"titulo-cierre"},curso.cierre?.titulo || "Tu siguiente paso"),
+          python ? el("p",{class:"cierre-texto"},"Si ya ejecutaste tu primer programa, ",el("a",{href:unidadPython+"teoria"},"entra en la unidad 01"),".") : el("p",{class:"cierre-texto"},"Si ya conectaste tu proyecto, ",el("a",{href:"#/w01"},"entra directamente en W01"),".")),
+        el("div",{class:"cierre-accion"},zonaCierre))),
     piePortada());
   pintar();
   return { titulo: curso.titulo, nodo, refrescar: async () => pintar() };

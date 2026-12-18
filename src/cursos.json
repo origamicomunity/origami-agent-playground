@@ -68,7 +68,7 @@
       "estado": "disponible",
       "numero": "Workshop 01",
       "titulo": "Construye un agente sin SDK",
-      "resumen": "Construyes en Python, solo con la biblioteca estándar, un agente que le pregunta a un modelo de IA qué hacer, ejecuta las herramientas que este propone y comprueba su respuesta antes de entregarla.",
+      "resumen": "Aprende a comunicarte con un modelo de IA usando solo Python. En la primera etapa enviarás una pregunta y leerás la respuesta de un simulador gratuito, sin clave de API.",
       "imagen": {
         "src": "/cursos/workshop-01.webp",
         "ancho": 1950,
@@ -236,7 +236,7 @@
         }
       ],
       "cierre": {
-        "titulo": "Empieza por la primera etapa"
+        "titulo": "Tu siguiente paso"
       }
     },
     {
@@ -254,7 +254,7 @@
       "estado": "disponible",
       "numero": "Bloque 01 · Piloto",
       "titulo": "Python Foundations",
-      "resumen": "Construye Python Command Center desde tu primera línea de código. Empieza con dos prácticas y explora el programa de 13 unidades.",
+      "resumen": "Aprende a programar desde cero. Empieza con un mensaje en la terminal y usa Python para crear una pantalla de bienvenida con un título, un marco y un saludo.",
       "entrada": "#/foundations/00/1",
       "rutas": [
         "#/foundations"
@@ -286,11 +286,11 @@
       "ficha": [
         {
           "etiqueta": "Proyecto",
-          "valor": "Python Command Center, una aplicación de terminal con saludo, calculadora, conversor y menú."
+          "valor": "Python Command Center. Más adelante añadirás un menú, una calculadora y un conversor."
         },
         {
           "etiqueta": "Punto de partida",
-          "valor": "Sin experiencia previa. Python 3.11 o posterior."
+          "valor": "Sin experiencia previa. Necesitas Python 3.11 o posterior, Git y un editor de código."
         },
         {
           "etiqueta": "Práctica local",

@@ -417,6 +417,14 @@ try {
     "Fuera de la portada no queda el relieve ni su animación");
   await pag.esperar("[...document.querySelectorAll('#nav-portada a')].some((a) => a.getAttribute('href') === '#/' && a.innerText.includes(" + JSON.stringify(CURSOS.portada.pagina_curso.volver) + "))",
     "El menú ofrece «" + CURSOS.portada.pagina_curso.volver + "»");
+  await pag.esperar("document.querySelectorAll('.ruta-agente a').length === 4 && !document.querySelector('.recurso-taller[open]')", "El recorrido aparece antes del material técnico plegado");
+  await captura(pag, "Workshop - Inicio");
+  await pag.pulsar(".ver-ruta", "Ver recorrido");
+  await pag.esperar("document.activeElement.id === 'titulo-etapas'", "El acceso al recorrido lleva al título");
+  await dormir(900);
+  await captura(pag, "Workshop - Recorrido");
+  await pag.pulsar(".recurso-taller summary", "Proyecto y código");
+  await pag.esperar("document.querySelector('.ide').getBoundingClientRect().height > 0", "Se despliega el proyecto");
   await pag.esperar("(() => { const v = document.querySelector('.pagina-curso .ide'); return !!v && v.getAttribute('aria-label').length > 40" +
     " && document.querySelector('.ide-editor .codigo').innerText.includes('raise NotImplementedError')" +
     " && !document.querySelector('.ide-editor .codigo').innerText.includes('payload = {'); })()",
@@ -443,6 +451,7 @@ try {
     const faltanLineas = ide.salida.filter((l) => !lineasReales.includes(l));
     comprobar(sinEmpezar.status === 4 && faltanLineas.length === 0, "La terminal de la página del curso copia la salida real de comprobar.py 1.1 sin empezar (→ 4)", faltanLineas.join(" | "));
   }
+  await pag.pulsar(".recurso-taller summary", "Programa completo");
   await pag.esperar("document.querySelectorAll('.curso-etapas .etapa-fila').length === " + taller.etapas.length + " && document.querySelectorAll('.curso-etapas .pieza-fila').length === 3",
     "La tabla del curso muestra sus etapas y los 3 microdesafíos de W01");
   await pag.esperar("document.querySelectorAll('.portada-metricas li').length === " + taller.metricas.length +
@@ -707,8 +716,15 @@ try {
   titulo("Python Foundations · Unidad 01");
   await pag.ir("#/cursos/python-foundations");
   await pag.esperar("document.querySelector('.ficha-python .pf-portada')?.naturalWidth > 0", "Cargó la portada de Python");
+  await pag.esperar("document.querySelector('.ficha-python h1.rv-fin') && document.querySelector('.portada-hero .boton-principal').hash === '#/foundations/00/1'", "La ficha nueva empieza en la unidad 00");
   await captura(pag, "Python - Curso");
-  await pag.pulsar(".pf-accesos a", "Teoría");
+  await pag.pulsar(".ver-ruta", "Ver recorrido");
+  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.ruta-agente a').length === 4", "Python muestra la primera ejecución, teoría, práctica y repaso");
+  await dormir(900);
+  await captura(pag, "Python - Recorrido");
+  await pag.pulsar(".recurso-taller summary", "Programa completo");
+  await pag.esperar("document.querySelectorAll('.recurso-taller[open] .pf-fila').length === 13", "El programa de Python incluye las 13 unidades");
+  await pag.pulsar(".ruta-agente a", "Teoría");
   await pag.esperar("document.querySelectorAll('.u-print .tarjeta-concepto').length === 8", "Hay ocho microlecciones");
   await captura(pag, "Python - Mapa");
   await pag.pulsar(".tarjeta-concepto[href$='/teoria/3']", "");

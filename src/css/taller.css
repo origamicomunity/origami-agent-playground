@@ -57,3 +57,60 @@
   .taller .progreso-global {gap:.35rem}
   .taller .sello-modo {max-width:9rem}
 }
+
+/* La ruta visible precede al material técnico opcional. */
+.pagina-curso .pf-hero h1 {max-width:15ch}
+.pagina-curso .ver-ruta {border:0;background:none;padding:.6rem 0;color:var(--hielo);font-size:1rem;font-weight:600}
+.pagina-curso .ver-ruta:hover {text-decoration:underline}
+.nota-taller {font:.85rem/1.6 var(--mono);color:var(--tenue);margin:1.1rem 0 0}
+.pagina-curso .recorrido-taller.portada-seccion {padding-block:0}
+.recorrido-taller .seccion-cabecera {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.8rem;margin-bottom:1.8rem}
+.recorrido-taller .curso-proyecto {gap:clamp(2rem,5vw,5rem)}
+#titulo-etapas {scroll-margin-top:calc(var(--barra) + 1.8rem)}
+.ruta-agente {list-style:none;margin:0;padding:0;min-width:0}
+.ruta-agente li {margin:0;border-top:1px solid var(--linea)}
+.ruta-agente li:last-child {border-bottom:1px solid var(--linea)}
+.ruta-agente a {display:grid;grid-template-columns:4.7rem 1fr auto;gap:1rem;align-items:baseline;padding:1.4rem 0;color:var(--tinta);text-decoration:none}
+.ruta-agente strong,.caso-taller h3 {font:650 clamp(1.15rem,1.6vw,1.45rem)/1.25 var(--sans);letter-spacing:-.03em}
+.ruta-agente a:hover strong,.ruta-agente a>span,.caso-taller a,.detalle-taller>a,.cierre-texto a {color:var(--hielo)}
+.ruta-agente .paso-id {font:500 .88rem/1.5 var(--mono)}
+.ruta-agente p,.caso-taller p:not(.rotulo),.detalle-taller>p {margin:.45rem 0 0;color:var(--secundario);font-size:1rem;line-height:1.55}
+.caso-taller {padding:clamp(1.3rem,2.5vw,2.2rem);background:linear-gradient(140deg,#122a41,#151b22 65%);border:1px solid #264560;border-radius:16px}
+.caso-taller blockquote {font:600 clamp(1.35rem,2vw,1.85rem)/1.28 var(--sans);letter-spacing:-.025em;margin:1.25rem 0}
+.caso-taller h3 {border-top:1px solid #304354;margin:1.45rem 0 .6rem;padding-top:1.45rem}
+.caso-taller a,.detalle-taller>a {display:inline-block;margin-top:1.35rem;text-decoration:none;font-weight:600}
+.caso-taller a:hover,.detalle-taller>a:hover {text-decoration:underline}
+.recursos-taller h2 {font:700 clamp(1.75rem,2.8vw,2.6rem)/1.15 var(--sans);letter-spacing:-.04em;margin:0 0 1.6rem}
+.recurso-taller {border-top:1px solid var(--linea)}
+.recurso-taller:last-child {border-bottom:1px solid var(--linea)}
+.recurso-taller summary {display:flex;align-items:center;justify-content:space-between;gap:1rem;list-style:none;cursor:pointer;padding:1.35rem 0;font-weight:600;font-size:clamp(1rem,1.5vw,1.25rem)}
+.recurso-taller summary::-webkit-details-marker {display:none}
+.recurso-taller summary::after {content:"+";font:1.5rem var(--mono);color:var(--hielo)}
+.recurso-taller[open] summary::after {content:"−"}
+.recurso-taller summary:hover {color:var(--hielo)}
+.detalle-taller {padding:0 0 2rem}
+.detalle-taller .portada-metricas {padding-inline:0}
+.detalle-taller .panel-etapas {margin-top:1.2rem}
+.pagina-curso .portada-cierre {background:var(--arena-suave)}
+@media(max-width:960px){.recorrido-taller .curso-proyecto {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  .ruta-agente a {grid-template-columns:1fr auto;gap:.5rem;padding:1.1rem 0}
+  .ruta-agente .paso-id {grid-column:1/-1}
+  .detalle-taller .curso-ficha {grid-template-columns:1fr}
+  .detalle-taller .curso-ficha dd {border:0;padding-top:0}
+  .pagina-curso .acceso-fila {flex-wrap:wrap}
+}
+
+/* Vista previa de la aplicación de terminal */
+.ficha-python .paso-id {font-size:.8rem;white-space:nowrap}
+.ficha-python .caso-taller .nombre-proyecto {margin:1rem 0;padding:0;border:0;font-size:clamp(1.4rem,2vw,1.85rem)}
+.ficha-python .caso-taller,.ficha-python .pf-fila strong {min-width:0}
+.ficha-python .pf-consola,.ficha-python .pf-modulo {margin:1.35rem 0 0;background:var(--terminal)}
+.ficha-python .pf-consola pre {color:var(--terminal-texto);font-size:clamp(.72rem,1.06vw,.95rem)}
+.ficha-python .pf-fila+.pf-fila {border-top:1px solid var(--linea)}
+.ficha-python .pf-fila strong {font-size:1.05rem;overflow-wrap:anywhere}
+.ficha-python .pf-ir {white-space:nowrap}
+@media(max-width:560px){
+  .ficha-python .caso-taller .pf-consola pre {padding:.7rem;font-size:clamp(.58rem,2.85vw,.86rem)}
+  .ficha-python .pf-fila {padding:.9rem .7rem;gap:.6rem}
+}
