@@ -1,3 +1,4 @@
+import { validacion } from "./unidad-validacion.js";
 import { funciones } from "./unidad-funciones.js";
 import { bucles } from "./unidad-bucles.js";
 import { condicionales } from "./unidad-condicionales.js";
@@ -14,7 +15,7 @@ import { bloqueCodigo, comando } from "../codigo.js";
 import { bloque, cabecera, listaDefiniciones, pieNavegacion, prediccion, preguntaAbierta, tablaTrazado } from "../piezas.js";
 import { casos } from "../ejemplos-print.js";
 
-const cursos = {2:formato,3:variables,4:tipos,5:operadores,6:entrada,7:condicionales,8:bucles,9:funciones};
+const cursos = {2:formato,3:variables,4:tipos,5:operadores,6:entrada,7:condicionales,8:bucles,9:funciones,10:validacion};
 const p = t => el("p", null, rico(t));
 const codigo = texto => bloqueCodigo(texto.split("\n"));
 const terminal = texto => el("pre", {class:"u-terminal",tabindex:0}, texto);
@@ -88,7 +89,7 @@ export function mostrarResultados(zona, datos){
   const aprobados=cfg.claves.filter(k=>datos[k]?.ok&&(!datos[k].cambio||datos[k].anterior)).length;
   const final=datos[u];
   const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega 01 aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
-  const labs=cfg.lecciones.filter((_,i)=>datos["lab-0"+u+"."+(i+1)]?.ok&&!datos["lab-0"+u+"."+(i+1)]?.cambio).length;
+  const labs=cfg.lecciones.filter((_,i)=>datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.ok&&!datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.cambio).length;
   if(u<3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
   if(u>=3){
     const completa=final?.ok&&!final.cambio;
@@ -120,7 +121,7 @@ export function mostrarResultados(zona, datos){
         return el("li",{class:dato?(dato[0]?"u-ok":"u-fallo"):""},dato?(dato[0]?"✓ ":"Revisa · "):"○ ",t);
       })),
       resultado(final,null,cfg,u),
-      vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/0"+u+"/repaso"},"Continuar al repaso →")):null);
+      vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/"+String(u).padStart(2,"0")+"/repaso"},"Continuar al repaso →")):null);
     return;
   }
   poner(informe,el("h2",null,"Resultados de la terminal"),
@@ -139,10 +140,10 @@ function resultado(d,lab,cfg,u){
   if(d.cambio)return "Guardaste cambios desde el último intento. Vuelve a comprobar el archivo.";
   if(d.ok)return "✓ Superado · Intentos "+d.intentos;
   const aviso=d.pendientes.join(" ");
-  const tema=u===9?(lab?.startsWith("09.")?Number(lab.at(-1)):/mostrar_menu/.test(aviso)?2:/saludar/.test(aviso)?4:/None/.test(aviso)?6:/lista/.test(aviso)?7:8):u===8?(lab?.startsWith("08.")?Number(lab.at(-1)):/IndexError/.test(aviso)?2:/enumerate/.test(aviso)?5:/while|EOFError/.test(aviso)?6:8):u===7?(lab?.startsWith("07.")?Number(lab.at(-1)):/IndentationError|sangría/.test(aviso)?3:/ZeroDivisionError|cantidades/.test(aviso)?7:/EOFError|calculadora/.test(aviso)?8:5):u===6?(lab?.startsWith("06.")?Number(lab.at(-1)):/Error/.test(aviso)?8:/nombre|usuario/i.test(aviso)?3:/entero|int\(/.test(aviso)?5:7):u===5?(lab?.startsWith("05.")?Number(lab.at(-1)):/ZeroDivisionError/.test(aviso)?8:/promedio/i.test(aviso)?5:/disponible|revisar/i.test(aviso)?7:/mayor|exacto/.test(aviso)?6:/grupos|resto|potencia/.test(aviso)?3:1):u===4?(lab?.startsWith("04.")?Number(lab.at(-1)):/ValueError|TypeError|perfil/.test(aviso)?8:/pausa|float/.test(aviso)?4:/historial|ultimo/.test(aviso)?7:/estado|marcha/i.test(aviso)?6:/resumen/i.test(aviso)?5:3):u===3?(lab?.startsWith("03.")?Number(lab.at(-1)):/NameError/.test(aviso)?4:/ancho/.test(aviso)?1:8):u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
+  const tema=u===10?(lab?.startsWith("10.")?Number(lab.at(-1)):/ValueError|temperatura/i.test(aviso)?3:/grupo|reparto/i.test(aviso)?7:8):u===9?(lab?.startsWith("09.")?Number(lab.at(-1)):/mostrar_menu/.test(aviso)?2:/saludar/.test(aviso)?4:/None/.test(aviso)?6:/lista/.test(aviso)?7:8):u===8?(lab?.startsWith("08.")?Number(lab.at(-1)):/IndexError/.test(aviso)?2:/enumerate/.test(aviso)?5:/while|EOFError/.test(aviso)?6:8):u===7?(lab?.startsWith("07.")?Number(lab.at(-1)):/IndentationError|sangría/.test(aviso)?3:/ZeroDivisionError|cantidades/.test(aviso)?7:/EOFError|calculadora/.test(aviso)?8:5):u===6?(lab?.startsWith("06.")?Number(lab.at(-1)):/Error/.test(aviso)?8:/nombre|usuario/i.test(aviso)?3:/entero|int\(/.test(aviso)?5:7):u===5?(lab?.startsWith("05.")?Number(lab.at(-1)):/ZeroDivisionError/.test(aviso)?8:/promedio/i.test(aviso)?5:/disponible|revisar/i.test(aviso)?7:/mayor|exacto/.test(aviso)?6:/grupos|resto|potencia/.test(aviso)?3:1):u===4?(lab?.startsWith("04.")?Number(lab.at(-1)):/ValueError|TypeError|perfil/.test(aviso)?8:/pausa|float/.test(aviso)?4:/historial|ultimo/.test(aviso)?7:/estado|marcha/i.test(aviso)?6:/resumen/i.test(aviso)?5:3):u===3?(lab?.startsWith("03.")?Number(lab.at(-1)):/NameError/.test(aviso)?4:/ancho/.test(aviso)?1:8):u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
   return [el("strong",{class:"u-fallo"},"Por corregir · Intentos "+d.intentos),p(aviso),
     d.esperado?el("div",{class:"v-compara"},el("div",null,"Ejemplo válido",terminal(d.esperado)),el("div",null,"Tu salida",terminal(d.obtenido||"Sin texto"))):null,
-    el("a",{href:cfg.micro(tema)},"Repasar 0"+u+"."+tema+" · "+cfg.lecciones[tema-1].titulo+" →")];
+    el("a",{href:cfg.micro(tema)},"Repasar "+String(u).padStart(2,"0")+"."+tema+" · "+cfg.lecciones[tema-1].titulo+" →")];
 }
 
 const grupos=["Teoría","Práctica","Preguntas de repaso"];
@@ -197,13 +198,13 @@ function contenido(g,k){
 
 export function unidadPrint(g,k,u=1){
   const curso=cursos[u]??null;
-  const siguiente=["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Plan de la unidad 10"][u];
-  const destino=u===9?"#/foundations/10/1":"#/foundations/0"+(u+1)+"/teoria";
-  const id="0"+u;
+  const siguiente=["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Unidad 10 · Validación y errores","Plan de la unidad 11"][u];
+  const destino=u===10?"#/foundations/11/1":"#/foundations/"+String(u+1).padStart(2,"0")+"/teoria";
+  const id=String(u).padStart(2,"0");
   const enlace=(h,i=0)=>"#/foundations/"+id+"/"+base[h]+(i?"/"+i:"");
   const titulos=curso?.lecciones.map(l=>l.titulo);
   const secciones=curso?[
-    ["Mapa de teoría",...titulos,u===9?"Visor de funciones":u===8?"Visor de bucles":u===7?"Visor de decisiones":u===6?"Visor de entrada":u===5?"Visor de expresiones":u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
+    ["Mapa de teoría",...titulos,u===10?"Visor de errores":u===9?"Visor de funciones":u===8?"Visor de bucles":u===7?"Visor de decisiones":u===6?"Visor de entrada":u===5?"Visor de expresiones":u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
     ["Continuar el proyecto",...curso.retos,u>=4?curso.mision:u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
@@ -234,7 +235,7 @@ export function unidadPrint(g,k,u=1){
     el("a",{class:"item-nav pf-volver",href:ficha},
       el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
       el("span",null,"← Python Foundations")),
-    el("p",{class:"pf-unidad"},u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
+    el("p",{class:"pf-unidad"},u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
     el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
@@ -243,6 +244,6 @@ export function unidadPrint(g,k,u=1){
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
-      u>=3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===9?[ficha,"Volver al curso"]:[destino,siguiente]));
+      u>=3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===10?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

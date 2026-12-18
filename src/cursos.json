@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "10",
+          "valor": "11",
           "texto": "prácticas disponibles"
         },
         {
@@ -362,7 +362,7 @@
           "id": "10",
           "titulo": "Validación y errores",
           "objetivo": "Prueba una opción desconocida, un número mal escrito y una división por cero. Recupera el menú en cada caso.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "11",

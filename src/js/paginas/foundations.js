@@ -4,8 +4,8 @@ import { el, poner } from "../dom.js";
 import { estado } from "../estado.js";
 
 const fases = ["Descubre", "Aprende", "Predice", "Haz", "Comprueba", "Conecta"];
-const conProyecto = i => i >= 1 && i <= 9;
-const ruta = (i, j=0) => conProyecto(i)?"#/foundations/0"+i+"/teoria":"#/foundations/" + String(i).padStart(2,"0") + "/" + (j+1);
+const conProyecto = i => i >= 1 && i <= 10;
+const ruta = (i, j=0) => conProyecto(i)?"#/foundations/"+String(i).padStart(2,"0")+"/teoria":"#/foundations/" + String(i).padStart(2,"0") + "/" + (j+1);
 const link = (href, texto, activo=false) => el("a", { href, "aria-current": activo ? "page" : null }, texto);
 
 export async function progresoFoundations() {
@@ -39,7 +39,7 @@ export function foundations(i,j,n,actual=false) {
     el("h1",null,u.titulo),el("p",null,u.objetivo),
     activa ? el("nav",{"aria-label":"Fases"},fases.map((fase,k)=>link(ruta(i,k),fase,k===j))) : null,
     el("article",null,activa ? document.getElementById("pf-"+i+"-"+j).content.cloneNode(true) :
-      el("p",null,"Unidad en preparación. Puedes practicar en las unidades 00 a 09.")),
+      el("p",null,"Unidad en preparación. Puedes practicar en las unidades 00 a 10.")),
     activa ? el("p",{id:"pf-estado","aria-live":"polite","data-unidad":i},"Consultando tu progreso…") : null,
     el("footer",null,link(activa && j ? ruta(i,j-1) : i ? ruta(i-1) : ficha,"← Volver"),
       activa && j<5 ? link(ruta(i,j+1),fases[j+1]+" →") :

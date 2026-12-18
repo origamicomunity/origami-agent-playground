@@ -9,7 +9,7 @@ export function enlacePF(){
   if(new URLSearchParams(location.search).get("curso")!=="foundations")return false;
   const c=leerCodigo(location.hash);
   if(c) guardarPrefs({conexionPF:c});
-  const unidad=leerPrefs().pfRuta?.match(/^#\/foundations\/(0[1-9])\//)?.[1];
+  const unidad=leerPrefs().pfRuta?.match(/^#\/foundations\/(0[1-9]|10)\//)?.[1];
   history.replaceState(null,"",location.pathname+(unidad?"#/foundations/"+unidad+"/practica":conectar));
   return true;
 }
@@ -65,7 +65,7 @@ export function panelConexion(unidad=1){
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
-  if(unidad>=2)return [panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/0"+unidad+"/practica/1"},"Abrir "+unidad+".1 →"))];
+  if(unidad>=2)return [panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
   return panel;
 }
 
@@ -95,7 +95,7 @@ export async function leerPuente(zona){
 export function desconectado(zona,e){
   if(!zona.isConnected)return;
   delete zona.dataset.firma;
-  poner(zona,fallo(e),el("a",{href:Number(zona.dataset.unidad)>1?"#/foundations/0"+zona.dataset.unidad+"/practica":conectar},"Conectar →"));
+  poner(zona,fallo(e),el("a",{href:Number(zona.dataset.unidad)>1?"#/foundations/"+zona.dataset.unidad.padStart(2,"0")+"/practica":conectar},"Conectar →"));
   document.querySelectorAll("[data-lab],[data-prueba],#u-informe").forEach(x=>x.textContent="Conecta el servidor para ver tus resultados.");
   document.querySelectorAll("[data-solucion]").forEach(x=>x.hidden=true);
   document.querySelectorAll("[data-clave]").forEach(x=>x.textContent="");
