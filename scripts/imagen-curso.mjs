@@ -37,6 +37,8 @@ try {
     ws.send(JSON.stringify({ id: n, method, params }));
   });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 2, mobile: false });
+  // Con «menos movimiento» la página no anima la entrada de los bloques (D-149): el editor se captura quieto y nítido.
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await cdp("Page.navigate", { url });
   await espera(3000);
   const { result } = await cdp("Runtime.evaluate", { returnByValue: true, expression:

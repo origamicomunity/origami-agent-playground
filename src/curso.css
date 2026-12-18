@@ -707,14 +707,41 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 .hero-centrado { display: grid; place-items: center; min-height: min(calc(100svh - var(--barra)), 52rem); padding-block: clamp(5rem, 12vh, 8rem);
   text-align: center; overflow: hidden; isolation: isolate; }
 .constelaciones { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none;
-  /* Más tenue detrás del texto, para que el título se lea. */
-  -webkit-mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%);
-  mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%); }
+  /* Más tenue detrás del texto y desvanecido hacia abajo: el hero se funde con la sección siguiente, sin un borde recto. */
+  -webkit-mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%), linear-gradient(#000 55%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%), linear-gradient(#000 55%, transparent);
+  mask-composite: intersect;
+  animation: rv-aparecer 1.8s ease-out both; }
 .hero-centro { display: flex; flex-direction: column; align-items: center; max-width: 60rem; }
 .hero-centrado h1 { max-width: 15ch; font-size: clamp(2.6rem, 1rem + 5.6vw, 6.2rem); }
 .hero-centrado .portada-lead { max-width: 40rem; margin: 1.7rem auto 2.4rem; font-size: clamp(1.05rem, .95rem + .35vw, 1.22rem); text-wrap: balance; }
 .hero-centrado .acceso-fila { justify-content: center; }
 
+/* Transiciones entre secciones (D-149). Al entrar en pantalla (revelar.js, adaptado de «Blur Fade» y «Text Reveal (Mask)» de
+   21st.dev): los bloques aparecen con opacidad, desenfoque y una subida corta; las palabras de los títulos suben desde una
+   máscara. Solo se oculta lo que revelar.js marcó dentro de una raíz .rv-activo: sin JavaScript, todo se ve. */
+.rv-activo { --rv-curva: cubic-bezier(.19, 1, .22, 1); }
+.rv-activo .rv-bloque { transition: opacity .7s ease-out, transform .9s var(--rv-curva), filter .7s ease-out; transition-delay: var(--rv-retraso, 0ms); }
+.rv-activo .rv-bloque:not(.rv-visible) { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+.rv-activo .rv-palabra { display: inline-block; vertical-align: top; overflow: hidden; padding: .1em .04em .16em; margin: -.1em -.04em -.16em; }
+.rv-activo .rv-palabra-in { display: inline-block; transition: transform .9s var(--rv-curva); transition-delay: calc(var(--rv-retraso, 0ms) + var(--rv-p, 0) * 55ms); }
+.rv-activo .rv-titulo:not(.rv-visible) .rv-palabra-in { transform: translateY(115%); }
+.rv-activo .rv-fin .rv-palabra { overflow: visible; }
+@keyframes rv-aparecer { from { opacity: 0; } }
+
+/* Del hero a la sección siguiente, al ritmo del desplazamiento: el texto se aleja y se desvanece, y el fondo queda atrás
+   (se mueve más lento). Solo en navegadores con «animation-timeline»; en los demás, el hero se desplaza como siempre. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-centrado { view-timeline: --rv-hero block; }
+    .hero-centro { animation: rv-hero-texto linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 85%; }
+    .hero-centrado .constelaciones { animation: rv-aparecer 1.8s ease-out both, rv-hero-fondo linear both;
+      animation-timeline: auto, --rv-hero; animation-range: normal, exit 0% exit 100%; }
+  }
+}
+@keyframes rv-hero-texto { to { opacity: 0; transform: translateY(12vh) scale(.94); filter: blur(6px); } }
+@keyframes rv-hero-fondo { to { transform: translateY(30%); } }
 .portada-hero-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 4vw, 4rem); align-items: end; }
 .portada-hero h1 { margin: 0; font-size: clamp(2.6rem, 1.1rem + 4.7vw, 5.4rem); font-weight: 400; line-height: .98; letter-spacing: -.045em; color: var(--t-texto); text-wrap: balance; }
 .portada-hero h1 .tenue { color: var(--t-gris-titular); }
@@ -950,4 +977,10 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+/* Si «menos movimiento» se activa con la página abierta, o al imprimir, lo marcado por revelar.js se ve quieto. */
+@media print, (prefers-reduced-motion: reduce) {
+  .rv-activo .rv-bloque:not(.rv-visible) { opacity: 1; transform: none; filter: none; }
+  .rv-activo .rv-titulo:not(.rv-visible) .rv-palabra-in { transform: none; }
+  .rv-activo .rv-palabra { overflow: visible; }
 }

@@ -6,6 +6,7 @@
 // Todo el texto se inserta con textContent: nada de lo que llega del servidor se interpreta como HTML.
 
 import { campoConstelaciones } from "./constelaciones.js";
+import { activarTransiciones } from "./revelar.js";
 
 const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto se lee el progreso.
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
@@ -2764,6 +2765,9 @@ function paginaDe(hash) {
   return null;
 }
 
+// Las transiciones de la página anterior (revelar.js) se sueltan al pintar otra.
+let soltarTransiciones = () => {};
+
 function navegar(primeraVez = false, conservarScroll = false) {
   if (RE_CONECTAR.test(location.hash)) {
     tomarConexionDeHash();
@@ -2789,6 +2793,8 @@ function navegar(primeraVez = false, conservarScroll = false) {
   const principal = document.getElementById("contenido");
   const scroll = window.scrollY;
   principal.replaceChildren(pagina.nodo);
+  soltarTransiciones();
+  soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
   pintarNavegacion();
   pintarConexion();
   window.scrollTo(0, conservarScroll ? scroll : 0);

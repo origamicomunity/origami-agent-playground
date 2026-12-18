@@ -14,6 +14,8 @@ const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const VERCEL = JSON.parse(readFileSync(join(RAIZ, "vercel.json"), "utf8"));
 const JS = readFileSync(join(RAIZ, "src", "curso.js"), "utf8");
 const CONSTELACIONES = readFileSync(join(RAIZ, "src", "constelaciones.js"), "utf8");
+const REVELAR = readFileSync(join(RAIZ, "src", "revelar.js"), "utf8");
+const CSS = readFileSync(join(RAIZ, "src", "curso.css"), "utf8");
 const HTML = readFileSync(join(RAIZ, "src", "index.html"), "utf8");
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
@@ -61,6 +63,7 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
   assert.equal(cabecerasPara("/curso.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
   assert.equal(cabecerasPara("/cursos.json", reglasDeCabeceras())["Cache-Control"], "no-cache");
   assert.equal(cabecerasPara("/constelaciones.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
+  assert.equal(cabecerasPara("/revelar.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
 });
 
 test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
@@ -127,10 +130,27 @@ test("la página del Workshop 01: el repositorio real sin la solución y las eta
     [[LECCION.etapa.id, LECCION.etapa.titulo, "disponible"], ...LECCION.proximas.map((x) => [x.id, x.titulo, "proximamente"])]);
 });
 
+test("las transiciones entre secciones (D-149): solo en la portada y la página del curso, sin ocultar nada sin JavaScript", () => {
+  assert.match(JS, /import \{ activarTransiciones \} from "\.\/revelar\.js";/, "Las transiciones son un módulo del propio sitio");
+  assert.match(JS, /soltarTransiciones = enPortada \? activarTransiciones\(pagina\.nodo\)/, "Solo se activan en la portada y en la página de cada curso");
+  for (const externo of ["http://", "https://", "fetch(", "import(", "requestAnimationFrame"]) assert.ok(!REVELAR.includes(externo), "revelar.js no usa " + externo);
+  assert.match(REVELAR, /prefers-reduced-motion: reduce/, "Con «menos movimiento» no se activan");
+  // Cada clase que revelar.js busca existe en las páginas: un cambio de nombre no apaga una transición sin que se note.
+  const selectores = REVELAR.slice(REVELAR.indexOf("const TITULOS"), REVELAR.indexOf("const PASO_MS"));
+  const clases = new Set([...selectores.matchAll(/"([^"\n]+)"/g)].flatMap((m) => [...m[1].matchAll(/\.([a-z][a-z0-9-]*)/g)].map((c) => c[1])));
+  assert.ok(clases.size >= 15, "revelar.js nombra sus clases (" + clases.size + ")");
+  for (const clase of clases) assert.ok(JS.includes('"' + clase) || JS.includes(" " + clase + '"') || JS.includes(" " + clase + " "), "La clase ." + clase + " existe en curso.js");
+  // Lo oculto depende de la raíz .rv-activo, que solo pone revelar.js; al imprimir o con «menos movimiento», todo se ve.
+  for (const regla of CSS.match(/[^{}]*:not\(\.rv-visible\)[^{]*\{/g) || []) assert.match(regla, /\.rv-activo /, "Solo se oculta dentro de .rv-activo: " + regla.trim());
+  assert.match(CSS, /@media print, \(prefers-reduced-motion: reduce\) \{\s*\.rv-activo \.rv-bloque:not\(\.rv-visible\) \{ opacity: 1;/, "Al imprimir o con «menos movimiento», todo visible");
+  assert.match(CSS, /@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\)/, "La salida del hero solo donde hay animation-timeline y movimiento");
+});
+
 test("la página no usa HTML dinámico, eval ni scripts en línea", () => {
   for (const prohibido of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"]) {
     assert.ok(!JS.includes(prohibido), prohibido);
     assert.ok(!CONSTELACIONES.includes(prohibido), "constelaciones.js: " + prohibido);
+    assert.ok(!REVELAR.includes(prohibido), "revelar.js: " + prohibido);
   }
   assert.doesNotMatch(HTML, /<script(?![^>]*\bsrc=)/, "Sin scripts en línea");
   assert.doesNotMatch(HTML, /\son[a-z]+=/, "Sin manejadores en línea");
