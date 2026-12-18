@@ -1,0 +1,172 @@
+// Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
+
+import { api, cambiarFase, guardarCache, mostrarError, ocultarError, pintarConexion, progresoDeCache, RE_CONECTAR, revisarConexion, tomarConexionDeHash } from "./conexion.js";
+import { el } from "./dom.js";
+import { conexion, estado, guardarPrefs, leerPrefs } from "./estado.js";
+import { pintarNavegacion, pintarProgresoGlobal } from "./lateral.js";
+import { conceptos, partesPython } from "./progreso.js";
+import { paginaCierre } from "./paginas/cierre.js";
+import { paginaConcepto } from "./paginas/concepto.js";
+import { paginaIntro } from "./paginas/intro.js";
+import { paginaMapa } from "./paginas/mapa.js";
+import { paginaObservar } from "./paginas/observar.js";
+import { paginaCurso, paginaPortada } from "./paginas/portada.js";
+import { paginaPreparar, paginaPrepararInicio } from "./paginas/preparar.js";
+import { paginaPython, paginaPythonInicio } from "./paginas/python.js";
+import { paginaReto } from "./paginas/reto.js";
+import { activarTransiciones } from "./revelar.js";
+
+const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto se lee el progreso.
+const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
+
+export function paginaDe(hash) {
+  const fijas = {
+    "#/": paginaPortada,
+    "#/preparar": paginaPrepararInicio,
+    "#/python": paginaPythonInicio,
+    "#/w01": paginaIntro,
+    "#/w01/mapa": () => paginaMapa(),
+    "#/w01/1": () => paginaReto("1.1"),
+    "#/w01/2": () => paginaReto("1.2"),
+    "#/w01/3": () => paginaReto("1.3"),
+    "#/w01/ver": paginaObservar,
+    "#/w01/cierre": paginaCierre,
+  };
+  if (fijas[hash]) return fijas[hash];
+  const paso = hash.match(/^#\/preparar\/([1-7])$/);
+  if (paso && Number(paso[1]) <= estado.leccion.preparar.pasos.length) return () => paginaPreparar(Number(paso[1]));
+  const m = hash.match(/^#\/w01\/aprende\/(\d)$/);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= conceptos().length) return () => paginaConcepto(Number(m[1]));
+  const mp = hash.match(/^#\/w01\/mapa\/(1\.[1-3])$/);
+  if (mp) return () => paginaMapa(mp[1]);
+  const cu = hash.match(/^#\/cursos\/([a-z0-9-]+)$/);
+  if (cu && estado.cursos.cursos.some((c) => c.id === cu[1])) return () => paginaCurso(cu[1]);
+  const py = hash.match(/^#\/python\/(\d)$/);
+  if (py && Number(py[1]) >= 1 && Number(py[1]) <= partesPython().length) return () => paginaPython(Number(py[1]));
+  return null;
+}
+
+// Las transiciones de la página anterior (revelar.js) se sueltan al pintar otra.
+let soltarTransiciones = () => {};
+
+export function navegar(primeraVez = false, conservarScroll = false) {
+  if (RE_CONECTAR.test(location.hash)) {
+    tomarConexionDeHash();
+    cambiarFase("conectando");
+    reintentarAhora();
+  }
+  if (location.hash === "#/prep") history.replaceState(null, "", location.pathname + "#/preparar"); // Dirección de la versión anterior.
+  // Sin dirección (o una que no existe): la portada. Desde allí, «Continuar» lleva a la última pantalla del curso.
+  if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
+  const enPortada = location.hash === "#/" || location.hash.startsWith("#/cursos/");
+  const prefs = leerPrefs();
+  const cambio = enPortada ? {} : { ultima_ruta: location.hash };
+  if (location.hash.startsWith("#/w01") && !prefs.iniciado) cambio.iniciado = new Date().toISOString();
+  const paso = location.hash.match(/^#\/preparar\/(\d)$/);
+  if (paso) cambio.preparar = { ...(prefs.preparar || {}), [paso[1]]: true };
+  guardarPrefs(cambio);
+  const pagina = paginaDe(location.hash)();
+  if (!enPortada) guardarPrefs({ ultima_titulo: pagina.titulo });
+  estado.pagina = pagina;
+  document.title = pagina.titulo + " · ORIGAMI";
+  document.body.classList.toggle("en-portada", enPortada);
+  document.getElementById("marca-sub").textContent = enPortada ? "Cursos" : estado.leccion.taller.titulo;
+  const principal = document.getElementById("contenido");
+  const scroll = window.scrollY;
+  principal.replaceChildren(pagina.nodo);
+  soltarTransiciones();
+  soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
+  pintarNavegacion();
+  pintarConexion();
+  window.scrollTo(0, conservarScroll ? scroll : 0);
+  // Si al navegar seguía un desplazamiento suave (p. ej., «Ver los cursos» y enseguida una tarjeta), Chrome deja la
+  // página nueva unos píxeles más abajo de su principio: se corrige en el cuadro siguiente.
+  if (!conservarScroll) requestAnimationFrame(() => { if (window.scrollY) window.scrollTo({ top: 0, behavior: "instant" }); });
+  if (!primeraVez && !conservarScroll) principal.focus({ preventScroll: true });
+}
+
+function mapaDeLeccion() {
+  const retos = {};
+  for (const [clave, r] of Object.entries(estado.leccion.retos)) {
+    retos[clave] = { etapa: "1", titulo: r.titulo, archivo: r.archivo, funcion: r.funcion, region: r.region, requiere: [], evidencia: [], contexto: [] };
+  }
+  return { etapas: { "1": { id: "W01", titulo: estado.leccion.etapa.titulo, retos: Object.keys(retos) } }, retos };
+}
+
+async function leerProgreso(forzar) {
+  let progreso;
+  try {
+    progreso = await api("/api/curso/progreso");
+  } catch (e) {
+    mostrarError(e);
+    return;
+  }
+  conexion.ultimoContacto = Date.now();
+  ocultarError();
+  const firma = JSON.stringify(progreso);
+  const cambio = forzar || firma !== estado.firmaProgreso;
+  estado.progreso = progreso;
+  estado.firmaProgreso = firma;
+  if (cambio) {
+    guardarCache(progreso);
+    pintarNavegacion();
+    pintarProgresoGlobal();
+  }
+  if (estado.pagina && estado.pagina.refrescar) await estado.pagina.refrescar(cambio);
+}
+
+// Un ciclo de lectura (polling): con conexión lee el progreso; sin conexión busca el servidor.
+async function ciclo() {
+  clearTimeout(estado.temporizador);
+  try {
+    if (conexion.fase !== "conectado") {
+      await revisarConexion();
+      if (conexion.fase === "conectado") await leerProgreso(true);
+      else pintarProgresoGlobal();
+    } else {
+      await leerProgreso(false);
+    }
+  } catch (e) {
+    mostrarError(e);
+  }
+  const oculto = document.hidden;
+  const espera = conexion.fase === "conectado" ? (oculto ? 5000 : INTERVALO_MS) : (oculto ? 10000 : INTERVALO_BUSQUEDA_MS);
+  estado.temporizador = setTimeout(ciclo, espera);
+}
+
+export function reintentarAhora() {
+  clearTimeout(estado.temporizador);
+  estado.temporizador = setTimeout(ciclo, 0);
+}
+
+export async function iniciar() {
+  tomarConexionDeHash();
+  const principal = document.getElementById("contenido");
+  try {
+    const [config, leccion, cursos] = await Promise.all(["/config.json", "/leccion_w01.json", "/cursos.json"].map(async (ruta) => {
+      const respuesta = await fetch(ruta, { cache: "no-store" });
+      if (!respuesta.ok) throw new Error(ruta + ": HTTP " + respuesta.status);
+      return respuesta.json();
+    }));
+    estado.config = config;
+    estado.leccion = leccion;
+    estado.cursos = cursos;
+  } catch (e) {
+    principal.replaceChildren(el("h1", null, "No pude abrir la lección"),
+      el("p", null, "La plataforma no pudo cargar sus archivos (" + e.message + "). Recarga la página; si sigue igual, avisa a quien facilita."));
+    return;
+  }
+  estado.mapa = mapaDeLeccion();
+  estado.progreso = progresoDeCache();
+  pintarProgresoGlobal();
+  window.addEventListener("hashchange", () => navegar(false));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) reintentarAhora(); });
+  document.addEventListener("keydown", (evento) => {
+    const destino = evento.target;
+    if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+    if (destino && destino.closest && destino.closest("input, textarea, select, summary, [contenteditable], dialog")) return;
+    if (estado.pagina && estado.pagina.tecla && estado.pagina.tecla(evento)) evento.preventDefault();
+  });
+  navegar(true);
+  ciclo();
+}

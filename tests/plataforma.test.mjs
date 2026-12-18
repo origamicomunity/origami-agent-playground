@@ -2,21 +2,28 @@
 // desarrollo y reglas de seguridad del código de la página. Sin dependencias: node --test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { configuracion, salidaSegura, validarRepoUrl } from "../scripts/build.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { configuracion, conPrecargas, salidaSegura, validarRepoUrl } from "../scripts/build.mjs";
 import { cabecerasPara, crearServidor, reglasDeCabeceras } from "../scripts/servir.mjs";
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const VERCEL = JSON.parse(readFileSync(join(RAIZ, "vercel.json"), "utf8"));
-const JS = readFileSync(join(RAIZ, "src", "curso.js"), "utf8");
-const CONSTELACIONES = readFileSync(join(RAIZ, "src", "constelaciones.js"), "utf8");
-const REVELAR = readFileSync(join(RAIZ, "src", "revelar.js"), "utf8");
-const CSS = readFileSync(join(RAIZ, "src", "curso.css"), "utf8");
 const HTML = readFileSync(join(RAIZ, "src", "index.html"), "utf8");
+// Los archivos de una carpeta de src, con su ruta relativa a src (js/paginas/reto.js).
+function archivosDe(carpeta, extension) {
+  return readdirSync(join(RAIZ, "src", carpeta), { recursive: true }).map((r) => (carpeta + "/" + r).split("\\").join("/"))
+    .filter((r) => r.endsWith(extension)).sort();
+}
+const MODULOS = archivosDe("js", ".js");
+// El código de la página: el punto de entrada y sus módulos. El fondo del hero y las transiciones se revisan aparte.
+const JS = ["curso.js", ...MODULOS.filter((r) => !/(constelaciones|revelar)\.js$/.test(r))].map((r) => readFileSync(join(RAIZ, "src", r), "utf8")).join("\n");
+const CONSTELACIONES = readFileSync(join(RAIZ, "src", "js", "constelaciones.js"), "utf8");
+const REVELAR = readFileSync(join(RAIZ, "src", "js", "revelar.js"), "utf8");
+const CSS = readFileSync(join(RAIZ, "src", "curso.css"), "utf8");
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
 
@@ -62,8 +69,7 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
   assert.equal(todas["X-Frame-Options"], "DENY");
   assert.equal(cabecerasPara("/curso.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
   assert.equal(cabecerasPara("/cursos.json", reglasDeCabeceras())["Cache-Control"], "no-cache");
-  assert.equal(cabecerasPara("/constelaciones.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
-  assert.equal(cabecerasPara("/revelar.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
+  for (const r of MODULOS) assert.equal(cabecerasPara("/" + r, reglasDeCabeceras())["Cache-Control"], "no-cache", r);
 });
 
 test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
@@ -78,7 +84,7 @@ test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e
   assert.match(P.como.pasos[2].comando, /^python comprobar\.py \d\.\d$/);
   assert.ok(!existsSync(join(RAIZ, "src", "portada.svg")), "Sin el diagrama de cajas: la imagen es el repositorio real");
   assert.ok(P.lead.length <= 90, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
-  assert.match(JS, /import \{ campoConstelaciones \} from "\.\/constelaciones\.js";/, "El hero usa el campo de constelaciones del propio sitio");
+  assert.match(JS, /import \{ campoConstelaciones \} from "\.\.\/constelaciones\.js";/, "El hero usa el campo de constelaciones del propio sitio");
   for (const externo of ["http://", "https://", "fetch(", "import("]) assert.ok(!CONSTELACIONES.includes(externo), "El campo de constelaciones no carga nada de fuera: " + externo);
   assert.match(CONSTELACIONES, /prefers-reduced-motion: reduce/, "El campo de constelaciones respeta «menos movimiento»");
   const ids = new Set();
@@ -139,11 +145,31 @@ test("las transiciones entre secciones (D-149): solo en la portada y la página 
   const selectores = REVELAR.slice(REVELAR.indexOf("const TITULOS"), REVELAR.indexOf("const PASO_MS"));
   const clases = new Set([...selectores.matchAll(/"([^"\n]+)"/g)].flatMap((m) => [...m[1].matchAll(/\.([a-z][a-z0-9-]*)/g)].map((c) => c[1])));
   assert.ok(clases.size >= 15, "revelar.js nombra sus clases (" + clases.size + ")");
-  for (const clase of clases) assert.ok(JS.includes('"' + clase) || JS.includes(" " + clase + '"') || JS.includes(" " + clase + " "), "La clase ." + clase + " existe en curso.js");
+  for (const clase of clases) assert.ok(JS.includes('"' + clase) || JS.includes(" " + clase + '"') || JS.includes(" " + clase + " "), "La clase ." + clase + " existe en el código de la página");
   // Lo oculto depende de la raíz .rv-activo, que solo pone revelar.js; al imprimir o con «menos movimiento», todo se ve.
   for (const regla of CSS.match(/[^{}]*:not\(\.rv-visible\)[^{]*\{/g) || []) assert.match(regla, /\.rv-activo /, "Solo se oculta dentro de .rv-activo: " + regla.trim());
   assert.match(CSS, /@media print, \(prefers-reduced-motion: reduce\) \{\s*\.rv-activo \.rv-bloque:not\(\.rv-visible\) \{ opacity: 1;/, "Al imprimir o con «menos movimiento», todo visible");
   assert.match(CSS, /@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\)/, "La salida del hero solo donde hay animation-timeline y movimiento");
+});
+
+test("el código de la página: módulos que enlazan y sin archivos sueltos", async () => {
+  // Importarlos en Node comprueba que cada import existe y que ningún módulo toca la página al cargarse.
+  const navegacion = await import(pathToFileURL(join(RAIZ, "src", "js", "navegacion.js")).href);
+  assert.equal(typeof navegacion.iniciar, "function");
+  assert.match(readFileSync(join(RAIZ, "src", "curso.js"), "utf8"), /^import \{ iniciar \} from "\.\/js\/navegacion\.js";\n\niniciar\(\);\n$/m, "curso.js solo arranca");
+  // Cada módulo de js/ se usa: se llega a él desde curso.js.
+  const vistos = new Set();
+  const visitar = (r) => {
+    if (vistos.has(r)) return;
+    vistos.add(r);
+    const texto = readFileSync(join(RAIZ, "src", r), "utf8");
+    for (const m of texto.matchAll(/^import .* from "(\.[^"]+)";$/gm)) visitar(join(dirname(r), m[1]).split("\\").join("/"));
+  };
+  visitar("curso.js");
+  assert.deepEqual([...vistos].filter((r) => r !== "curso.js").sort(), MODULOS, "Ningún módulo suelto ni import a un archivo que no existe");
+  // El build precarga todos los módulos, en una sola tanda.
+  const precargas = [...conPrecargas(HTML).matchAll(/<link rel="modulepreload" href="\/([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(precargas.sort(), MODULOS);
 });
 
 test("la página no usa HTML dinámico, eval ni scripts en línea", () => {

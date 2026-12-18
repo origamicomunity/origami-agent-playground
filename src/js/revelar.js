@@ -7,7 +7,7 @@
 // Son decorativas: el texto está en la página desde el principio, así que lectores de pantalla, «buscar en la página» y
 // las pruebas lo leen igual. Sin JavaScript, al imprimir o con «menos movimiento» en el sistema, nada se oculta ni se mueve.
 
-// Lo que se revela, por su clase en curso.js. Un bloque dentro de otro bloque no se marca: entra con el de afuera.
+// Lo que se revela, por su clase en js/paginas/portada.js. Un bloque dentro de otro bloque no se marca: entra con el de afuera.
 const TITULOS = [".portada-hero h1", ".seccion-cabecera h2", ".portada-cierre h2"].join(", ");
 const BLOQUES = [
   ".hero-centro .portada-lead", ".hero-centro .acceso-fila",

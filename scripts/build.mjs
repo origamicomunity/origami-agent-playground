@@ -7,7 +7,7 @@
 //
 // En Vercel (variable VERCEL=1) el build falla si falta la URL del repositorio de ejercicios: así no se publica una
 // página que no puede decir de dónde se descarga el workshop. En tu computadora solo avisa, y la página lo muestra.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, parse, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,6 +58,22 @@ export function configuracion(entorno = process.env) {
   };
 }
 
+// Los módulos de js/ se piden todos a la vez (modulepreload): sin esto, el navegador los descubre de a un nivel de import
+// por vez. La lista sale de la carpeta, así un módulo nuevo se precarga sin tocar index.html.
+export function conPrecargas(html, src = SRC) {
+  const modulos = [];
+  const recorrer = (dir, base) => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.isDirectory()) recorrer(join(dir, e.name), base + e.name + "/");
+      else if (e.name.endsWith(".js")) modulos.push(base + e.name);
+    }
+  };
+  recorrer(join(src, "js"), "/js/");
+  const entrada = '  <script type="module" src="/curso.js"></script>';
+  if (!html.includes(entrada)) throw new Error("index.html no carga el punto de entrada /curso.js");
+  return html.replace(entrada, entrada + "\n" + modulos.map((m) => '  <link rel="modulepreload" href="' + m + '">').join("\n"));
+}
+
 function main() {
   const { config, problema } = configuracion();
   if (problema) {
@@ -78,6 +94,7 @@ function main() {
   mkdirSync(DIST, { recursive: true });
   cpSync(SRC, DIST, { recursive: true, filter: (ruta) => !/(^|[\\/])\.[^\\/]+$/.test(ruta) || ruta === SRC });
   writeFileSync(join(DIST, "config.json"), JSON.stringify(config, null, 2) + "\n");
+  writeFileSync(join(DIST, "index.html"), conPrecargas(readFileSync(join(SRC, "index.html"), "utf8")));
   console.log("✓ Build listo en " + DIST);
   console.log("  repositorio de ejercicios: " + (config.repo_url || "SIN CONFIGURAR"));
   console.log("  puerto del servidor local por defecto: " + config.puerto_predeterminado + " · API compatible: " + config.api_compatible);
