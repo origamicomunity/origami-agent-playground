@@ -213,3 +213,52 @@ test("Unidad 04 · conversiones, laboratorios y cambio de perfil tras la misión
     assert.equal(datos["4"].criterios.length,9);
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+import {lecciones as operadores} from "../src/js/operadores.js";
+import {ejemploCalculo, pantalla5} from "../src/js/calculadora.js";
+
+test("Unidad 05 · expresiones, laboratorios, calculadora y misión desde la entrega 04", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"operadores-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"]) cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    assert.equal(operadores.length,8);
+    for(const [i,l] of operadores.entries()){
+      for(const [codigo,salida] of [[l.ejemplo,l.salida],...l.cambios.map(c=>[c[1],c[2]]),[l.sol,l.meta]]){
+        assert.equal(run(dir,"-c",codigo).stdout,salida+"\n",codigo);
+      }
+      assert.match(run(dir,"-c",l.error[0]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="05."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra05");
+    writeFileSync(join(dir,"labs/extra05.py"),"piezas = 29\ncaja = 6\nprint(piezas // caja, piezas % caja, piezas % caja != 0)");
+    comprobar(0,"lab","extra05");
+    const guardar=codigo=>writeFileSync(join(dir,"main.py"),codigo);
+    guardar(ejemploPerfil(3)); comprobar(0,"4.3");
+    guardar(ejemploPerfil(4)); comprobar(0,"4"); comprobar(1,"5.1");
+    const programa=k=>ejemploPerfil(4)+"\n\n"+ejemploCalculo(k);
+    guardar(programa(4)); comprobar(1,"5");
+    guardar(programa(1).replace("segundo = 5","segundo = 0")); comprobar(1,"5.1");
+    for(const k of [1,2,3,4]){
+      const clave=k===4?"5":"5."+k;
+      const errores=[["primero + segundo","15"],["(primero + segundo) / 2","primero + segundo / 2"],["not disponible or not exacto","False"],["print(separador)","print(separador, sep=' ')"]];
+      guardar(programa(k).replace(...errores[k-1]));
+      comprobar(1,clave);
+      guardar(programa(k));
+      assert.equal(run(dir,"main.py").stdout,pantalla5(k)+"\n");
+      comprobar(0,clave);
+    }
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["4","5.1","5.2","5.3","5","lab-extra05"])assert.equal(datos[clave].ok,true);
+    assert.equal(datos["5"].criterios.length,9);
+  } finally {rmSync(dir,{recursive:true,force:true});}
+});

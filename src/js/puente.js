@@ -9,7 +9,8 @@ export function enlacePF(){
   if(new URLSearchParams(location.search).get("curso")!=="foundations")return false;
   const c=leerCodigo(location.hash);
   if(c) guardarPrefs({conexionPF:c});
-  history.replaceState(null,"",location.pathname+(leerPrefs().pfRuta?.startsWith("#/foundations/04/")?"#/foundations/04/practica":leerPrefs().pfRuta?.startsWith("#/foundations/03/")?"#/foundations/03/practica":leerPrefs().pfRuta?.startsWith("#/foundations/02/")?"#/foundations/02/practica":conectar));
+  const unidad=leerPrefs().pfRuta?.match(/^#\/foundations\/(0[1-5])\//)?.[1];
+  history.replaceState(null,"",location.pathname+(unidad?"#/foundations/"+unidad+"/practica":conectar));
   return true;
 }
 
