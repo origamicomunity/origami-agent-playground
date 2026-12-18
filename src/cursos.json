@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "7",
+          "valor": "8",
           "texto": "prácticas disponibles"
         },
         {
@@ -342,9 +342,9 @@
         },
         {
           "id": "07",
-          "titulo": "Decisiones",
+          "titulo": "Condicionales",
           "objetivo": "Muestra cinco opciones. Según la elección, saluda, calcula, convierte Celsius a Fahrenheit, muestra información o termina.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "08",
