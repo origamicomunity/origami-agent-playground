@@ -122,7 +122,7 @@ const nombres=[
 
 function proyecto(i){
   const consignas=[
-    ["1.1","En la zona 1.1 de main.py cambia solo el texto de la llamada existente. Escribe las tres palabras en mayúsculas. Conserva los comentarios TODO para ubicar los siguientes pasos.",nombre,"Conserva los paréntesis y las comillas. Solo cambia el contenido.",'print("'+nombre+'")'],
+    ["1.1","En la zona 1.1 de main.py cambia solo el texto de la llamada existente. Escribe las tres palabras en mayúsculas y guarda el archivo. Conserva los comentarios TODO para ubicar los siguientes pasos.",nombre,"Conserva los paréntesis y las comillas. Solo cambia el contenido.",'print("'+nombre+'")'],
     ["1.2","Conserva el título de 1.1. En 1.2A añade una llamada antes del título y en 1.2B otra después. Cada una debe escribir la misma barra de 36 caracteres. Elige =, - o *. Guarda las dos zonas.",[barra,nombre,barra].join("\n"),"Deja que cada llamada termine su propia línea. Puedes copiar los signos del ejemplo.",'print("'+barra+'")  # En cada una de las dos zonas'],
     ["1.3","Completa únicamente la zona 1.3. Añade una línea vacía y el saludo exacto con su punto final. Conserva el título y ambas barras. Centrar el nombre es opcional.",objetivo,"La primera llamada de esta zona no necesita argumentos.",solucion.split("\n").slice(3).join("\n")]
   ];
@@ -133,7 +133,7 @@ function proyecto(i){
     bloque("turno","Reto "+id+" · main.py","Completa la zona marcada",p(tarea),
       vistaArchivo("main",id),el("p",{class:"nota"},"Esta vista se actualiza al guardar en tu editor. Las líneas verdes señalan la zona del reto.")),
     bloque("ejemplo","Objetivo","Salida esperada",terminal(salida)),
-    bloque("aplicacion","Terminal 2 · ejercicios","Ejecuta y comprueba",comando("python main.py"),check(i+1),
+    bloque("aplicacion","Terminal 2 · origami-python-foundations","Ejecuta y comprueba",p("Ejecuta cada comando por separado. El primero muestra tu salida. El segundo envía el resultado a la guía. Busca la marca ✓ Superado antes de continuar."),comando("python main.py"),check(i+1),
       el("div",{class:"v-res","data-prueba":claves[i],"aria-live":"polite"},"Leyendo resultado…"),
       abrir("Pista",p(pista)),el("p",{class:"nota"},"La solución se habilita después de tu primer intento."),solucionLocal)
   ];

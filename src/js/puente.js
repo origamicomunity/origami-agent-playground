@@ -40,19 +40,30 @@ export function panelConexion(){
     catch(e){aviso.textContent=fallo(e);}
     finally{boton.disabled=false;}
   }},"Conectar");
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const origen = local ? " --origen " + location.origin : "";
+  const servidor = "python visualizer/server.py" + origen;
   return [
-    bloque("aplicacion","01 · Preparación","Abre la carpeta ejercicios",
-      el("p",null,"En VS Code abre la carpeta ejercicios del curso. Abre Terminal → Nueva terminal y comprueba tu entorno."),
-      comando("python comprobar.py entorno")),
-    bloque("turno","02 · Terminal 1","Conecta tu editor con la guía",
-      el("p",null,"Si ya ves «Conectado», continúa al proyecto. En caso contrario inicia el servidor una sola vez y deja esa terminal abierta."),
-      comando("python visualizer/server.py"),
-      el("p",null,"Abre el enlace privado que aparece en la terminal o pega aquí el código. Este navegador lo recordará. No compartas el enlace."),
+    bloque("aplicacion","01 · Preparación","Clona el proyecto una sola vez",
+      el("p",null,"Necesitas Git, Python 3.11 o posterior y un editor como VS Code. Si ya tienes la carpeta origami-python-foundations, pasa al paso 2."),
+      el("p",null,"Abre una terminal en la carpeta donde guardas tus proyectos. Este comando descarga el curso y crea la carpeta origami-python-foundations."),
+      comando("git clone https://github.com/origamicomunity/origami-python-foundations.git")),
+    bloque("aplicacion","02 · Terminal 1","Abre origami-python-foundations",
+      el("p",null,"En VS Code elige Archivo → Abrir carpeta y selecciona origami-python-foundations. Debes ver main.py y comprobar.py en el explorador. Elige Terminal → Nueva terminal y ejecuta lo siguiente."),
+      comando("python comprobar.py entorno"),
+      el("p",null,"Si cada línea tiene una ✓, continúa. Si Python no encuentra comprobar.py, verifica que abriste la carpeta que contiene el archivo.")),
+    bloque("turno","03 · Terminal 1","Conecta el proyecto con la guía",
+      el("p",null,"Si ya ves «Conectado» y estás usando esta misma carpeta, pasa al paso 4. Si aún no iniciaste el servidor, ejecuta este comando y deja la terminal abierta."),
+      comando(servidor),
+      el("details",null,el("summary",null,"¿Aparece «Puerto ocupado»?"),
+        el("p",null,"Si el servidor de este proyecto ya está abierto, usa su enlace privado. Si estás trabajando con otra copia, inicia la nueva en otro puerto."),
+        comando(servidor+" --puerto 8772")),
+      el("p",null,"Abre el enlace privado que imprime el servidor o pega aquí el código completo y pulsa Conectar. Cuando veas «Conectado», continúa. El navegador recordará la conexión. No compartas el enlace ni el código."),
       el("div",{class:"u-tools"},campo,boton),aviso,
       leerPrefs().conexionPF?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({conexionPF:null});location.reload();}},"Olvidar conexión en este navegador"):null),
-    bloque("prueba","03 · Terminal 2","Prueba el archivo base",
-      el("p",null,"Abre una segunda terminal en ejercicios. Edita el archivo en tu editor y guarda. El servidor solo lee el archivo del ejercicio seleccionado y los resultados. Las pruebas se ejecutan en tu terminal."),
-      comando("python main.py"),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
+    bloque("prueba","04 · Terminal 2","Prueba el archivo base",
+      el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
+      comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
 }
 
 export async function leerPuente(zona){

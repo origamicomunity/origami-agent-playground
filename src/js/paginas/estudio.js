@@ -56,7 +56,7 @@ export function practica(n){
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
       p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),
-      p("En la terminal abierta en ejercicios ejecuta primero tu archivo y después la prueba."),
+      p("En la segunda terminal de origami-python-foundations ejecuta primero tu archivo y después la prueba."),
       comando("python "+archivo),comando("python comprobar.py lab "+id),lab(id),
       abre("Pista 1 · Dónde mirar",p(pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
       solucion("Comparar con una solución",code(l.sol),p("Vuelve a escribir el ejemplo sin mirar.")));

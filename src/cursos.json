@@ -277,7 +277,7 @@
         },
         {
           "etiqueta": "Práctica local",
-          "valor": "Abre ejercicios en tu editor. En la unidad 01 conecta el servidor desde Práctica y completa las zonas TODO de main.py."
+          "valor": "En la unidad 01 abre Práctica → Conectar el proyecto. Allí podrás clonar origami-python-foundations, conectar la guía y empezar con main.py."
         }
       ],
       "etapas": [
