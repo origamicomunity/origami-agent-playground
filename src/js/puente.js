@@ -9,7 +9,7 @@ export function enlacePF(){
   if(new URLSearchParams(location.search).get("curso")!=="foundations")return false;
   const c=leerCodigo(location.hash);
   if(c) guardarPrefs({conexionPF:c});
-  history.replaceState(null,"",location.pathname+conectar);
+  history.replaceState(null,"",location.pathname+(leerPrefs().pfRuta?.startsWith("#/foundations/02/")?"#/foundations/02/practica":conectar));
   return true;
 }
 
@@ -29,7 +29,7 @@ async function verificar(c){
   if((await get(c,"servidor")).curso!=="python-foundations")throw Error("Curso incompatible.");
 }
 const fallo=e=>e.name==="Error"?e.message:"Servidor sin respuesta. Inicia visualizer/server.py y deja la terminal abierta.";
-export function panelConexion(){
+export function panelConexion(unidad=1){
   const campo=el("input",{type:"password",placeholder:"Puerto y código, o enlace completo","aria-label":"Código de conexión",autocomplete:"off"});
   const aviso=el("p",{role:"status",class:"nota"});
   const boton=el("button",{type:"button",class:"boton-suave",onclick:async()=>{
@@ -43,7 +43,7 @@ export function panelConexion(){
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const origen = local ? " --origen " + location.origin : "";
   const servidor = "python visualizer/server.py" + origen;
-  return [
+  const panel = [
     bloque("aplicacion","01 · Preparación","Clona el proyecto una sola vez",
       el("p",null,"Necesitas Git, Python 3.11 o posterior y un editor como VS Code. Si ya tienes la carpeta origami-python-foundations, pasa al paso 2."),
       el("p",null,"Abre una terminal en la carpeta donde guardas tus proyectos. Este comando descarga el curso y crea la carpeta origami-python-foundations."),
@@ -64,6 +64,8 @@ export function panelConexion(){
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
+  if(unidad===2)return [panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/02/practica/1"},"Abrir 2.1 →"))];
+  return panel;
 }
 
 export async function leerPuente(zona){
@@ -79,7 +81,7 @@ export async function leerPuente(zona){
         caja.dataset.copia=codigo;
         let dentro=false;
         poner(caja,bloqueCodigo(codigo.trimEnd().split("\n"),{claseDe:(_,linea)=>{
-          if(linea.includes(">>> TODO"))dentro=linea.includes("TODO "+caja.dataset.reto);
+          if(linea.includes(">>> TODO"))dentro=caja.dataset.reto.split(",").some(id=>linea.includes("TODO "+id));
           const clase=dentro?"u-activa":"";
           if(linea.includes("<<< TODO"))dentro=false;
           return clase;
@@ -92,7 +94,7 @@ export async function leerPuente(zona){
 export function desconectado(zona,e){
   if(!zona.isConnected)return;
   delete zona.dataset.firma;
-  poner(zona,fallo(e),el("a",{href:conectar},"Conectar →"));
+  poner(zona,fallo(e),el("a",{href:zona.dataset.unidad==="2"?"#/foundations/02/practica":conectar},"Conectar →"));
   document.querySelectorAll("[data-lab],[data-prueba],#u-informe").forEach(x=>x.textContent="Conecta el servidor para ver tus resultados.");
   document.querySelectorAll("[data-solucion]").forEach(x=>x.hidden=true);
   document.querySelectorAll("[data-clave]").forEach(x=>x.textContent="");

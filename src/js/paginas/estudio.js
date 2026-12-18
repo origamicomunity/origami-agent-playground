@@ -30,15 +30,15 @@ function anatomia(l){
   elegir(0);
   return [p("Toca cada fragmento o recórrelo con la tecla Tab para ver su función."),codigo,detalle];
 }
-export function mapa(){
-  return [p("Explora las ocho microlecciones de print(). Para escribir código abre Práctica. Cuando quieras comprobar lo aprendido, entra en Preguntas de repaso."),
-    el("ol",{class:"rejilla-conceptos"},lecciones.map((l,i)=>el("li",null,
-      el("a",{href:micro(i+1),class:"tarjeta-concepto"},el("span",{class:"concepto-num"},String(i+1).padStart(2,"0")),
+export function mapa(temas=lecciones,enlace=micro,intro=null,visor="Visor de ejecución"){
+  return [p(intro||"Explora las ocho microlecciones de print(). Para escribir código abre Práctica. Cuando quieras comprobar lo aprendido, entra en Preguntas de repaso."),
+    el("ol",{class:"rejilla-conceptos"},temas.map((l,i)=>el("li",null,
+      el("a",{href:enlace(i+1),class:"tarjeta-concepto"},el("span",{class:"concepto-num"},String(i+1).padStart(2,"0")),
         el("span",{class:"tarjeta-texto"},el("strong",null,l.titulo),el("span",{class:"sub"},l.pregunta)))))),
-    el("a",{class:"chip-python",href:micro(9)},"Visor de ejecución →")," ",ruta(10,"Glosario y referencias →")];
+    el("a",{class:"chip-python",href:enlace(9)},visor+" →")," ",el("a",{href:enlace(10)},"Glosario →")];
 }
-export function clase(n){
-  const l=lecciones[n-1];
+export function clase(n,temas=lecciones){
+  const l=temas[n-1];
   const items=["Idea","Anatomía","Paso a paso","Variaciones","Proyecto"];
   const secciones=[
     bloque("teoria","01 · El concepto",null,l.teoria.map(p)),
@@ -51,24 +51,24 @@ export function clase(n){
     bloque("aplicacion","05 · En el proyecto","Python Command Center",p(l.puente))];
   return [indiceNiveles(items.map((t,i)=>["v"+i,t])),bloque("problema","El problema",l.pregunta,p(l.problema)),secciones.map((s,i)=>conId("v"+i,s))];
 }
-export function practica(n){
-  const l=lecciones[n-1],id="01."+n,archivo="labs/"+id+".py";
+export function practica(n,temas=lecciones,unidad="01"){
+  const l=temas[n-1],id=unidad+"."+n,archivo="labs/"+id+".py";
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
       p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),
       p("En la segunda terminal de origami-python-foundations ejecuta primero tu archivo y después la prueba."),
       comando("python "+archivo),comando("python comprobar.py lab "+id),lab(id),
-      abre("Pista 1 · Dónde mirar",p(pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
+      abre("Pista 1 · Dónde mirar",p(l.orientacion||pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
       solucion("Comparar con una solución",code(l.sol),p("Vuelve a escribir el ejemplo sin mirar.")));
 }
 export function vistaArchivo(id,reto=""){
   return el("div",null,el("p",{class:"codigo-titulo"},"Tu código guardado · "+(id==="main"?"main.py":"labs/"+id+".py")),el("div",{id:"pf-archivo","data-archivo":id,"data-reto":reto||id},"Leyendo archivo…"));
 }
-export function repaso(n){
-  const l=lecciones[n-1],id="01."+n;
+export function repaso(n,temas=lecciones,unidad="01",enlace=micro){
+  const l=temas[n-1],id=unidad+"."+n;
   const [codigo,pregunta,opciones,correcta,explicacion]=l.quiz;
   return [prediccion("v2-"+id,{codigo,pregunta,opciones,correcta,explicacion},{etiqueta:"Predicción · "+id}),
-    preguntaAbierta("v2-"+id,{pregunta:l.reflexion,puntos:l.claves}),ruta(n,"Volver a la explicación →")];
+    preguntaAbierta("v2-"+id,{pregunta:l.reflexion,puntos:l.claves}),el("a",{href:enlace(n)},"Volver a la explicación →")];
 }
 export function diagnostico(){
   return prediccion("v2-inicio",{pregunta:"Has editado el saludo. ¿Qué haces para ver el cambio?",opciones:["Recargo la guía","Guardo main.py y lo ejecuto en la terminal","Escribo python3 main.py dentro del archivo"],correcta:1,explicacion:"El editor guarda tus instrucciones. El intérprete ejecuta la versión guardada. La guía muestra la información de las pruebas."},{etiqueta:"Diagnóstico · Sin calificación"});
@@ -88,19 +88,19 @@ const examen=[
   [4,'print("8" + "1", 8 + 1)',"¿Qué muestra la terminal?",["81 9","9 9","81 81"],0,"La primera expresión une texto y la segunda suma."],
   [6,'print("A", "B", sep="-", end="!")\nprint("C")',"¿Qué queda en la primera línea?",["A-B!","A-B!C","A!B-C"],1,"El signo final reemplaza el salto. C continúa en esa línea."],
   [8,'print(print(6 + 2))',"¿Qué entrega la llamada interior a la exterior?",["8","El texto 8","None"],2,"El cálculo da 8. La llamada interior muestra ese valor y devuelve None."]];
-export function evaluacion(){
+export function evaluacion(preguntas=examen,temas=lecciones,enlace=micro,prefijo="final-py-"){
   const resumen=el("div",{class:"v-res","aria-live":"polite"});
   function refrescar(){
     const r=leerPrefs().predicciones;
-    const contestadas=examen.filter((_,i)=>r["final-py-"+i]!==undefined).length;
-    const fallos=examen.filter((q,i)=>r["final-py-"+i]!==undefined&&r["final-py-"+i]!==q[4]);
+    const contestadas=preguntas.filter((_,i)=>r[prefijo+i]!==undefined).length;
+    const fallos=preguntas.filter((q,i)=>r[prefijo+i]!==undefined&&r[prefijo+i]!==q[4]);
     poner(resumen,el("strong",null,contestadas+"/5 respuestas · "+(contestadas-fallos.length)+(contestadas-fallos.length===1?" correcta":" correctas")),
-      fallos.map(q=>el("div",null,ruta(q[0],"Repasar "+lecciones[q[0]-1].titulo))));
+      fallos.map(q=>el("div",null,el("a",{href:enlace(q[0])},"Repasar "+temas[q[0]-1].titulo))));
   }
   refrescar();
   return bloque("actividad","Evaluación conceptual","¿Qué puedes explicar sin abrir tu editor?",
     p("Contesta las cinco preguntas. Puedes volver a intentarlo después de repasar. El resumen refleja tu última elección y se guarda en este navegador."),
-    examen.map(([n,codigo,pregunta,opciones,correcta,explicacion],i)=>prediccion("final-py-"+i,{codigo,pregunta,opciones,correcta,explicacion},{etiqueta:"Pregunta "+(i+1)+" de 5",alResponder:refrescar})),resumen);
+    preguntas.map(([n,codigo,pregunta,opciones,correcta,explicacion],i)=>prediccion(prefijo+i,{codigo,pregunta,opciones,correcta,explicacion},{etiqueta:"Pregunta "+(i+1)+" de 5",alResponder:refrescar})),resumen);
 }
 export function transferencia(){
   return bloque("turno","Transferencia · Sin plantilla","Añade una opción de menú",

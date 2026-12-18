@@ -58,3 +58,48 @@ test("La demostración de la portada coincide con el comprobador de Python Found
     rmSync(dir,{recursive:true,force:true});
   }
 });
+
+import {lecciones as formato} from "../src/js/texto.js";
+
+test("Unidad 02 · ejemplos, variaciones, laboratorios y entrega acumulativa", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+ const dir=mkdtempSync(join(tmpdir(),"formato-"));
+ try {
+  for(const f of ["comprobar.py","tests","labs"]) cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+  const prueba=(esperado,...args)=>{
+    const r=run(dir,"comprobar.py",...args);
+    assert.equal(r.status,esperado,args.join(" ")+r.stdout+r.stderr);
+    assert.equal(r.stderr,"");
+  };
+  assert.equal(formato.length,8);
+  for(const [i,l] of formato.entries()){
+    for(const [codigo,salida] of [[l.ejemplo,l.salida],...l.cambios.map(c=>[c[1],c[2]]),[l.sol,l.meta]]){
+      assert.equal(run(dir,"-c",codigo).stdout,salida+"\n",codigo);
+    }
+    const id="02."+(i+1);
+    prueba(1,"lab",id);
+    writeFileSync(join(dir,"labs",id+".py"),l.sol);
+    prueba(0,"lab",id);
+  }
+  prueba(1,"lab","extra02");
+  writeFileSync(join(dir,"labs/extra02.py"),'print("+"*10)\nprint("LAB".center(10,"."))\nprint("+"*10)');
+  prueba(0,"lab","extra02");
+  const guardar=(barra,titulo)=>writeFileSync(join(dir,"main.py"),[barra,titulo,barra,"print()",'print("Bienvenido a tu centro de comandos.")'].join("\n"));
+  const titulo='"PYTHON COMMAND CENTER"';
+  guardar('print("'+"=".repeat(36)+'")','print('+titulo+')');
+  prueba(0,"1");
+  prueba(1,"2.1");
+  guardar('print("="*36)','print('+titulo+')');
+  prueba(0,"2.1");
+  prueba(1,"2.2");
+  guardar('print("="*36)','print('+titulo+'.center(36))');
+  prueba(0,"2.2");
+  prueba(1,"2");
+  guardar('print("-"*44)','print('+titulo+'.center(44))');
+  prueba(0,"2.3");
+  prueba(0,"2");
+  const d=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+  for(const clave of ["1","2.1","2.2","2","lab-extra02"])assert.equal(d[clave].ok,true);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

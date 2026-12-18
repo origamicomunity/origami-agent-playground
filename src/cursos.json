@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "2",
+          "valor": "3",
           "texto": "prácticas disponibles"
         },
         {
@@ -314,7 +314,7 @@
           "id": "02",
           "titulo": "Texto y formato",
           "objetivo": "Genera el separador repitiendo un símbolo y centra el título. Cambia el ancho sin volver a escribir la línea.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "03",

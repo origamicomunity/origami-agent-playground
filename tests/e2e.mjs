@@ -719,12 +719,17 @@ try {
   await pag.esperar("document.querySelector('.ficha-python h1.rv-fin') && document.querySelector('.portada-hero .boton-principal').hash === '#/foundations/00/1'", "La ficha nueva empieza en la unidad 00");
   await captura(pag, "Python - Curso");
   await pag.pulsar(".ver-ruta", "Ver recorrido");
-  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.ruta-agente a').length === 4", "Python muestra la primera ejecución, teoría, práctica y repaso");
+  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.unidades-python li').length === 3 && document.querySelectorAll('.unidades-python nav a').length === 6", "Tres unidades y tres accesos dentro de cada unidad de estudio");
+  for (const id of ["01","02"]) {
+    await pag.pulsar(".selector-unidad button", "Unidad "+id);
+    const ancho=id==="01"?36:44;
+    await pag.esperar("document.querySelector('.proyecto-python pre').textContent.split(String.fromCharCode(10))[0].length === "+ancho+" && document.querySelector('.proyecto-python a').hash === '#/foundations/"+id+"/practica'", "Marco y enlace de práctica para la unidad "+id);
+  }
   await dormir(900);
   await captura(pag, "Python - Recorrido");
   await pag.pulsar(".recurso-taller summary", "Programa completo");
   await pag.esperar("document.querySelectorAll('.recurso-taller[open] .pf-fila').length === 13", "El programa de Python incluye las 13 unidades");
-  await pag.pulsar(".ruta-agente a", "Teoría");
+  await pag.pulsar(".unidades-python nav a", "Teoría");
   await pag.esperar("document.querySelectorAll('.u-print .tarjeta-concepto').length === 8", "Hay ocho microlecciones");
   await captura(pag, "Python - Mapa");
   await pag.pulsar(".tarjeta-concepto[href$='/teoria/3']", "");
@@ -737,9 +742,27 @@ try {
   await pag.esperar("!!document.querySelector('.opciones .correcta') && !!document.querySelector('.explicacion')", "El repaso explica la respuesta");
   await captura(pag, "Python - Repaso");
 
+  titulo("Python Foundations · Unidad 02");
+  await pag.ir("#/cursos/python-foundations");
+  await pag.pulsar(".unidades-python h3 a", "Texto y formato");
+  await pag.esperar("location.hash === '#/foundations/02/teoria' && document.querySelectorAll('.tarjeta-concepto').length === 8", "Ocho temas de formato");
+  await captura(pag, "Formato - Mapa");
+  await pag.pulsar(".tarjeta-concepto", "Centrar");
+  await pag.esperar("document.querySelector('.v-codigo')?.innerText.includes('center')", "Anatomía de center");
+  await captura(pag, "Formato - Teoria");
+  await pag.ir("#/foundations/02/teoria/9");
+  await pag.esperar("document.querySelector('.v-res')?.innerText.includes('36')", "El visor indica el ancho inicial");
+  await captura(pag, "Formato - Visor");
+  await pag.ir("#/foundations/02/practica/1");
+  await pag.esperar("document.querySelector('#pf-archivo')?.dataset.reto === '1.2'", "El reto 2.1 reutiliza ambas barras del estudiante");
+  await pag.ir("#/foundations/02/practica/12");
+  await pag.esperar("document.querySelector('#pf-archivo')?.dataset.archivo === '02.8'", "Consulta el laboratorio 02.8");
+  await pag.ir("#/foundations/02/repaso/10");
+  await pag.pulsar(".opciones button", "5");
+  await pag.esperar("document.querySelector('.v-res')?.innerText.includes('1/5')", "La evaluación guarda el progreso de la segunda unidad");
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/foundations/02/teoria", "#/foundations/02/teoria/9", "#/foundations/02/practica", "#/foundations/02/practica/3", "#/foundations/02/repaso/10", "#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");

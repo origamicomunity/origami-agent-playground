@@ -1,3 +1,4 @@
+import { formato } from "./unidad-formato.js";
 import { panelConexion, conectar } from "../puente.js";
 import { micro, clase, practica, vistaArchivo, repaso, diagnostico, cierreExtra, mapa, taller, evaluacion, transferencia, glosario } from "./estudio.js";
 import { lecciones } from "../microlecciones.js";
@@ -74,41 +75,45 @@ export function mostrarResultados(zona, datos){
   const firma=JSON.stringify(datos);
   if(zona.dataset.firma===firma) return;
   zona.dataset.firma=firma;
-  const aprobados=claves.filter(k=>datos[k]?.ok&&!datos[k]?.cambio).length;
-  const final=datos[1];
-  const resumen=aprobados+"/3 retos · "+(final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
-  const labs=lecciones.filter((_,i)=>datos["lab-01."+(i+1)]?.ok&&!datos["lab-01."+(i+1)]?.cambio).length;
-  poner(zona,el("a",{href:conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
+  const u=Number(zona.dataset.unidad);
+  const cfg=u===2?formato:{claves,retos,conectar,lecciones,micro};
+  const aprobados=cfg.claves.filter(k=>datos[k]?.ok&&(!datos[k].cambio||datos[k].anterior)).length;
+  const final=datos[u];
+  const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega 01 aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
+  const labs=cfg.lecciones.filter((_,i)=>datos["lab-0"+u+"."+(i+1)]?.ok&&!datos["lab-0"+u+"."+(i+1)]?.cambio).length;
+  poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
   for(const n of document.querySelectorAll("[data-clave]")){
     const d=datos[n.dataset.clave];
-    n.textContent=d?.cambio?"↻":d?.ok?"✓":d?"!":"";
+    n.textContent=d?.anterior?"✓":d?.cambio?"↻":d?.ok?"✓":d?"!":"";
   }
   for(const n of document.querySelectorAll("[data-lab],[data-prueba]")){
     const d=datos[n.dataset.prueba || "lab-"+n.dataset.lab];
-    poner(n,resultado(d,n.dataset.lab));
+    poner(n,resultado(d,n.dataset.lab,cfg,u));
     const sol=n.parentElement.querySelector("[data-solucion]");
     if(sol)sol.hidden=!d;
   }
   const informe=document.getElementById("u-informe");
   if(!informe)return;
   poner(informe,el("h2",null,"Resultados de la terminal"),
-    claves.map((k,i)=>el("p",null,el("strong",null,"1."+(i+1)+" · "+retos[i]+"   "),
-      datos[k]?.cambio?"Vuelve a comprobar":datos[k]?(datos[k].ok?"✓ Superado":"Por corregir")+" · Intentos "+datos[k].intentos:"Sin intentos")),
-    final?.cambio?p("El archivo cambió. Ejecuta de nuevo la entrega completa."):final&&!final.ok?resultado(final):null,
+    cfg.claves.map((k,i)=>el("p",null,el("strong",null,u+"."+(i+1)+" · "+cfg.retos[i]+"   "),
+      datos[k]?.anterior?"✓ Superado en la entrega anterior":datos[k]?.cambio?"Vuelve a comprobar":datos[k]?(datos[k].ok?"✓ Superado":"Por corregir")+" · Intentos "+datos[k].intentos:"Sin intentos")),
+    final?.anterior?p("Conservas la aprobación de la unidad 01. Tu archivo ya cambió para la unidad 02."):final?.cambio?p("El archivo cambió. Ejecuta de nuevo la entrega completa."):final&&!final.ok?resultado(final,null,cfg,u):null,
     final?.ok&&!final.cambio?el("ul",null,(final.criterios||final.pendientes.map(t=>[false,t])).map(([ok,t])=>
       el("li",{class:ok?"u-ok":"u-fallo"},(ok?"✓ ":"Revisa · ")+t))):final?null:p("Aquí aparecerá el detalle de la primera comprobación completa."),
-    final?.ok&&!final.cambio?el("a",{href:conectar+"/5"},"Ver laboratorios →"):null);
+    final?.ok&&!final.cambio?el("a",{href:cfg.conectar+"/5"},"Ver laboratorios →"):null,
+    u===1&&final?.ok?el("p",null,el("a",{href:"#/foundations/02/teoria"},"Continuar a la unidad 02 →")):null);
 }
 
-function resultado(d,lab){
+function resultado(d,lab,cfg,u){
   if(!d)return "Sin intentos · Ejecuta el comprobador para ver el resultado aquí.";
+  if(d.anterior)return "✓ Superado en la versión anterior de main.py.";
   if(d.cambio)return "Guardaste cambios desde el último intento. Vuelve a comprobar el archivo.";
   if(d.ok)return "✓ Superado · Intentos "+d.intentos;
   const aviso=d.pendientes.join(" ");
-  const tema=lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
+  const tema=u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
   return [el("strong",{class:"u-fallo"},"Por corregir · Intentos "+d.intentos),p(aviso),
     d.esperado?el("div",{class:"v-compara"},el("div",null,"Ejemplo válido",terminal(d.esperado)),el("div",null,"Tu salida",terminal(d.obtenido||"Sin texto"))):null,
-    el("a",{href:micro(tema)},"Repasar 01."+tema+" · "+lecciones[tema-1].titulo+" →")];
+    el("a",{href:cfg.micro(tema)},"Repasar 0"+u+"."+tema+" · "+cfg.lecciones[tema-1].titulo+" →")];
 }
 
 const grupos=["Teoría","Práctica","Preguntas de repaso"];
@@ -161,26 +166,35 @@ function contenido(g,k){
   return repaso(k);
 }
 
-export function unidadPrint(g,k){
+export function unidadPrint(g,k,u=1){
+  const segunda=u===2;
+  const id="0"+u;
+  const enlace=(h,i=0)=>"#/foundations/"+id+"/"+base[h]+(i?"/"+i:"");
+  const temas02=formato.lecciones.map(l=>l.titulo);
+  const secciones=segunda?[
+    ["Mapa de teoría",...temas02,"Visor de formato","Glosario"],
+    ["Continuar el proyecto",...formato.retos,"Entrega completa",...temas02,"Desafío de transferencia"],
+    ["Diagnóstico y repaso",...temas02,"Predicciones","Evaluación final"]
+  ]:nombres;
   const ficha="#/cursos/python-foundations";
-  const lista=nombres[g];
+  const lista=secciones[g];
   const movil=window.matchMedia("(max-width:860px)").matches;
-  const temas=el("button",{class:"pf-temas",type:"button","aria-expanded":"false","aria-controls":"indice-unidad"},"Temas de la unidad 01");
+  const temas=el("button",{class:"pf-temas",type:"button","aria-expanded":"false","aria-controls":"indice-unidad"},"Temas de la unidad "+id);
   temas.onclick=()=>temas.setAttribute("aria-expanded",String(temas.getAttribute("aria-expanded")!=="true"));
   function tema(h,i,t){
     let clave=null, numero=i>0&&i<=8?String(i).padStart(2,"0"):"";
     if(h===1){
-      numero=i>0&&i<=3?"1."+i:i>=5&&i<=12?"L"+(i-4):"";
-      clave=i===0?null:i<=3?claves[i-1]:i===4?"1":i===13?"lab-extra":"lab-01."+(i-4);
+      numero=i>0&&i<=3?u+"."+i:i>=5&&i<=12?"L"+(i-4):"";
+      clave=i===0?null:i<=3?(segunda?formato.claves:claves)[i-1]:i===4?String(u):i===13?(segunda?"lab-extra02":"lab-extra"):"lab-"+id+"."+(i-4);
     }
-    return el("li",null,el("a",{class:"item-nav",href:url(h,i),"aria-current":h===g&&i===k?"page":null},
+    return el("li",null,el("a",{class:"item-nav",href:enlace(h,i),"aria-current":h===g&&i===k?"page":null},
       numero?el("span",{class:"pf-num"},numero):null,el("span",null,t),
       clave?el("span",{"data-clave":clave}):null));
   }
   function seccion(t,h){
     return el("details",{class:"pf-grupo"+(g===h?" pf-actual":""),open:g===h&&!movil},
       el("summary",null,t),
-      el("ul",null,nombres[h].map((nombre,i)=>[
+      el("ul",null,secciones[h].map((nombre,i)=>[
         h===1&&i===1?el("li",{class:"pf-etiqueta"},"Proyecto · main.py"):null,
         h===1&&i===5?el("li",{class:"pf-etiqueta"},"Laboratorios"):null,
         tema(h,i,nombre)])));
@@ -189,15 +203,15 @@ export function unidadPrint(g,k){
     el("a",{class:"item-nav pf-volver",href:ficha},
       el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
       el("span",null,"← Python Foundations")),
-    el("p",{class:"pf-unidad"},"Unidad 01 · print()"),
+    el("p",{class:"pf-unidad"},segunda?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
-    el("a",{class:"item-nav pf-plan",href:"#/foundations/02/1"},"Plan de la unidad 02 →")));
+    el("a",{class:"item-nav pf-plan",href:segunda?"#/foundations/03/1":"#/foundations/02/teoria"},segunda?"Plan de la unidad 03 →":"Unidad 02 · Texto y formato →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
-    el("p",{class:"antetitulo"},"Unidad 01   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio 01."+(k-4):"")),
+    el("p",{class:"antetitulo"}, "Unidad "+id+"   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio "+id+"."+(k-4):"")),
     cabecera("Python Command Center",lista[k]),
-    g===1?el("div",{id:"pf-estado","data-unidad":1,"aria-live":"polite"},"Buscando servidor…"):null,
-    contenido(g,k),
-    pieNavegacion(k?[url(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
-      k<lista.length-1?[url(g,k+1),lista[k+1]]:g<2?[url(g+1),grupos[g+1]]:[ficha,"Volver al curso"]));
+    g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
+    segunda?formato.contenido(g,k):contenido(g,k),
+    pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
+      k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:segunda?[ficha,"Volver al curso"]:["#/foundations/02/teoria","Unidad 02 · Texto y formato"]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

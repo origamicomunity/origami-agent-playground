@@ -102,7 +102,7 @@
 }
 
 /* Vista previa de la aplicación de terminal */
-.ficha-python .paso-id {font-size:.8rem;white-space:nowrap}
+
 .ficha-python .caso-taller .nombre-proyecto {margin:1rem 0;padding:0;border:0;font-size:clamp(1.4rem,2vw,1.85rem)}
 .ficha-python .caso-taller,.ficha-python .pf-fila strong {min-width:0}
 .ficha-python .pf-consola,.ficha-python .pf-modulo {margin:1.35rem 0 0;background:var(--terminal)}
@@ -111,6 +111,32 @@
 .ficha-python .pf-fila strong {font-size:1.05rem;overflow-wrap:anywhere}
 .ficha-python .pf-ir {white-space:nowrap}
 @media(max-width:560px){
-  .ficha-python .caso-taller .pf-consola pre {padding:.7rem;font-size:clamp(.58rem,2.85vw,.86rem)}
+
   .ficha-python .pf-fila {padding:.9rem .7rem;gap:.6rem}
+}
+
+.unidades-python {margin:0;padding:0;list-style:none;min-width:0}
+.unidades-python li {margin:0;padding:1.4rem 0;border-top:1px solid var(--linea)}
+.unidades-python li:last-child {border-bottom:1px solid var(--linea)}
+.unidades-python h3 {margin:0;font:650 clamp(1.15rem,1.6vw,1.45rem)/1.25 var(--sans);letter-spacing:-.03em}
+.unidades-python h3 a {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;text-decoration:none;color:var(--tinta)}
+.unidades-python .numero-unidad {color:var(--hielo);font:500 .83rem/1.4 var(--mono);letter-spacing:0}
+.unidades-python h3 a:hover,.unidades-python h3 span:last-child {color:var(--hielo)}
+.unidades-python p {margin:.65rem 0 0;color:var(--secundario);font-size:1rem;line-height:1.5}
+.unidades-python nav {display:flex;gap:.1rem 1.25rem;flex-wrap:wrap;margin:.45rem 0 -.45rem}
+.unidades-python nav a {font-size:.94rem;font-weight:600;color:var(--hielo);text-decoration:none;padding-block:.55rem}
+.unidades-python nav a:hover {text-decoration:underline}
+.selector-unidad {display:flex;margin:1.2rem 0 1rem;padding:.25rem;gap:.2rem;background:var(--terminal);border:1px solid var(--linea);border-radius:10px}
+.selector-unidad button {flex:1;padding:.65rem 0;border:0;background:none;color:var(--secundario);font-size:.88rem}
+.selector-unidad button:hover {color:var(--hielo)}
+.selector-unidad button[aria-pressed=true] {background:var(--t-acento);color:var(--fondo);font-weight:650}
+.proyecto-python .pf-consola {container-type:inline-size}
+.ficha-python .proyecto-python pre {white-space:pre;min-height:10em;padding:1em;font-size:min(3.48cqw,1rem);line-height:1.6}
+.proyecto-python .pf-consola span {padding:.86rem 1rem;font-size:.78rem}
+@media(max-width:560px){
+  .unidades-python h3 a {grid-template-columns:1fr auto;gap:.45rem}
+  .unidades-python .numero-unidad {grid-column:1/-1}
+  .unidades-python nav {column-gap:.95rem}
+  .unidades-python nav a {font-size:.875rem}
+  .selector-unidad button {font-size:.8rem}
 }
