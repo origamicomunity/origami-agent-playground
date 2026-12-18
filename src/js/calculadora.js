@@ -26,11 +26,13 @@ export function ejemploCalculo(k){
     ...ops.map(([n,,t])=>'print("'+t+':", '+n+')')].join("\n");
 }
 
-export function panelCalculo(k){
-  // Valores verificados con Python, incluidas las representaciones de los float.
-  const resultados=k===4?[21,13,68,"4.25",4,1,83521,"10.5","True","False","True","True"]:
-    [15,5,50,"2.0",2,0,100000,"7.5","True","True","True","False"];
-  return ["CALCULADORA","-".repeat(64),"Valores: "+par(k).join(" "),
+export function panelCalculo(k, valores=par(k)){
+  const [a,b]=valores;
+  const decimal=n=>Number.isInteger(n)?n.toFixed(1):String(n);
+  const bool=v=>v?"True":"False";
+  const resultados=[a+b,a-b,a*b,decimal(a/b),Math.floor(a/b),a%b,a**b,decimal((a+b)/2),
+    bool(a*b>a+b),bool(a%b===0),"True",bool(a%b!==0)];
+  return ["CALCULADORA","-".repeat(64),"Valores: "+valores.join(" "),
     ...calculos.slice(0,cantidad(k)).map(([, ,t],i)=>t+": "+resultados[i])].join("\n");
 }
 export const pantalla5=k=>salidaPerfil(4)+"\n\n"+panelCalculo(k);

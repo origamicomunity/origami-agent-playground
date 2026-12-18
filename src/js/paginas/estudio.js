@@ -19,6 +19,12 @@ function solucion(...args){
   return detalle;
 }
 const pistas=["¿En qué orden se leen las líneas del archivo?", "Compara el nombre de la función con el del ejemplo.", "Decide qué comillas deben verse en la terminal.", "Separa la operación escrita de la operación calculada.", "Observa qué signos quedan fuera de las comillas.", "Busca los dos huecos entre los tres números.", "Localiza el cursor justo después de Modo.", "Empieza por la llamada interior."];
+function respuestas(datos){
+  if(!datos)return null;
+  return el("div",{class:"v-res"},el("strong",null,"Lo que escribes · Enter después de cada línea"),
+    el("ol",null,datos.map(d=>el("li",null,d===""?"Solo Enter":el("code",{class:"entrada-literal"},d)))),
+    p("La salida del ejemplo incluye los mensajes de Python y omite el eco del teclado."));
+}
 function anatomia(l){
   const codigo=el("div",{class:"v-codigo","aria-label":"Explora cada parte del código"});
   const detalle=el("div",{class:"v-detalle","aria-live":"polite"});
@@ -44,20 +50,20 @@ export function clase(n,temas=lecciones){
     bloque("teoria","01 · El concepto",null,l.teoria.map(p)),
     bloque("ejemplo","02 · Parte por parte","Explora la instrucción",anatomia(l)),
     bloque("partes","03 · Ejecución","Del archivo a la terminal",code(l.ejemplo),
-      terminal(l.salida),tablaTrazado({columnas:["Paso","Qué sucede"],filas:l.pasos})),
+      respuestas(l.entrada),terminal(l.salida),tablaTrazado({columnas:["Paso","Qué sucede"],filas:l.pasos})),
     bloque("prueba","04 · Variaciones","Cómo cambia la salida",
-      l.cambios.map(([t,c,s,d])=>el("div",null,p(t),code(c),abre("Ver resultado y explicación",terminal(s),p(d)))),
-      el("h3",null,"Detecta el problema"),code(l.error[0]),abre("Diagnóstico y reparación",p(l.error[1]+" · "+l.error[2]))),
+      l.cambios.map(([t,c,s,d,datos])=>el("div",null,p(t),code(c),respuestas(datos),abre("Ver resultado y explicación",terminal(s),p(d)))),
+      el("h3",null,"Detecta el problema"),code(l.error[0]),respuestas(l.error[3]),abre("Diagnóstico y reparación",p(l.error[1]+" · "+l.error[2]))),
     bloque("aplicacion","05 · En el proyecto","Python Command Center",p(l.puente))];
   return [indiceNiveles(items.map((t,i)=>["v"+i,t])),bloque("problema","El problema",l.pregunta,p(l.problema)),secciones.map((s,i)=>conId("v"+i,s))];
 }
 export function practica(n,temas=lecciones,unidad="01"){
   const l=temas[n-1],id=unidad+"."+n,archivo="labs/"+id+".py";
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
-      p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),
+      p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),respuestas(l.datos),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),
       p("En la segunda terminal de origami-python-foundations ejecuta primero tu archivo y después la prueba."),
-      comando("python "+archivo),comando("python comprobar.py lab "+id),lab(id),
+      comando("python "+archivo),l.datos?p("La prueba siguiente envía las respuestas automáticamente."):null,comando("python comprobar.py lab "+id),lab(id),
       abre("Pista 1 · Dónde mirar",p(l.orientacion||pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
       solucion("Comparar con una solución",code(l.sol),p("Vuelve a escribir el ejemplo sin mirar.")));
 }

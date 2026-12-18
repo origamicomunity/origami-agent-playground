@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "6",
+          "valor": "7",
           "texto": "prácticas disponibles"
         },
         {
@@ -338,7 +338,7 @@
           "id": "06",
           "titulo": "Entrada de datos",
           "objetivo": "Pide el nombre y dos números. Saluda a la persona y usa sus valores en la calculadora.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "07",

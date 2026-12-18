@@ -262,3 +262,58 @@ test("Unidad 05 · expresiones, laboratorios, calculadora y misión desde la ent
     assert.equal(datos["5"].criterios.length,9);
   } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+import {lecciones as entrada} from "../src/js/entrada.js";
+import {fragmentos, sesiones, conversacion, datosReto} from "../src/js/sesion.js";
+test("Unidad 06 · stdin, errores, laboratorios y tres sesiones sin tocar main.py", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"entrada-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"])cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    const ejecutar=(codigo,datos=[])=>spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),
+      ["-B","-c",codigo],{cwd:dir,encoding:"utf8",input:datos.map(v=>v+"\n").join(""),timeout:3000});
+    assert.equal(entrada.length,8);
+    for(const [i,l] of entrada.entries()){
+      for(const [codigo,salida,datos] of [[l.ejemplo,l.salida,l.entrada],...l.cambios.map(c=>[c[1],c[2],c[4]]),[l.sol,l.meta,l.datos]]){
+        const r=ejecutar(codigo,datos);
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout,salida+"\n",codigo);
+      }
+      assert.match(ejecutar(l.error[0],l.error[3]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="06."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra06");
+    writeFileSync(join(dir,"labs/extra06.py"),"destino = input()\ncajas = int(input())\nprint(destino, cajas * 6)");
+    comprobar(0,"lab","extra06");
+    const guardar=codigo=>writeFileSync(join(dir,"main.py"),codigo);
+    const base=ejemploPerfil(4)+"\n\n";
+    guardar(base+ejemploCalculo(3));comprobar(0,"5.3");
+    const previo=base+ejemploCalculo(4);
+    guardar(previo);comprobar(0,"5");comprobar(1,"6.1");
+    const uno=previo.replace('usuario = "Sofia"',fragmentos[0]);
+    const dos=uno.replace("primero = 17\nsegundo = 4",fragmentos[1]);
+    const tres=dos+"\n"+fragmentos[2];
+    for(const [i,programa] of [uno,dos,tres].entries()){
+      const k=i+1;
+      assert.equal(ejecutar(programa,datosReto(k)).stdout,conversacion(k,datosReto(k),false)+"\n");
+      guardar(programa+"\ninput()");comprobar(1,"6."+k);
+      guardar(programa);comprobar(0,"6."+k);
+    }
+    for(const caso of sesiones)assert.equal(ejecutar(tres,caso).stdout,conversacion(4,caso,false)+"\n");
+    guardar(tres+"\n# otra versión");comprobar(1,"6");
+    guardar(tres.replace("primero + segundo","15"));comprobar(0,"6.3");comprobar(1,"6");
+    guardar(tres);comprobar(0,"6.3");comprobar(0,"6");
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["5","6.1","6.2","6.3","6","lab-extra06"])assert.equal(datos[clave].ok,true);
+    assert.equal(datos["6"].criterios.length,9);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
