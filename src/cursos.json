@@ -451,6 +451,65 @@
         }
       ],
       "parte": 2
+    },
+    {
+      "id": "python-data-structures",
+      "numero": "Curso 03",
+      "titulo": "Python Data Structures",
+      "estado": "disponible",
+      "entrada": "#/estructuras/01/teoria",
+      "rutas": [
+        "#/estructuras/01"
+      ],
+      "tarjeta": {
+        "orden": 1.75,
+        "titulo": "Python Data Structures",
+        "nivel": "Intermedio",
+        "tema": "Python",
+        "accion": "Explorar la agenda",
+        "resumen": "Crea la primera tarea de tu agenda y aprende a reconocerla aunque cambie de posición.",
+        "src": "/cursos/origami-pez.webp",
+        "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
+      },
+      "imagen": {
+        "ancho": 1440,
+        "alto": 655,
+        "src": "/cursos/origami-pez.webp",
+        "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
+      },
+      "resumen": "Convierte tu Python Command Center en una agenda. En la primera unidad representarás tareas con diccionarios y aprenderás a distinguir dos que se llaman igual.",
+      "etapas": [
+        {
+          "id": "01",
+          "titulo": "De una línea a un registro",
+          "estado": "disponible"
+        },
+        {
+          "id": "02",
+          "titulo": "Colecciones e identidad",
+          "estado": "proximamente"
+        },
+        {
+          "id": "03",
+          "titulo": "Operaciones sobre tareas",
+          "estado": "proximamente"
+        },
+        {
+          "id": "04",
+          "titulo": "Buscar y ordenar",
+          "estado": "proximamente"
+        },
+        {
+          "id": "05",
+          "titulo": "Datos relacionados",
+          "estado": "proximamente"
+        },
+        {
+          "id": "06",
+          "titulo": "Una agenda dentro de la terminal",
+          "estado": "proximamente"
+        }
+      ]
     }
   ]
 }

@@ -6,7 +6,14 @@ import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
 export function enlacePF(){
-  if(new URLSearchParams(location.search).get("curso")!=="foundations")return false;
+  const nombre=new URLSearchParams(location.search).get("curso");
+  if(nombre==="estructuras"){
+    const c=leerCodigo(location.hash);
+    if(c)guardarPrefs({conexionDS:c});
+    history.replaceState(null,"",location.pathname+"#/estructuras/01/practica");
+    return true;
+  }
+  if(nombre!=="foundations")return false;
   const c=leerCodigo(location.hash);
   if(c) guardarPrefs({conexionPF:c});
   const unidad=leerPrefs().pfRuta?.match(/^#\/foundations\/(0[1-9]|1[0-2])\//)?.[1];
@@ -23,26 +30,27 @@ async function get(c,ruta,privado=true){
     throw e;
   }
 }
-async function verificar(c){
+async function verificar(c,curso="python-foundations"){
   const salud=await get(c,"salud",false);
-  if(salud.origami!=="servidor-local"||salud.taller!=="python-foundations"||salud.api!==1)
-    throw Error("Ese servidor no corresponde a Python Foundations.");
-  if((await get(c,"servidor")).curso!=="python-foundations")throw Error("Curso incompatible.");
+  if(salud.origami!=="servidor-local"||salud.taller!==curso||salud.api!==1)
+    throw Error("El servidor pertenece a otro curso. Revisa la carpeta del proyecto.");
+  if((await get(c,"servidor")).curso!==curso)throw Error("Curso incompatible.");
 }
 const fallo=e=>e.name==="Error"?e.message:"Servidor sin respuesta. Inicia visualizer/server.py y deja la terminal abierta.";
-export function panelConexion(unidad=1){
+export function panelConexion(unidad=1,ds=false){
+  const curso=ds?"python-data-structures":"python-foundations",pref=ds?"conexionDS":"conexionPF";
   const campo=el("input",{type:"password",placeholder:"Puerto y código, o enlace completo","aria-label":"Código de conexión",autocomplete:"off"});
   const aviso=el("p",{role:"status",class:"nota"});
   const boton=el("button",{type:"button",class:"boton-suave",onclick:async()=>{
     const c=leerCodigo(campo.value);
     if(!c){aviso.textContent="Copia el código completo que imprimió el servidor.";return;}
     boton.disabled=true;
-    try{await verificar(c);guardarPrefs({conexionPF:c});campo.value="";location.reload();}
+    try{await verificar(c,curso);guardarPrefs({[pref]:c});campo.value="";location.reload();}
     catch(e){aviso.textContent=fallo(e);}
     finally{boton.disabled=false;}
   }},"Conectar");
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-  const origen = local ? " --origen " + location.origin : "";
+  const origen = local || (ds && location.protocol==="https:") ? " --origen " + location.origin : "";
   const servidor = "python visualizer/server.py" + origen;
   const panel = [
     bloque("aplicacion","01 · Preparación","Clona el proyecto una sola vez",
@@ -58,24 +66,28 @@ export function panelConexion(unidad=1){
       comando(servidor),
       el("details",null,el("summary",null,"¿Aparece «Puerto ocupado»?"),
         el("p",null,"Si el servidor de este proyecto ya está abierto, usa su enlace privado. Si estás trabajando con otra copia, inicia la nueva en otro puerto."),
-        comando(servidor+" --puerto 8772")),
+        comando(servidor+(ds?" --puerto 8794":" --puerto 8772"))),
       el("p",null,"Abre el enlace privado que imprime el servidor o pega aquí el código completo y pulsa Conectar. Cuando veas «Conectado», continúa. El navegador recordará la conexión. No compartas el enlace ni el código."),
       el("div",{class:"u-tools"},campo,boton),aviso,
-      leerPrefs().conexionPF?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({conexionPF:null});location.reload();}},"Olvidar conexión en este navegador"):null),
+      leerPrefs()[pref]?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({[pref]:null});location.reload();}},"Olvidar conexión en este navegador"):null),
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
+  if(ds)return [
+    bloque("ejemplo","Terminal 1 · estructuras-01","Verifica tu punto de partida",comando("python -m centro.pruebas"),comando("python -m centro"),
+      el("p",null,"Escribe Ana, 3, 25 y 5, una respuesta por línea. Comprueba la conversión a 77.0 y sal antes de iniciar el servidor.")),
+    panel[2],bloque("prueba","04 · Terminal 2","Abre otra terminal en estructuras-01",el("p",null,"Mantén abierta la primera terminal. En la segunda ejecuta los comprobadores después de guardar cada cambio."),el("a",{href:"#/estructuras/01/practica/1"},"Abrir el reto 1.1 →"))];
   if(unidad>=2)return [unidad===7?panel[0]:null,panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
   return panel;
 }
 
-export async function leerPuente(zona){
-  const c=leerPrefs().conexionPF;
+export async function leerPuente(zona,ds=false){
+  const c=leerPrefs()[ds?"conexionDS":"conexionPF"];
   if(!c)throw Error("Sin conectar");
-  await verificar(c);
+  await verificar(c,ds?"python-data-structures":"python-foundations");
   const caja=document.getElementById("pf-archivo");
   const datos=await get(c,"curso/progreso");
-  if(caja&&caja.isConnected){
+  if(caja&&caja.isConnected&&zona.isConnected){
     try{
       const {codigo}=await get(c,"curso/codigo/"+caja.dataset.archivo);
       if(caja.dataset.copia!==codigo){
@@ -96,13 +108,39 @@ export async function leerPuente(zona){
   }
   return datos;
 }
-export function desconectado(zona,e){
+export function desconectado(zona,e,ds=false){
   if(!zona.isConnected)return;
   delete zona.dataset.firma;
-  poner(zona,fallo(e),el("a",{href:Number(zona.dataset.unidad)>1?"#/foundations/"+zona.dataset.unidad.padStart(2,"0")+"/practica":conectar},"Conectar →"));
+  poner(zona,fallo(e),el("a",{href:ds?"#/estructuras/01/practica":Number(zona.dataset.unidad)>1?"#/foundations/"+zona.dataset.unidad.padStart(2,"0")+"/practica":conectar},"Conectar →"));
   document.querySelectorAll("[data-lab],[data-prueba],#u-informe").forEach(x=>x.textContent="Conecta el servidor para ver tus resultados.");
   document.querySelectorAll("[data-solucion]").forEach(x=>x.hidden=true);
   document.querySelectorAll("[data-clave]").forEach(x=>x.textContent="");
   const caja=document.getElementById("pf-archivo");
   if(caja){delete caja.dataset.copia;caja.textContent="Conecta tu servidor para ver el código guardado.";}
+}
+
+export const panelDatos=()=>panelConexion(1,true);
+export async function avanceDatos(){
+  const zona=document.getElementById("pf-estado");
+  if(!zona)return;
+  try{
+    const datos=await leerPuente(zona,true);
+    if(!zona.isConnected||zona.dataset.firma===JSON.stringify(datos))return;
+    zona.dataset.firma=JSON.stringify(datos);
+    const aprobado=k=>datos[k]?.ok&&!datos[k].cambio;
+    const n=["1.1","1.2","1.3","1"].filter(aprobado).length;
+    const labs=Object.keys(datos).filter(k=>k.startsWith("lab-")&&aprobado(k)).length;
+    poner(zona,el("a",{href:"#/estructuras/01/practica"},"● Conectado"),
+      el("progress",{max:4,value:n,"aria-label":"Proyecto"}),n+"/4 pasos · "+labs+"/9 prácticas opcionales");
+    for(const marca of document.querySelectorAll("[data-clave]")){
+      const d=datos[marca.dataset.clave];
+      marca.textContent=d?.cambio?"↻":d?.ok?"✓":d?"!":"";
+    }
+    for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
+      const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
+      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      const sol=r.parentElement.querySelector("[data-solucion]");
+      if(sol)sol.hidden=!d;
+    }
+  }catch(e){if(zona.isConnected)desconectado(zona,e,true);}
 }

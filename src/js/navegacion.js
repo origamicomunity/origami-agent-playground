@@ -1,3 +1,6 @@
+import { unidadPrint } from "./paginas/unidad-print.js";
+import { estructuras } from "./paginas/unidad-registros.js";
+import { avanceDatos } from "./puente.js";
 import { enlacePF } from "./puente.js";
 // Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
 
@@ -22,6 +25,11 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
+  const ds=hash.match(/^#\/estructuras\/01\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  if(ds){
+    const g=["teoria","practica","repaso"].indexOf(ds[1]),k=Number(ds[2]||0);
+    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,1,estructuras);
+  }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){
     const grupo=["teoria","practica","repaso"].indexOf(seccion[2]);
@@ -70,9 +78,10 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (location.hash === "#/prep") history.replaceState(null, "", location.pathname + "#/preparar"); // Dirección de la versión anterior.
   // Sin dirección (o una que no existe): la portada. Desde allí, «Continuar» lleva a la última pantalla del curso.
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
-  const unidad = /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
+  const datos=location.hash.startsWith("#/estructuras/");
+  const unidad = datos || /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
   document.body.classList.toggle("unidad-py", unidad);
-  document.body.classList.toggle("curso-python", location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii");
+  document.body.classList.toggle("curso-python", datos || location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii" || location.hash === "#/cursos/python-data-structures");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");
   const taller = !enPortada && !unidad;
   document.body.classList.toggle("taller", taller);
@@ -85,7 +94,8 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   guardarPrefs(cambio);
   const pagina = paginaDe(location.hash)();
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
-  if (cursoPF) {
+  if(datos) guardarPrefs({dsRuta:location.hash,dsTitulo:pagina.titulo});
+  else if (cursoPF) {
     const ultimo={ruta:location.hash,titulo:pagina.titulo};
     const historial={...prefs.pfCursos};
     const previo=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>prefs.pfRuta?.startsWith(r+"/")));
@@ -94,6 +104,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   }
   else if (!enPortada) guardarPrefs({ ultima_titulo: pagina.titulo });
   estado.pagina = pagina;
+  if(datos)queueMicrotask(avanceDatos);
   document.title = pagina.titulo + " · ORIGAMI";
   document.body.classList.toggle("en-portada", enPortada);
   document.getElementById("marca-sub").textContent = enPortada ? "Cursos" : "Agentes sin SDK";
@@ -103,7 +114,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   soltarTransiciones();
   soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
   if (unidad) {
-    document.getElementById("marca-sub").textContent = cursoPF?.titulo || "Python Foundations";
+    document.getElementById("marca-sub").textContent = datos?"Python Data Structures":cursoPF?.titulo || "Python Foundations";
     const lateral=document.getElementById("lateral");
     lateral.replaceChildren(pagina.indice);
     lateral.scrollTop=0;
@@ -157,7 +168,8 @@ async function leerProgreso(forzar) {
 async function ciclo() {
   clearTimeout(estado.temporizador);
   try {
-    if (location.hash.startsWith("#/foundations/")) {
+    if(location.hash.startsWith("#/estructuras/"))await avanceDatos();
+    else if (location.hash.startsWith("#/foundations/")) {
       await progresoFoundations();
     } else if (conexion.fase !== "conectado") {
       await revisarConexion();

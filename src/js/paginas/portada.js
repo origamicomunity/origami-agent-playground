@@ -17,6 +17,7 @@ function rutaDeCurso(curso, ruta) {
 
 function continuarCurso(curso) {
   const prefs = leerPrefs();
+  if(curso.id==="python-data-structures"&&rutaDeCurso(curso,prefs.dsRuta)&&paginaDe(prefs.dsRuta))return {ruta:prefs.dsRuta,titulo:prefs.dsTitulo};
   const propia=prefs.pfCursos?.[curso.id];
   if(curso.parte && rutaDeCurso(curso,propia?.ruta) && paginaDe(propia.ruta))return propia;
   if (curso.parte && rutaDeCurso(curso, prefs.pfRuta) && paginaDe(prefs.pfRuta))
@@ -131,10 +132,10 @@ function tarjetaCatalogo(curso, zonaPie) {
   return el("a", {class:"tarjeta-curso", href:rutaPaginaCurso(curso), "aria-labelledby":titulo},
     ficha && el("div", {class:"tarjeta-imagen"},
       el("img", {src:ficha.src, alt:ficha.alt, decoding:"async"}),
-      el("span", {class:"esquina"}, curso.tarjeta ? curso.parte ? "PYTHON  /  " + (curso.parte===1?"I":"II") : String(ficha.orden).padStart(2,"0") + " / " + ficha.tema : curso.numero),
+      el("span", {class:"esquina"}, curso.id==="python-data-structures"?"PYTHON  /  03":curso.tarjeta ? curso.parte ? "PYTHON  /  " + (curso.parte===1?"I":"II") : String(ficha.orden).padStart(2,"0") + " / " + ficha.tema : curso.numero),
       el("span", {class:"salto", "aria-hidden":"true"}, "↗")),
     el("div", {class:"tarjeta-cuerpo"},
-      el("p", {class:"curso-numero"}, curso.estado === "disponible" ? curso.parte ? curso.tarjeta.nivel+" · "+curso.etapas.length+" unidades" : curso.tarjeta?.nivel || curso.numero : "Próximamente"),
+      el("p", {class:"curso-numero"}, curso.id==="python-data-structures"?"Intermedio · Unidad 01 disponible":curso.estado === "disponible" ? curso.parte ? curso.tarjeta.nivel+" · "+curso.etapas.length+" unidades" : curso.tarjeta?.nivel || curso.numero : "Próximamente"),
       el("h3", {id:titulo}, curso.tarjeta?.titulo || curso.titulo),
       el("p", {class:"tarjeta-resumen"}, rico(curso.tarjeta?.resumen || curso.resumen)),
       zonaPie));
@@ -199,7 +200,7 @@ export function paginaPortada() {
       el("div",{class:"hero-centro"},el("p",{class:"rotulo"},P.antetitulo),titulo,
         el("p",{class:"portada-lead"},P.lead),el("div",{class:"acceso-fila"},empezar("Empezar desde cero"))),
       el("div",{class:"mapa-relieve"}, campoConstelaciones(pausa),
-        cursos.filter(c=>c.tarjeta&&c.parte!==2).slice(0,2).map(c=>el("a",{class:"cumbre",href:rutaPaginaCurso(c)},
+        cursos.filter(c=>c.tarjeta&&c.parte!==2&&c.id!=="python-data-structures").slice(0,2).map(c=>el("a",{class:"cumbre",href:rutaPaginaCurso(c)},
           el("span",null,String(c.tarjeta.orden).padStart(2,"0")),c.tarjeta.tema)),pausa)),
     el("section",{class:"portada-seccion portada-cursos","aria-labelledby":tituloCursos.id},
       el("header",{class:"seccion-cabecera"},tituloCursos,el("p",{class:"seccion-lead"},P.cursos.lead)),
@@ -323,6 +324,9 @@ function recorridoPython(unidades,etapas,ruta) {
       detalle.hidden=i!==actual;
     });
   });
+  for(const etapa of etapas.filter(e=>e.estado!=="disponible")){
+    lista.append(el("li",{class:"ds-futuro"},el("span",null,etapa.id),el("strong",null,etapa.titulo),el("small",null,"Próximamente")));
+  }
   return {lista,proyecto};
 }
 
@@ -331,6 +335,7 @@ export function paginaCurso(id) {
   const P = estado.cursos.portada;
   const T = P.pagina_curso;
   const curso = estado.cursos.cursos.find((c) => c.id === id);
+  if(curso?.id==="python-data-structures")return fichaDatos(curso);
   const disponible = curso.estado === "disponible";
   const python = Boolean(curso.parte);
   const segunda=curso.parte===2;
@@ -426,4 +431,32 @@ export function paginaCurso(id) {
     }).catch(()=>poner(zonaAvance,el("p",{class:"nota-taller"},"Conecta el proyecto para ver tu avance.")));
   }
   return { titulo: curso.titulo, nodo, refrescar: async () => pintar() };
+}
+
+function fichaDatos(curso){
+  const base="#/estructuras/01/";
+  const unidad={id:"01",titulo:curso.etapas[0].titulo,base,href:curso.entrada,proyecto:"Smart Task Manager",
+    descripcion:"Crea un registro de cinco campos. Muestra dos tareas en orden inverso y completa una sin cambiar la otra.",
+    ejemplo:"El ID identifica la tarea aunque cambie de lugar.",terminal:"#27 | Leer | baja | Pendiente | Sin taller\n#14 | Leer | alta | Hecha | T01"};
+  const {lista,proyecto}=recorridoPython([unidad],curso.etapas,leerPrefs().dsRuta);
+  const titulo=el("h2",{id:"titulo-etapas",tabindex:-1},"Tu recorrido");
+  navPortada(el("a",{href:"#/"},"← Todos los cursos"),el("button",{type:"button",onclick:irA(titulo)},"Recorrido"),el("a",{href:base+"practica"},"Conectar proyecto →"));
+  const avance=el("p",{class:"nota-taller"},"Python 3.11+ · Foundations II o experiencia equivalente");
+  const nodo=el("div",{class:"portada pagina-curso ficha-python"},
+    el("section",{class:"portada-seccion portada-hero"},el("div",{class:"ficha-curso"},el("div",{class:"pf-hero"},
+      el("div",null,el("p",{class:"rotulo"},"Curso 03 / Intermedio"),el("h1",null,"Python ",el("span",{class:"acento-agente"},"Data Structures")),
+      el("p",{class:"portada-lead"},curso.resumen),
+      accesoCurso(curso,{inicio:"Empezar la unidad 01",junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(titulo)},"Ver recorrido ↓")}),
+      el("div",{class:"pf-paso"},el("strong",null,"Proyecto 02 · Smart Task Manager"),el("a",{href:base+"practica"},"Traer mi entrega o descargar la base →")),avance),
+      el("img",{class:"pf-portada",src:curso.imagen.src,alt:curso.imagen.alt,width:1440,height:655})))),
+    el("section",{class:"portada-seccion recorrido-taller"},el("div",{class:"pf-programa"},
+      el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},"1 de 6 unidades disponible")),
+      el("div",{class:"curso-proyecto"},lista,proyecto))),
+    el("section",{class:"portada-seccion recursos-taller"},el("h2",null,"Material del curso"),
+      el("details",{class:"recurso-taller"},el("summary",null,"Antes de empezar"),el("div",{class:"detalle-taller"},
+        el("p",null,"Necesitas manejar listas, módulos y funciones que devuelven valores. La descarga incluye la terminal anterior. Si ya tienes tu propia entrega, úsala sobre una copia."),
+        el("a",{href:"#/foundations/12/practica/4"},"Revisar la entrega de Foundations II →"))),
+      el("details",{class:"recurso-taller"},el("summary",null,"Archivos y prácticas"),el("div",{class:"detalle-taller"},el("p",null,"Ocho microlecciones, visor, tres retos, misión, ocho laboratorios y transferencia. Comprueba cada cambio en tu terminal."),
+        el("a",{href:base+"practica"},"Preparar el proyecto →")))),piePortada());
+  return {titulo:curso.titulo,nodo};
 }

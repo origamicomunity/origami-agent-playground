@@ -43,7 +43,7 @@ export function mapa(temas=lecciones,enlace=micro,intro=null,visor="Visor de eje
         el("span",{class:"tarjeta-texto"},el("strong",null,l.titulo),el("span",{class:"sub"},l.pregunta)))))),
     el("a",{class:"chip-python",href:enlace(9)},visor+" →")," ",el("a",{href:enlace(10)},"Glosario →")];
 }
-export function clase(n,temas=lecciones){
+export function clase(n,temas=lecciones,proyecto="Python Command Center"){
   const l=temas[n-1];
   const items=["Idea","Anatomía","Paso a paso","Variaciones","Proyecto"];
   const secciones=[
@@ -54,15 +54,15 @@ export function clase(n,temas=lecciones){
     bloque("prueba","04 · Variaciones","Cómo cambia la salida",
       l.cambios.map(([t,c,s,d,datos])=>el("div",null,p(t),code(c),respuestas(datos),abre("Ver resultado y explicación",terminal(s),p(d)))),
       el("h3",null,"Detecta el problema"),code(l.error[0]),respuestas(l.error[3]),abre("Diagnóstico y reparación",p(l.error[1]+" · "+l.error[2]))),
-    bloque("aplicacion","05 · En el proyecto","Python Command Center",p(l.puente))];
+    bloque("aplicacion","05 · En el proyecto",proyecto,p(l.puente))];
   return [indiceNiveles(items.map((t,i)=>["v"+i,t])),bloque("problema","El problema",l.pregunta,p(l.problema)),secciones.map((s,i)=>conId("v"+i,s))];
 }
-export function practica(n,temas=lecciones,unidad="01"){
-  const l=temas[n-1],id=unidad+"."+n,archivo="labs/"+id+".py";
+export function practica(n,temas=lecciones,unidad="01",carpeta="origami-python-foundations"){
+  const l=temas[n-1],id=unidad==="extra01"?unidad:unidad+"."+n,archivo="labs/"+id+".py";
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
       p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),respuestas(l.datos),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),
-      p("En la segunda terminal de origami-python-foundations ejecuta primero tu archivo y después la prueba."),
+      p("En la segunda terminal de "+carpeta+" ejecuta primero tu archivo y después la prueba."),
       comando("python "+archivo),l.datos?p("La prueba siguiente envía las respuestas automáticamente."):null,comando("python comprobar.py lab "+id),lab(id),
       abre("Pista 1 · Dónde mirar",p(l.orientacion||pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
       solucion("Comparar con una solución",code(l.sol),p("Vuelve a escribir el ejemplo sin mirar.")));
