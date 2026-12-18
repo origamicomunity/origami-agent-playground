@@ -238,7 +238,7 @@ const unidadPython = "#/foundations/01/";
 function materialPython(curso, recurso) {
   const programa = curso.etapas.map(e => {
     const activa = e.estado === "disponible";
-    const href = ["01","02","03","04","05","06","07","08","09","10"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
+    const href = ["01","02","03","04","05","06","07","08","09","10","11"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
     return el("a",{class:"pf-fila",href},
       el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),
       el("span",{class:"pf-ir"},activa ? "Abrir →" : "Ver plan →"));
@@ -253,7 +253,7 @@ function materialPython(curso, recurso) {
         el("pre",{tabindex:"0"},'print("Python Command Center")')),
       el("a",{href:unidadPython+"practica"},"Conectar el proyecto →")),
     recurso("Programa completo · "+curso.etapas.length+" unidades",
-      el("p",null,"Las unidades 00 a 10 están disponibles. En las siguientes puedes consultar el plan de estudio."),
+      el("p",null,"Las unidades 00 a 11 están disponibles. Puedes consultar el plan de la entrega final."),
       el("div",{class:"pf-modulo"},programa))
   ];
 }
@@ -267,6 +267,8 @@ function unidadesPython(curso) {
       "Con varias llamadas a print() dibujas un marco de 36 signos y añades un saludo."],
     "02": ["Texto y formato", "Mejora la misma pantalla. Genera las barras y centra el título sin contar espacios a mano.",
       "El marco pasa de 36 a 44 columnas. El método center() reparte los espacios a ambos lados del título."],
+    "11": ["Calidad y módulos","Separa el menú, las operaciones y las validaciones. Escribe pruebas para comprobar cada herramienta por separado.",
+      "Importar operaciones deja la terminal en silencio. Las pruebas verifican los resultados sin abrir el menú."],
     "10": ["Validación y errores","Recupera el menú ante datos mal escritos y registra solo las acciones completadas.",
       "Ana escribe frío, vuelve al menú y convierte 25 °C. El historial conserva una sola acción."],
     "09": ["Funciones","Convierte las operaciones del menú en funciones que puedas llamar y probar por separado.",

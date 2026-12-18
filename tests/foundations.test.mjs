@@ -545,3 +545,56 @@ test("Unidad 10 · validación y recuperación del menú", {
     assert.equal(datos["10"].criterios.length,9);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import { lecciones as calidad } from "../src/js/calidad.js";
+import { archivosCalidad, base10 } from "../src/js/modulos.js";
+
+test("Unidad 11 · módulos, contratos y sesiones", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"calidad-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"])cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    const ejecutar=(codigo,datos=[])=>spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),
+      ["-B","-c",codigo],{cwd:dir,encoding:"utf8",input:datos.map(v=>v+"\n").join(""),timeout:3000});
+    assert.equal(calidad.length,8);
+    for(const [i,l] of calidad.entries()){
+      for(const [codigo,salida,datos] of [[l.ejemplo,l.salida,l.entrada],...l.cambios.map(c=>[c[1],c[2],c[4]]),[l.sol,l.meta,l.datos]]){
+        const r=ejecutar(codigo,datos);
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout,salida+"\n",codigo);
+      }
+      assert.match(ejecutar(l.error[0],l.error[3]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="11."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra11");
+    writeFileSync(join(dir,"labs/extra11.py"),'def mitad(n: int) -> float | None:\n    """Devuelve la mitad."""\n    return n / 2 if n >= 0 else None\nassert mitad(8) == 4\nassert mitad(0) == 0\nassert mitad(-2) is None\nprint("Listo")');
+    comprobar(0,"lab","extra11");
+    const guardar=(nombre,codigo)=>writeFileSync(join(dir,nombre+".py"),codigo);
+    guardar("main",base10);
+    comprobar(0,"10.3");comprobar(0,"10");comprobar(1,"11.1");
+    for(const k of [1,2,3]){
+      const archivos=archivosCalidad(k);
+      for(const [nombre,codigo] of Object.entries(archivos))guardar(nombre,codigo);
+      const nombre=["","operaciones","main","pruebas"][k];
+      guardar(nombre,archivos[nombre]+'\nprint("ruido")');
+      comprobar(1,"11."+k);
+      guardar(nombre,archivos[nombre]);
+      comprobar(0,"11."+k);
+    }
+    comprobar(0,"11");
+    guardar("menu",archivosCalidad(3).menu+"\n");
+    comprobar(1,"11");comprobar(0,"11.3");comprobar(0,"11");
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["10","11.1","11.2","11.3","11","lab-extra11"])assert.equal(datos[clave].ok,true);
+    assert.equal(datos["11"].criterios.length,9);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

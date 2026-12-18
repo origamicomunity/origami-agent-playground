@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "11",
+          "valor": "12",
           "texto": "prácticas disponibles"
         },
         {
@@ -368,7 +368,7 @@
           "id": "11",
           "titulo": "Calidad y módulos",
           "objetivo": "Divide el programa en menú, operaciones y validaciones. Añade anotaciones, docstrings y pruebas. Importar operaciones debe dejar la terminal en silencio.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "12",
