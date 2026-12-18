@@ -1,0 +1,39 @@
+/* Página: Prepara tu entorno (#/preparar), con el panel para conectar el servidor local. */
+
+.codigo-form { margin: .9rem 0 .4rem; }
+.codigo-form label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }
+.codigo-fila { display: flex; gap: .5rem; }
+.campo-codigo { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); font-size: .85rem; padding: .5rem .65rem; border: 1.5px solid var(--linea-fuerte); border-radius: 8px; background: #fff; color: var(--tinta); }
+.campo-codigo:focus { border-color: var(--usuario); outline: none; box-shadow: 0 0 0 3px var(--usuario-suave); }
+.codigo-fila .boton-principal { border: 0; padding: .5rem .95rem; }
+.nota-error { color: var(--error); }
+.acciones-panel { margin: .7rem 0 .9rem; }
+
+.selector-sistema { display: inline-flex; align-items: center; gap: 0; border-radius: 8px; flex: none; }
+.selector-titulo { font-size: .78rem; color: var(--secundario); margin-right: .5rem; }
+.selector-sistema button { border-radius: 0; padding: .25rem .65rem; font-size: .82rem; border-color: var(--linea); }
+.selector-sistema button:nth-child(2) { border-radius: 6px 0 0 6px; }
+.selector-sistema button:last-child { border-radius: 0 6px 6px 0; }
+.selector-sistema button + button { border-left: 0; }
+.selector-sistema button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.lista-comandos { list-style: none; padding: 0; margin: 0 0 .6rem; display: grid; gap: .9rem; }
+.lista-comandos li { margin: 0; }
+.lista-comandos .comando { margin: 0 0 .3rem; }
+.comando-que { font-size: .9rem; color: var(--secundario); margin: 0 0 0 .2rem !important; }
+.espera { font-size: .9rem; margin-top: .8rem !important; }
+.problemas { margin: 1.2rem 0; border: 1px solid var(--linea); border-radius: 10px; background: var(--tarjeta); }
+.problemas summary { cursor: pointer; padding: .6rem .9rem; font-weight: 600; font-size: .92rem; }
+.problemas dl { margin: 0; padding: 0 .9rem .8rem; display: grid; gap: .55rem; }
+.problemas dt { font-weight: 600; font-size: .88rem; }
+.problemas dd { margin: .1rem 0 0; font-size: .88rem; color: var(--secundario); }
+.pasos-preparar { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .45rem; }
+.pasos-preparar li { margin: 0; }
+.pasos-preparar a { display: grid; grid-template-columns: 1.2rem 1.7rem 1fr; gap: .6rem; align-items: center; padding: .65rem .85rem; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px; color: var(--tinta); text-decoration: none; }
+.pasos-preparar a:hover { border-color: var(--tinta); }
+.pasos-preparar .icono { color: var(--tenue); }
+.pasos-preparar .paso-superado .icono { color: var(--python); }
+.pasos-preparar .paso-en_curso .icono { color: #C9962E; }
+.paso-num { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--arena); display: grid; place-items: center; font-weight: 700; font-size: .82rem; }
+.resultado-lista li.aviso { color: var(--tinta); }
+.marca-aviso { color: var(--ambar); font-weight: 700; }
+.como-resolver { display: block; color: var(--secundario); font-size: .84rem; }

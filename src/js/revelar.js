@@ -3,7 +3,7 @@
 //   · «Blur Fade» (Magic UI): cada bloque aparece al entrar en pantalla con opacidad, un desenfoque corto y una subida.
 //   · «Text Reveal (Mask)» (soralabs): las palabras de cada título suben, una tras otra, desde detrás de una máscara.
 // Los bloques que entran juntos (dos tarjetas en una fila, los tres pasos) aparecen escalonados, en orden de lectura.
-// El paso del hero a la sección siguiente (el texto se aleja y el fondo queda atrás) está en curso.css, sin JavaScript.
+// El paso del hero a la sección siguiente (el texto se aleja y el fondo queda atrás) está en css/portada.css, sin JavaScript.
 // Son decorativas: el texto está en la página desde el principio, así que lectores de pantalla, «buscar en la página» y
 // las pruebas lo leen igual. Sin JavaScript, al imprimir o con «menos movimiento» en el sistema, nada se oculta ni se mueve.
 
@@ -18,8 +18,8 @@ const BLOQUES = [
 
 const PASO_MS = 90; // entre bloques que entran a la vez
 const MAX_ESCALONES = 6; // así nunca se espera más de medio segundo
-const PALABRA_MS = 55; // entre palabras de un título (igual que en curso.css)
-const DURACION_TITULO_MS = 900; // lo que tarda cada palabra en subir (igual que en curso.css)
+const PALABRA_MS = 55; // entre palabras de un título (igual que en css/portada.css)
+const DURACION_TITULO_MS = 900; // lo que tarda cada palabra en subir (igual que en css/portada.css)
 
 // Envuelve cada palabra del título en una máscara (span.rv-palabra) con la palabra dentro (span.rv-palabra-in). Respeta
 // los elementos de adentro (como el span.tenue del hero) y los espacios: el texto del título queda idéntico.

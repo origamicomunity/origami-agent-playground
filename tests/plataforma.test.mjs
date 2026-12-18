@@ -23,7 +23,9 @@ const MODULOS = archivosDe("js", ".js");
 const JS = ["curso.js", ...MODULOS.filter((r) => !/(constelaciones|revelar)\.js$/.test(r))].map((r) => readFileSync(join(RAIZ, "src", r), "utf8")).join("\n");
 const CONSTELACIONES = readFileSync(join(RAIZ, "src", "js", "constelaciones.js"), "utf8");
 const REVELAR = readFileSync(join(RAIZ, "src", "js", "revelar.js"), "utf8");
-const CSS = readFileSync(join(RAIZ, "src", "curso.css"), "utf8");
+// Los estilos, en el orden en que index.html los enlaza (el de la cascada).
+const HOJAS = [...HTML.matchAll(/<link rel="stylesheet" href="\/([^"]+)">/g)].map((m) => m[1]);
+const CSS = HOJAS.map((r) => readFileSync(join(RAIZ, "src", r), "utf8")).join("\n");
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
 
@@ -69,7 +71,7 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
   assert.equal(todas["X-Frame-Options"], "DENY");
   assert.equal(cabecerasPara("/curso.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
   assert.equal(cabecerasPara("/cursos.json", reglasDeCabeceras())["Cache-Control"], "no-cache");
-  for (const r of MODULOS) assert.equal(cabecerasPara("/" + r, reglasDeCabeceras())["Cache-Control"], "no-cache", r);
+  for (const r of [...MODULOS, ...archivosDe("css", ".css")]) assert.equal(cabecerasPara("/" + r, reglasDeCabeceras())["Cache-Control"], "no-cache", r);
 });
 
 test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
@@ -152,7 +154,7 @@ test("las transiciones entre secciones (D-149): solo en la portada y la página 
   assert.match(CSS, /@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\)/, "La salida del hero solo donde hay animation-timeline y movimiento");
 });
 
-test("el código de la página: módulos que enlazan y sin archivos sueltos", async () => {
+test("el código de la página: módulos que enlazan, sin archivos sueltos, y estilos enlazados una sola vez", async () => {
   // Importarlos en Node comprueba que cada import existe y que ningún módulo toca la página al cargarse.
   const navegacion = await import(pathToFileURL(join(RAIZ, "src", "js", "navegacion.js")).href);
   assert.equal(typeof navegacion.iniciar, "function");
@@ -167,6 +169,8 @@ test("el código de la página: módulos que enlazan y sin archivos sueltos", as
   };
   visitar("curso.js");
   assert.deepEqual([...vistos].filter((r) => r !== "curso.js").sort(), MODULOS, "Ningún módulo suelto ni import a un archivo que no existe");
+  assert.deepEqual([...HOJAS].sort(), archivosDe("css", ".css"), "Cada hoja de css/ está enlazada en index.html, una vez");
+  assert.equal(new Set(HOJAS).size, HOJAS.length);
   // El build precarga todos los módulos, en una sola tanda.
   const precargas = [...conPrecargas(HTML).matchAll(/<link rel="modulepreload" href="\/([^"]+)">/g)].map((m) => m[1]);
   assert.deepEqual(precargas.sort(), MODULOS);

@@ -1,0 +1,8 @@
+/* Página: cierre de W01 (#/w01/cierre). */
+
+.checklist { list-style: none; padding: 0; margin: .4rem 0 1.4rem; display: grid; gap: .4rem; }
+.checklist li { display: flex; align-items: center; gap: .55rem; margin: 0; padding: .5rem .7rem; border: 1px solid var(--linea); border-radius: 8px; background: var(--tarjeta); }
+.checklist li .icono { color: var(--tenue); }
+.checklist li.ok .icono { color: var(--python); }
+.checklist li.ok a { color: var(--tinta); }
+.lista-llevate li { margin-bottom: .5rem; }

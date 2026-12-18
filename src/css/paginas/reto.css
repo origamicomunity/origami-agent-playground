@@ -1,0 +1,26 @@
+/* Página: un microdesafío (#/w01/1 a #/w01/3). */
+
+.lectura { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.lectura li { display: grid; grid-template-columns: minmax(10rem, 17rem) 1fr; gap: .9rem; align-items: start; margin: 0; padding: .5rem .65rem; border-radius: 8px; font-size: .93rem; }
+.lectura li > code { background: var(--codigo-fondo); border: 1px solid var(--linea); padding: .25rem .45rem; font-size: .8rem; display: block; white-space: pre-wrap; }
+.lectura li.tuya { background: var(--miel-suave); border: 1px solid var(--miel); }
+.lectura li.tuya > code { border-color: var(--miel); }
+.rutas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .4rem 0 .9rem; }
+.ruta { text-align: left; display: flex; flex-direction: column; gap: .15rem; padding: .7rem .85rem; border-radius: 10px; background: var(--tarjeta); border: 1.5px solid var(--linea); position: relative; }
+.ruta strong { font-size: .98rem; }
+.ruta > span { font-size: .84rem; color: var(--secundario); }
+.ruta[aria-pressed="true"] { border-color: var(--usuario); background: var(--usuario-suave); box-shadow: inset 0 0 0 1px var(--usuario); }
+.ruta .sugerida { position: absolute; top: .5rem; right: .55rem; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--usuario); background: #fff; border: 1px solid #B9CDE4; border-radius: 99px; padding: .05rem .45rem; }
+.ruta-contenido { border-top: 1px solid var(--linea); padding-top: .8rem; }
+.requisitos { margin: .4rem 0 .7rem; }
+.requisitos li { font-size: .98rem; }
+.esperado { background: var(--arena-suave); border-radius: 8px; padding: .55rem .75rem; font-size: .95rem !important; }
+.pistas { display: grid; gap: .6rem; justify-items: start; margin-top: .5rem; }
+.pista { width: 100%; background: var(--tarjeta); border: 1px solid var(--linea); border-left: 4px solid var(--miel); border-radius: 10px; padding: .75rem .95rem; }
+.pista h3 { font-size: .92rem; color: var(--ambar); }
+.pista-solucion { border-left-color: var(--python); }
+.pista-solucion h3 { color: var(--python); }
+.con-icono { display: flex; gap: .45rem; align-items: flex-start; }
+.celebracion { margin: 0 0 1.2rem; padding: 1rem 1.2rem; border-radius: var(--radio); background: var(--exito-suave); border: 1.5px solid #9FCFB0; }
+.celebracion-titulo { font-size: 1.15rem !important; font-weight: 700; color: var(--exito); }
+.llevate { font-size: 1rem; }

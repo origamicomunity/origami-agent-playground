@@ -1,0 +1,131 @@
+/* ORIGAMI · lección W01 (la terminal ejecuta, la página enseña).
+   Paleta «Papel vivo» de INTERFAZ.md §5. Convenciones visuales:
+   - Código de tus archivos: claro, en monoespaciada, con números de línea.
+   - Terminal (comandos y lo que dijo tu terminal): oscuro.
+   - Cada bloque de una página lleva una etiqueta de color que dice qué es: el problema, la idea, un ejemplo, tu turno… */
+:root {
+  --fondo: #FAF7F0;
+  --tarjeta: #FFFDF8;
+  --arena: #EDE4D5;
+  --arena-suave: #F4EEE3;
+  --linea: #E2D8C7;
+  --linea-fuerte: #CFC3AE;
+  --tinta: #34312D;
+  --secundario: #5C554C;
+  --tenue: #7D766C;
+  --usuario: #1D5A9E;
+  --usuario-suave: #E7EFF8;
+  --modelo: #6A3D9A;
+  --modelo-suave: #F1EAF8;
+  --python: #0B6E66;
+  --python-suave: #E3F1EF;
+  --error: #B3261E;
+  --error-suave: #FBEAE8;
+  --terracota: #9A5139;
+  --terracota-suave: #F8ECE6;
+  --miel: #DFBD8B;
+  --miel-suave: #FBF1DE;
+  --ambar: #7A5600;
+  --exito: #1E6B3A;
+  --exito-suave: #E5F3EA;
+  --codigo-fondo: #FBF8F2;
+  --terminal: #1E1C1A;
+  --terminal-borde: #3A3631;
+  --terminal-texto: #EDE6DA;
+  --terminal-gris: #A39B8F;
+  --terminal-verde: #8FD9A8;
+  /* «Tinta»: la portada, en oscuro. Contraste medido: el texto sobre --t-0, --t-1 y --t-2 es ≥ 4,5:1; el gris de la
+     segunda parte de los titulares, 3,6:1, solo en tamaño grande. */
+  --t-0: #0B0A09;
+  --t-1: #11100E;
+  --t-2: #181613;
+  --t-linea: rgba(238, 232, 221, .09);
+  --t-linea-2: rgba(238, 232, 221, .16);
+  --t-texto: #EEE8DD;
+  --t-texto-2: #A8A196;
+  --t-texto-3: #8A8378;
+  --t-gris-titular: #6F695F;
+  --t-acento: #E2BD84;
+  --t-verde: #8FD9A8;
+  --t-kw: #C9A7EE;
+  --t-str: #8FD3C6;
+  --t-key: #9CC3EC;
+  --t-num: #E7A385;
+  --t-com: #857E73;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --radio: 12px;
+  --sombra: 0 1px 2px rgba(52, 49, 45, .06), 0 4px 16px rgba(52, 49, 45, .05);
+  --barra: 3.5rem;
+  font-size: 100%;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--sans); color: var(--tinta); background: var(--fondo); line-height: 1.55; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.18; margin: 0 0 .5rem; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .6rem; text-wrap: balance; }
+h3 { font-size: 1rem; line-height: 1.35; margin: 0 0 .4rem; }
+p { margin: 0 0 .7rem; }
+p:last-child { margin-bottom: 0; }
+ul, ol { margin: 0 0 .7rem; padding-left: 1.25rem; }
+li { margin-bottom: .3rem; }
+code, kbd, pre { font-family: var(--mono); }
+code { font-size: .86em; background: var(--arena); padding: .08em .32em; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--usuario); text-underline-offset: .15em; }
+a:hover { text-decoration-thickness: 2px; }
+strong { font-weight: 650; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--usuario); outline-offset: 2px; }
+.saltar { position: absolute; left: -999px; top: 0; background: var(--tinta); color: #fff; padding: .5rem 1rem; z-index: 40; }
+.saltar:focus { left: 1rem; }
+.anuncio, .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nota { font-size: .9rem; color: var(--secundario); }
+.cargando { color: var(--secundario); font-style: italic; }
+.icono { width: 1.1rem; height: 1.1rem; flex: none; }
+
+/* --- Botones -------------------------------------------------------------------------------------------- */
+button { font: inherit; font-size: .92rem; color: var(--tinta); background: var(--tarjeta); border: 1.5px solid var(--linea-fuerte); border-radius: 8px; padding: .45rem .85rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--tinta); }
+button:disabled { opacity: .5; cursor: default; }
+.boton-principal { display: inline-flex; align-items: center; gap: .4rem; background: var(--tinta); color: #fff; text-decoration: none; font-weight: 600; padding: .65rem 1.15rem; border-radius: 10px; }
+.boton-principal:hover { background: #1E1C1A; }
+.boton-suave { background: var(--arena-suave); border-color: var(--linea); }
+.boton-enlace { background: none; border: 0; padding: 0; color: var(--usuario); text-decoration: underline; text-underline-offset: .15em; font-size: inherit; }
+.acciones { margin: 1.5rem 0 .5rem; }
+
+/* --- Barra superior ----------------------------------------------------------------------------------- */
+.barra-superior { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; min-height: var(--barra); padding: .45rem clamp(.8rem, 2vw, 1.4rem); background: rgba(250, 247, 240, .96); border-bottom: 1px solid var(--linea); backdrop-filter: blur(6px); }
+.barra-superior .marca { display: flex; align-items: center; gap: .6rem; color: var(--tinta); text-decoration: none; min-width: 0; }
+.logo { width: 1.7rem; height: 1.7rem; color: var(--tinta); flex: none; }
+.marca-sub { color: var(--secundario); font-size: .85rem; }
+.progreso-global { display: flex; align-items: center; gap: .55rem; margin-left: auto; font-size: .85rem; color: var(--secundario); white-space: nowrap; }
+.progreso-etiqueta { font-weight: 700; color: var(--tinta); }
+.barra-progreso { display: block; width: 7rem; height: .5rem; border-radius: 99px; background: var(--arena); overflow: hidden; }
+.barra-progreso > span { display: block; height: 100%; background: var(--python); border-radius: 99px; transition: width .4s ease; }
+.barra-progreso .p0 { width: 0; }
+.barra-progreso .p1 { width: 33.4%; }
+.barra-progreso .p2 { width: 66.7%; }
+.barra-progreso .p3 { width: 100%; }
+.sello-modo { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .05em; color: var(--ambar); background: var(--miel-suave); border: 1px solid var(--miel); border-radius: 99px; padding: .2rem .7rem; white-space: nowrap; }
+.enlace-facilitacion { font-size: .8rem; }
+
+/* --- Conexión con el servidor local ---------------------------------------------------------------------- */
+.estado-conexion { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--secundario); border: 1px solid var(--linea); background: var(--tarjeta); border-radius: 99px; padding: .2rem .7rem; white-space: nowrap; }
+.estado-conexion:hover { border-color: var(--tinta); }
+.punto-conexion { width: .55rem; height: .55rem; border-radius: 50%; background: var(--tenue); flex: none; }
+.estado-conexion.ok { color: var(--exito); border-color: #B7DCC4; background: var(--exito-suave); }
+.estado-conexion.ok .punto-conexion, .estado-grande.ok .punto-conexion { background: var(--exito); }
+.estado-conexion.mal { color: var(--error); border-color: #F0C3BE; background: var(--error-suave); }
+.estado-conexion.mal .punto-conexion, .estado-grande.mal .punto-conexion { background: var(--error); }
+.estado-conexion.espera .punto-conexion, .estado-grande.espera .punto-conexion { background: #C9962E; animation: pulso 1.6s ease-in-out infinite; }
+.estado-grande { display: flex; align-items: center; gap: .55rem; font-size: 1.1rem; font-weight: 700; margin: .2rem 0 .4rem !important; }
+.estado-grande .punto-conexion { width: .75rem; height: .75rem; }
+.estado-grande.ok { color: var(--exito); }
+.estado-grande.mal { color: var(--error); }
+.estado-grande.espera { color: var(--ambar); }
+.progreso-viejo { color: var(--ambar); font-size: .78rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
