@@ -232,12 +232,12 @@ function icono(tipo) {
 
 // --- Lo que guarda este navegador (localStorage): navegación, preferencias y la conexión, nunca aprobaciones -------
 // iniciado: cuándo entraste a W01 · ultima_ruta: la última pantalla · rutas: Con huecos / Desde cero por microdesafío ·
-// pistas, soluciones, predicciones, conceptos: lo que abriste y leíste · escala y sistema: preferencias de interfaz ·
+// pistas, soluciones, predicciones, conceptos: lo que abriste y leíste · sistema: preferencia de interfaz ·
 // conexion: puerto y código del servidor local · cache: copia del último progreso que leyó del servidor (solo para
 // mostrarlo sin conexión, rotulado como tal; con conexión manda siempre el servidor).
 function basePrefs() {
   return { version: 1, iniciado: null, ultima_ruta: null, rutas: {}, pistas: {}, soluciones: {}, predicciones: {}, conceptos: {},
-    python: {}, explicaciones: {}, actividades: {}, escala: "100", sistema: null, conexion: null, cache: null };
+    python: {}, explicaciones: {}, actividades: {}, sistema: null, conexion: null, cache: null };
 }
 
 function leerPrefs() {
@@ -285,14 +285,6 @@ function adaptar(texto) {
     .replace(/^python (?=\S)/, pythonDe() + " ")
     .replace(/\{repo_url\}/g, C.repo_url || "(dirección del repositorio sin configurar)")
     .replace(/\{repo_nombre\}/g, C.repo_nombre || "origami-agent-workshop");
-}
-
-function aplicarEscala(escala) {
-  document.documentElement.classList.remove("escala-125", "escala-150");
-  if (escala !== "100") document.documentElement.classList.add("escala-" + escala);
-  for (const boton of document.querySelectorAll(".tamano button")) {
-    boton.setAttribute("aria-pressed", String(boton.dataset.escala === escala));
-  }
 }
 
 // --- Conexión con el servidor local (solo lectura, otro origen: CORS explícito y token) -------------------------
@@ -2575,10 +2567,6 @@ function reintentarAhora() {
 }
 
 async function iniciar() {
-  aplicarEscala(leerPrefs().escala);
-  for (const boton of document.querySelectorAll(".tamano button")) {
-    boton.addEventListener("click", () => { guardarPrefs({ escala: boton.dataset.escala }); aplicarEscala(boton.dataset.escala); });
-  }
   tomarConexionDeHash();
   const principal = document.getElementById("contenido");
   try {

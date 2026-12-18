@@ -41,8 +41,6 @@
   --barra: 3.5rem;
   font-size: 100%;
 }
-html.escala-125 { font-size: 125%; }
-html.escala-150 { font-size: 150%; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -92,13 +90,6 @@ button:disabled { opacity: .5; cursor: default; }
 .barra-progreso .p2 { width: 66.7%; }
 .barra-progreso .p3 { width: 100%; }
 .sello-modo { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .05em; color: var(--ambar); background: var(--miel-suave); border: 1px solid var(--miel); border-radius: 99px; padding: .2rem .7rem; white-space: nowrap; }
-.acciones-superiores { display: flex; align-items: center; gap: .6rem; }
-.tamano { display: flex; }
-.tamano button { border-radius: 0; padding: .2rem .5rem; font-size: .8rem; border-color: var(--linea); }
-.tamano button:first-child { border-radius: 6px 0 0 6px; }
-.tamano button:last-child { border-radius: 0 6px 6px 0; }
-.tamano button + button { border-left: 0; }
-.tamano button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
 .enlace-facilitacion { font-size: .8rem; }
 
 /* --- Marco: barra lateral y contenido ------------------------------------------------------------------- */
@@ -692,7 +683,6 @@ details.funciona .resultado-lista { margin-top: .5rem; }
   .lateral .grupo-nav, .lateral .sub-lista, .lateral .proximas, .lateral .item-nav .sub, .lateral .pie-lateral { display: none; }
   .lateral ol { display: flex; gap: .3rem; margin: 0; }
   .lateral .item-nav { white-space: nowrap; }
-  .acciones-superiores .tamano { display: none; }
   .contenido { padding-top: 1.4rem; }
   .trio, .rejilla-2, .rejilla-conceptos, .que-por-que, .entrada-salida, .entrada-salida:has(.flecha-transformacion), .rutas, .diagrama-lados { grid-template-columns: minmax(0, 1fr); }
   .definicion, .ficha-fila, .capas li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
