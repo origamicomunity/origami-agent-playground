@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const TIPOS = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon",
 };
 
 export function reglasDeCabeceras() {

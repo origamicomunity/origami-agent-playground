@@ -68,7 +68,8 @@ function main() {
     }
     console.warn("! Aviso: " + problema + ". La página mostrará que falta configurarla.");
   }
-  JSON.parse(readFileSync(join(SRC, "leccion_w01.json"), "utf8")); // Que una lección con un error no llegue a publicarse.
+  // Que una lección o un catálogo con un error no lleguen a publicarse.
+  for (const archivo of ["leccion_w01.json", "cursos.json"]) JSON.parse(readFileSync(join(SRC, archivo), "utf8"));
   if (!salidaSegura(DIST)) {
     console.error("✗ ORIGAMI_DIST no puede ser el proyecto, src/ ni una carpeta que los contenga: " + DIST);
     process.exit(1);

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "nota": "Catálogo de la portada (#/) y página de cada curso (#/cursos/<id>). La portada solo lleva lo común a todos los cursos; cada curso es una entrada de «cursos» con su tarjeta (titulo, resumen, imagen) y su página. estado: disponible o proximamente. entrada: la primera pantalla del curso. rutas: las direcciones que son de ese curso (para ofrecer «Continuar donde quedaste»). Las etapas del Workshop 01 deben coincidir con leccion_w01.json. Su ventana «ide» copia datos reales del repositorio de ejercicios: las líneas de provider.py sin resolver, los archivos de su raíz, el payload que arma construir_payload() ya resuelta y la salida de comprobar.py 1.1 antes de empezar; su imagen es una captura de esa ventana. La prueba de punta a punta compara todo con el repositorio.",
+  "portada": {
+    "antetitulo": "Origami · AI Engineering",
+    "titulo": "Entiende cómo funciona un agente de IA",
+    "titulo_tenue": "construyéndolo.",
+    "lead": "Cursos prácticos: escribes el código en tu editor y tu terminal lo comprueba.",
+    "boton_cursos": "Ver los cursos",
+    "boton_como": "Cómo funciona",
+    "cursos": {
+      "antetitulo": "Catálogo",
+      "titulo": "Cursos",
+      "lead": "Cada curso es un repositorio que clonas y etapas que completas en orden. Cada etapa agrega una pieza al mismo programa."
+    },
+    "tarjeta_ir": "Ver el curso →",
+    "mas_cursos": "Más cursos en preparación",
+    "como": {
+      "antetitulo": "Método",
+      "titulo": "Cómo funciona cada curso",
+      "lead": "La página enseña, tú escribes y tu terminal ejecuta.",
+      "pasos": [
+        {
+          "etiqueta": "Lees",
+          "titulo": "Lees aquí",
+          "muestra": "pagina",
+          "texto": "Cada etapa explica una idea con ejemplos y te dice qué parte del código vas a escribir."
+        },
+        {
+          "etiqueta": "Escribes",
+          "titulo": "Escribes en tu editor",
+          "muestra": "editor",
+          "texto": "El código vive en tu computadora, en el repositorio del curso. Esta página no ejecuta ni guarda tu código."
+        },
+        {
+          "etiqueta": "Compruebas",
+          "titulo": "Compruebas en tu terminal",
+          "muestra": "terminal",
+          "texto": "Un comando prueba lo que escribiste y esta página muestra el resultado sola.",
+          "comando": "python comprobar.py 1.1",
+          "salida_ok": "✓ W01.1 superado."
+        }
+      ]
+    },
+    "pagina_curso": {
+      "volver": "Todos los cursos",
+      "proyecto": {
+        "antetitulo": "Proyecto",
+        "titulo": "Qué vas a construir"
+      },
+      "etapas": {
+        "antetitulo": "Recorrido",
+        "titulo": "Etapas"
+      }
+    },
+    "pie": "Modo simulado: sin clave de API y sin costo"
+  },
+  "cursos": [
+    {
+      "id": "workshop-01",
+      "estado": "disponible",
+      "numero": "Workshop 01",
+      "titulo": "Construye un agente sin SDK",
+      "resumen": "Construyes en Python, solo con la biblioteca estándar, un agente que le pregunta a un modelo de IA qué hacer, ejecuta las herramientas que este propone y comprueba su respuesta antes de entregarla.",
+      "imagen": {
+        "src": "/cursos/workshop-01.webp",
+        "ancho": 1950,
+        "alto": 1096,
+        "alt": "El repositorio del Workshop 01 abierto en un editor: el árbol de archivos y provider.py, con la región de W01.1 marcada y sin resolver."
+      },
+      "pregunta": "¿Qué taller virtual inicial tiene cupo para dos personas y cuesta en total hasta 500 MXN?",
+      "requisitos": "Python 3.11 o más nuevo, Git y un editor de código (VS Code o el que prefieras).",
+      "entrada": "#/preparar",
+      "rutas": [
+        "#/preparar",
+        "#/python",
+        "#/w01"
+      ],
+      "leccion": "leccion_w01.json",
+      "clonar": {
+        "titulo": "Clona el repositorio del curso",
+        "comando": "git clone {repo_url}"
+      },
+      "ide": {
+        "titulo": "El repositorio del curso, abierto en tu editor: provider.py con la región de W01.1 sin resolver, el payload que esa función arma cuando la completas y la terminal antes de empezar.",
+        "repo": "origami-agent-workshop",
+        "etiquetas": [
+          "W01.1",
+          "Python 3.11+",
+          "Modo simulado"
+        ],
+        "archivos": [
+          "docs/",
+          "fixtures/",
+          "tests/",
+          "visualizer/",
+          "README.md",
+          "agent.py",
+          "comprobar.py",
+          "provider.py",
+          "tools.py",
+          "verify.py"
+        ],
+        "archivo": "provider.py",
+        "marcas": {
+          "provider.py": "3"
+        },
+        "marcas_titulo": "3 regiones TODO de W01",
+        "inicio": 50,
+        "region": [
+          53,
+          55
+        ],
+        "codigo": [
+          "def construir_payload(messages, tools=None):",
+          "    \"\"\"El cuerpo JSON de la petición.\"\"\"",
+          "    cfg = configuracion()",
+          "    # >>> TODO W01: Reemplaza el raise. Crea payload, un diccionario con \"model\" (cfg[\"modelo\"]) y \"messages\" (la lista recibida).",
+          "    raise NotImplementedError(\"TODO W01: completa la parte marcada en construir_payload\")",
+          "    # <<< TODO W01",
+          "    if tools:",
+          "        # >>> TODO W03: Declara las herramientas: agrega la lista tools al payload con la clave \"tools\".",
+          "        raise NotImplementedError(\"TODO W03: completa la parte marcada en construir_payload\")",
+          "        # <<< TODO W03",
+          "    # Preparado: límite de salida y exigir un proveedor que admita todo lo pedido (D-41).",
+          "    payload[CAMPO_LIMITE] = cfg[\"max_tokens\"]",
+          "    payload[\"provider\"] = {\"require_parameters\": True}",
+          "    return payload"
+        ],
+        "payload_titulo": "payload",
+        "payload_nota": "construir_payload(messages) → dict · al completar W01.1",
+        "payload": {
+          "model": "modelo-simulado",
+          "messages": [
+            {
+              "role": "system",
+              "content": "Eres el asistente de un catálogo ficticio de talleres de Origami. Para responder, usa solo los datos que devuelvan las herramientas buscar_talleres y cotizar; no inventes talleres, precios ni cupos. No puedes hacer reservas. Cuando tengas la respuesta, contesta solo con un objeto JSON en una línea: {\"id\": \"<ID del taller>\", \"total\": <total en MXN>}. Si ningún taller cumple todas las condiciones, contesta {\"id\": null, \"total\": null, \"motivo\": \"sin_opcion\"}."
+            },
+            {
+              "role": "user",
+              "content": "¿Qué taller virtual inicial tiene cupo para dos personas y cuesta en total hasta 500 MXN?"
+            }
+          ],
+          "max_completion_tokens": 800,
+          "provider": {
+            "require_parameters": true
+          }
+        },
+        "comando": "python comprobar.py 1.1",
+        "salida": [
+          "W01.1 · Arma el payload",
+          "provider.py · construir_payload() · tu región entre las líneas 53 y 55",
+          "‖ Todavía no empezaste esta región.",
+          "   Abre provider.py en tu editor, busca «# >>> TODO W01» dentro de construir_payload() y",
+          "   reemplaza la línea raise NotImplementedError(...) por tu código. Guarda y vuelve a ejecutar:",
+          "   python comprobar.py 1.1"
+        ]
+      },
+      "metricas": [
+        {
+          "valor": "0",
+          "texto": "dependencias: solo la biblioteca estándar de Python"
+        },
+        {
+          "desde": "retos",
+          "texto": "microdesafíos en W01, comprobados en tu terminal"
+        },
+        {
+          "desde": "etapas",
+          "texto": "etapas: cada una agrega una pieza al mismo agente"
+        },
+        {
+          "valor": "$0",
+          "texto": "en modo simulado: sin clave de API y sin red"
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Lenguaje",
+          "valor": "Python 3.11 o más nuevo"
+        },
+        {
+          "etiqueta": "Dependencias",
+          "valor": "Solo la biblioteca estándar"
+        },
+        {
+          "etiqueta": "Comprobación",
+          "valor": "`comprobar.py`, en tu terminal"
+        },
+        {
+          "etiqueta": "Modo",
+          "valor": "Simulado: sin clave de API y sin costo"
+        },
+        {
+          "etiqueta": "Necesitas",
+          "valor": "Git y un editor de código (VS Code o el que prefieras)"
+        }
+      ],
+      "etapas": [
+        {
+          "id": "W01",
+          "titulo": "Comunicarse con un proveedor de IA sin SDK",
+          "estado": "disponible"
+        },
+        {
+          "id": "W02",
+          "titulo": "La conversación",
+          "estado": "proximamente"
+        },
+        {
+          "id": "W03",
+          "titulo": "La herramienta",
+          "estado": "proximamente"
+        },
+        {
+          "id": "W04",
+          "titulo": "El resultado",
+          "estado": "proximamente"
+        },
+        {
+          "id": "W05",
+          "titulo": "El agente",
+          "estado": "proximamente"
+        },
+        {
+          "id": "W06",
+          "titulo": "La evidencia",
+          "estado": "proximamente"
+        }
+      ],
+      "cierre": {
+        "titulo": "Empieza por la primera etapa"
+      }
+    }
+  ]
+}

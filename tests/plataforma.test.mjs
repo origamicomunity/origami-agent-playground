@@ -2,7 +2,7 @@
 // desarrollo y reglas de seguridad del código de la página. Sin dependencias: node --test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -15,6 +15,7 @@ const VERCEL = JSON.parse(readFileSync(join(RAIZ, "vercel.json"), "utf8"));
 const JS = readFileSync(join(RAIZ, "src", "curso.js"), "utf8");
 const HTML = readFileSync(join(RAIZ, "src", "index.html"), "utf8");
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
+const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
 
 test("la dirección del repositorio: https, sin credenciales ni parámetros", () => {
   assert.equal(validarRepoUrl("https://github.com/org/origami-agent-workshop").url, "https://github.com/org/origami-agent-workshop");
@@ -57,6 +58,68 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
   assert.equal(todas["Referrer-Policy"], "no-referrer");
   assert.equal(todas["X-Frame-Options"], "DENY");
   assert.equal(cabecerasPara("/curso.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
+  assert.equal(cabecerasPara("/cursos.json", reglasDeCabeceras())["Cache-Control"], "no-cache");
+});
+
+test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
+  const P = CURSOS.portada;
+  for (const campo of ["antetitulo", "titulo", "titulo_tenue", "lead", "boton_cursos", "boton_como", "tarjeta_ir", "mas_cursos", "pie"]) {
+    assert.ok(P[campo], "portada." + campo);
+  }
+  assert.ok(P.cursos.titulo && P.como.titulo, "Títulos de las secciones de la portada");
+  assert.ok(P.pagina_curso.volver && P.pagina_curso.proyecto.titulo && P.pagina_curso.etapas.titulo, "Textos comunes de la página de un curso");
+  for (const campo of ["clonar", "ide", "metricas", "cierre", "ficha"]) assert.ok(!(campo in P), "La portada no lleva el contenido de un curso: " + campo);
+  assert.deepEqual(P.como.pasos.map((x) => x.muestra), ["pagina", "editor", "terminal"], "Las tres muestras de «Cómo funciona»");
+  assert.match(P.como.pasos[2].comando, /^python comprobar\.py \d\.\d$/);
+  assert.ok(!existsSync(join(RAIZ, "src", "portada.svg")), "Sin el diagrama de cajas: la imagen es el repositorio real");
+  assert.ok(P.lead.length <= 90, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
+  const ids = new Set();
+  for (const c of CURSOS.cursos) {
+    assert.ok(!ids.has(c.id), "id repetido: " + c.id);
+    ids.add(c.id);
+    assert.match(c.id, /^[a-z0-9-]+$/, c.id + ": el id sirve como dirección #/cursos/<id>");
+    assert.ok(["disponible", "proximamente"].includes(c.estado), c.id + ": estado");
+    for (const campo of ["numero", "titulo", "resumen", "entrada"]) assert.ok(c[campo], c.id + ": " + campo);
+    assert.ok(c.rutas.some((r) => c.entrada === r || c.entrada.startsWith(r + "/")), c.id + ": la entrada es una ruta del curso");
+    const im = c.imagen;
+    assert.match(im.src, /^\/cursos\/[a-z0-9-]+\.(webp|png|jpg)$/, c.id + ": la imagen se sirve desde el propio sitio (CSP img-src 'self')");
+    assert.ok(existsSync(join(RAIZ, "src", im.src)), c.id + ": la imagen existe en src" + im.src);
+    assert.ok(im.ancho > 0 && im.alto > 0, c.id + ": la imagen declara su tamaño (sin saltos al cargar)");
+    assert.ok(im.alt && im.alt.length > 40, c.id + ": la imagen describe lo que muestra");
+    if (im.src.endsWith(".webp")) {
+      const b = readFileSync(join(RAIZ, "src", im.src));
+      assert.equal(b.subarray(0, 4).toString("latin1") + b.subarray(8, 12).toString("latin1"), "RIFFWEBP", c.id + ": es un WebP de verdad");
+    }
+  }
+  assert.ok(CURSOS.cursos.some((c) => c.estado === "disponible"), "Al menos un curso disponible");
+  assert.match(JS, /"#\/": paginaPortada/, "La portada es la ruta #/");
+  assert.match(JS, /#\\\/cursos\\\/\(\[a-z0-9-\]\+\)\$/, "Cada curso tiene su dirección #/cursos/<id>");
+  assert.match(HTML, /class="marca" href="#\/"/, "La marca lleva a la portada");
+});
+
+test("la página del Workshop 01: el repositorio real sin la solución y las etapas iguales a las de la lección", () => {
+  const w01 = CURSOS.cursos.find((c) => c.leccion === "leccion_w01.json");
+  assert.equal(w01.numero + " · " + w01.titulo, LECCION.taller.titulo);
+  assert.equal(w01.pregunta, LECCION.taller.pregunta);
+  assert.equal(w01.clonar.comando, "git clone {repo_url}", "El comando de clonar usa la URL configurada: nunca una inventada");
+  assert.ok(w01.cierre.titulo, "Título del cierre");
+  const ide = w01.ide;
+  assert.ok(ide.archivos.includes(ide.archivo), "El archivo abierto está en el árbol de archivos");
+  assert.equal(ide.codigo[0].trim().startsWith("def construir_payload("), true, "El editor empieza en construir_payload()");
+  assert.ok(ide.region[0] >= ide.inicio && ide.region[1] <= ide.inicio + ide.codigo.length - 1, "La región está dentro de las líneas mostradas");
+  assert.match(ide.codigo[ide.region[0] - ide.inicio], />>> TODO W01/, "La región empieza en el marcador de W01");
+  assert.match(ide.codigo[ide.region[0] - ide.inicio + 1], /raise NotImplementedError/, "La región está sin resolver: nunca la solución");
+  assert.match(ide.codigo[ide.region[1] - ide.inicio], /<<< TODO W01/, "La región termina en el marcador de cierre");
+  assert.ok(!ide.codigo.some((l) => /^\s*payload = \{/.test(l)), "El editor no muestra la línea que resuelve W01.1");
+  assert.deepEqual(Object.keys(ide.payload), ["model", "messages", "max_completion_tokens", "provider"], "El payload tiene los campos reales");
+  assert.deepEqual(ide.payload.messages.map((m) => m.role), ["system", "user"]);
+  assert.equal(ide.payload.messages[1].content, LECCION.taller.pregunta, "El mensaje del usuario es la pregunta del taller");
+  assert.match(ide.comando, /^python comprobar\.py \d\.\d$/, "El comando de la terminal");
+  assert.match(ide.salida[2], /^‖ /, "La terminal muestra el estado «sin empezar», coherente con el editor");
+  for (const m of w01.metricas) assert.ok(m.texto && (m.valor || ["retos", "etapas"].includes(m.desde)), "Cada cifra tiene valor real o se calcula");
+  for (const f of w01.ficha) assert.ok(f.etiqueta && f.valor, "Ficha: etiqueta y valor");
+  assert.deepEqual(w01.etapas.map((e) => [e.id, e.titulo, e.estado]),
+    [[LECCION.etapa.id, LECCION.etapa.titulo, "disponible"], ...LECCION.proximas.map((x) => [x.id, x.titulo, "proximamente"])]);
 });
 
 test("la página no usa HTML dinámico, eval ni scripts en línea", () => {

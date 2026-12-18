@@ -22,7 +22,7 @@
 //       ../origami-agent-workshop/entregas/participante/origami-agent-workshop).
 // Salida: 0 todo bien · 1 alguna comprobación falló · 2 falta Chrome, Node, Python u openssl.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as servidorTcp } from "node:net";
 import { tmpdir } from "node:os";
 import { inflateSync } from "node:zlib";
@@ -58,6 +58,7 @@ const DIST = join(TMP, "dist");
 if (CAPTURAS) mkdirSync(CAPTURAS, { recursive: true });
 const MAPA = JSON.parse(readFileSync(join(WORKSHOP, "tests", "microdesafios.json"), "utf8"));
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
+const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
 
 let fallas = 0;
 let paso = 0;
@@ -317,13 +318,84 @@ const pag = await nuevaPagina("principal");
 
 try {
   // ==============================================================================================================
-  titulo("A · Primera visita: la plataforma abre en «Prepara tu entorno» y no se da por conectada");
+  titulo("A · Primera visita: la portada, después «Prepara tu entorno», sin darse por conectada");
   if (MODO === "publico") {
     const nombre = await permisoRedLocal("granted");
     comprobar(Boolean(nombre), "Permiso de red local concedido para la plataforma (como al aceptar el aviso)", "nombre: " + nombre);
   }
   await pag.abrir(PLATAFORMA + "/");
-  await pag.esperar("location.hash === '#/preparar' && document.querySelector('h1').innerText === 'Prepara tu entorno'", "Una visita nueva llega a «Prepara tu entorno»");
+  await pag.esperar("location.hash === '#/' && !!document.querySelector('.portada-hero h1')", "Una visita nueva llega a la portada, antes de cualquier curso");
+  await pag.esperar("getComputedStyle(document.getElementById('lateral')).display === 'none' && getComputedStyle(document.getElementById('estado-conexion')).display === 'none'",
+    "La portada no muestra la barra del curso ni el estado de la conexión");
+  await pag.esperar("!document.querySelector('.portada .ide') && !document.querySelector('.portada-metricas') && !document.querySelector('.curso-etapas')",
+    "La portada no mezcla el contenido de un curso: sin editor, cifras ni etapas");
+  await pag.esperar("document.documentElement.scrollWidth <= document.documentElement.clientWidth",
+    "La portada no se desborda hacia los lados");
+  await pag.esperar("document.getElementById('error-conexion').hidden", "La portada no muestra el aviso «Sin conexión»: todavía no hay nada que conectar");
+  await pag.esperar("document.querySelectorAll('.catalogo .tarjeta-curso').length === " + CURSOS.cursos.length + " && " + contiene(CURSOS.cursos[0].titulo),
+    "La portada lista los cursos de cursos.json como tarjetas (" + CURSOS.cursos.length + ")");
+  await pag.esperar("[...document.querySelectorAll('.catalogo .tarjeta-curso')].map((a) => a.getAttribute('href')).join(' ') === " +
+    JSON.stringify(CURSOS.cursos.map((c) => "#/cursos/" + c.id).join(" ")), "Cada tarjeta lleva a la página de su curso (#/cursos/<id>)");
+  await pag.esperar("[...document.querySelectorAll('.tarjeta-imagen img')].every((i) => i.complete && i.naturalWidth > 0 && i.alt.length > 40)",
+    "La imagen de cada tarjeta carga bajo la política de seguridad y describe lo que muestra", 8000);
+  await pag.esperar("document.querySelectorAll('.pasos-como .paso-como').length === " + CURSOS.portada.como.pasos.length +
+    " && " + contiene(LECCION.conceptos[0].titulo) + " && /comprobar\\.py 1\\.1/.test(document.querySelector('.pasos-como').innerText)",
+    "«Cómo funciona»: los tres pasos, con la primera idea de la lección y el comando de la terminal");
+  // El hero (D-147): solo título, subtítulo y acceso, centrados.
+  await pag.esperar("[...document.querySelector('.hero-centro').children].map((e) => e.tagName).join(' ') === 'H1 P DIV'" +
+    " && getComputedStyle(document.querySelector('.hero-centro h1')).textAlign === 'center' && !document.querySelector('.hero-centrado .portada-kicker')",
+    "El hero tiene solo un título, un subtítulo y el acceso, centrados");
+  await pag.pulsar(".portada-hero .boton-principal", "Ver los cursos");
+  await pag.esperar("document.activeElement && document.activeElement.id === 'titulo-cursos' && window.scrollY > 0", "«Ver los cursos» baja al catálogo");
+  await captura(pag, "A · Portada");
+
+  titulo("A · La página del curso, en su propia dirección");
+  await pag.pulsar(".catalogo .tarjeta-curso", CURSOS.cursos[0].titulo);
+  await pag.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('#contenido h1').innerText === " + JSON.stringify(CURSOS.cursos[0].titulo) +
+    " && document.title.startsWith(" + JSON.stringify(CURSOS.cursos[0].titulo) + ") && window.scrollY === 0",
+    "La tarjeta abre la página del curso arriba de todo, con su título en la pestaña");
+  await pag.esperar("getComputedStyle(document.getElementById('lateral')).display === 'none' && document.getElementById('error-conexion').hidden",
+    "La página del curso todavía no muestra la barra del curso ni el aviso «Sin conexión»");
+  await pag.esperar("[...document.querySelectorAll('#nav-portada a')].some((a) => a.getAttribute('href') === '#/' && a.innerText.includes(" + JSON.stringify(CURSOS.portada.pagina_curso.volver) + "))",
+    "El menú ofrece «" + CURSOS.portada.pagina_curso.volver + "»");
+  await pag.esperar("(() => { const v = document.querySelector('.pagina-curso .ide'); return !!v && v.getAttribute('aria-label').length > 40" +
+    " && document.querySelector('.ide-editor .codigo').innerText.includes('raise NotImplementedError')" +
+    " && !document.querySelector('.ide-editor .codigo').innerText.includes('payload = {'); })()",
+    "La página del curso muestra su repositorio: provider.py con la región sin resolver, nunca la solución");
+  await pag.esperar("document.documentElement.scrollWidth <= document.documentElement.clientWidth",
+    "La página del curso no se desborda hacia los lados");
+  await pag.esperar("(() => { const b = document.querySelector('.portada-hero .boton-principal'); return b.getAttribute('href') === '#/preparar' && b.innerText.includes('Empezar'); })()",
+    "Sin recorrido previo ofrece «Empezar», que lleva a «Prepara tu entorno»");
+  {
+    const ide = CURSOS.cursos[0].ide;
+    const reales = lineasDe(join(WORKSHOP, ide.archivo)).slice(ide.inicio - 1, ide.inicio - 1 + ide.codigo.length);
+    comprobar(JSON.stringify(reales) === JSON.stringify(ide.codigo),
+      "El editor de la página del curso copia " + ide.archivo + " sin resolver (líneas " + ide.inicio + "–" + (ide.inicio + ide.codigo.length - 1) + ")");
+    const raiz = new Set(readdirSync(WORKSHOP, { withFileTypes: true }).map((e) => e.name + (e.isDirectory() ? "/" : "")));
+    const faltanArchivos = ide.archivos.filter((a) => !raiz.has(a));
+    comprobar(faltanArchivos.length === 0, "El árbol de archivos lista archivos que existen en el repositorio", faltanArchivos.join(", "));
+    const marcas = lineasDe(join(WORKSHOP, ide.archivo)).filter((l) => l.includes(">>> TODO W01")).length;
+    comprobar(String(marcas) === ide.marcas[ide.archivo], "La insignia de " + ide.archivo + " cuenta sus regiones de W01 (" + marcas + ")");
+    // La salida de la terminal, en una copia aparte sin empezar: no toca el recorrido que sigue la página.
+    const aparte = join(TMP, "portada-sin-empezar");
+    cpSync(WORKSHOP, aparte, { recursive: true, filter: (o) => !/[\\/]\.origami($|[\\/])/.test(o) });
+    const sinEmpezar = spawnSync(PYTHON, ["comprobar.py", "1.1"], { cwd: aparte, encoding: "utf8", env: entornoPython, timeout: 120000 });
+    const lineasReales = ((sinEmpezar.stdout || "") + (sinEmpezar.stderr || "")).split("\n");
+    const faltanLineas = ide.salida.filter((l) => !lineasReales.includes(l));
+    comprobar(sinEmpezar.status === 4 && faltanLineas.length === 0, "La terminal de la página del curso copia la salida real de comprobar.py 1.1 sin empezar (→ 4)", faltanLineas.join(" | "));
+  }
+  await pag.esperar("document.querySelectorAll('.curso-etapas .etapa-fila').length === " + CURSOS.cursos[0].etapas.length + " && document.querySelectorAll('.curso-etapas .pieza-fila').length === 3",
+    "La tabla del curso muestra sus etapas y los 3 microdesafíos de W01");
+  await pag.esperar("document.querySelectorAll('.portada-metricas li').length === " + CURSOS.cursos[0].metricas.length +
+    " && [...document.querySelectorAll('.metrica-valor')].map((e) => e.textContent).join(' ') === '0 3 " + CURSOS.cursos[0].etapas.length + " $0'",
+    "Las cifras del curso: dependencias, microdesafíos y etapas calculados de la lección y del catálogo");
+  await pag.esperar(contiene(CURSOS.cursos[0].pregunta) + " && document.querySelectorAll('.curso-ficha dt').length === " + CURSOS.cursos[0].ficha.length,
+    "«Qué vas a construir»: la pregunta del agente y la ficha del curso");
+  await pag.esperar("document.querySelector('.portada-cierre .boton-principal').getAttribute('href') === '#/preparar'", "El cierre de la página del curso también lleva a «Prepara tu entorno»");
+  await captura(pag, "A · Página del curso");
+  await pag.pulsar(".portada-hero .boton-principal", "Empezar");
+  await pag.esperar("location.hash === '#/preparar' && document.querySelector('h1').innerText === 'Prepara tu entorno'", "«Empezar» abre «Prepara tu entorno»");
+  await pag.esperar("document.querySelector('.lateral .volver-cursos').getAttribute('href') === '#/'", "Dentro del curso, la barra lateral vuelve a «Todos los cursos»");
   await pag.esperar("!" + conexion("Servidor disponible"), "Sin servidor conectado, la cabecera no dice «Servidor disponible»");
   await pag.esperar("document.querySelectorAll('.pasos-preparar li').length === 7", "Los 7 pasos de preparación");
   await pag.esperar(`JSON.parse(localStorage.getItem("origami-v1") || "{}").ultima_ruta === "#/preparar"`, "localStorage guarda la última pantalla");
@@ -412,6 +484,15 @@ try {
   await pag.esperar(contiene("Cambiaste tu región después de esta comprobación"), "Al cambiar el archivo, avisa que falta volver a comprobar", 6000);
   r = cli("1.1");
   comprobar(r.codigo === 0, "python comprobar.py 1.1 con la solución → 0", r.salida.slice(-300));
+  comprobar(r.salida.split("\n").includes(CURSOS.portada.como.pasos[2].salida_ok), "«Cómo funciona» copia la línea real de W01.1 superado");
+  {
+    const codigo = "import json, agent, provider\nprint(json.dumps(provider.construir_payload([agent.mensaje_sistema(), " +
+      "{'role': 'user', 'content': agent.PREGUNTA_BASE}]), ensure_ascii=False))";
+    const real = spawnSync(PYTHON, ["-c", codigo], { cwd: COPIA, encoding: "utf8", env: entornoPython, timeout: 60000 });
+    let igual = false;
+    try { igual = JSON.stringify(JSON.parse(real.stdout)) === JSON.stringify(CURSOS.cursos[0].ide.payload); } catch { /* se informa abajo */ }
+    comprobar(igual, "El payload de la página del curso es el que arma construir_payload() con W01.1 resuelto", (real.stderr || real.stdout || "").slice(-300));
+  }
   await pag.esperar("!!document.querySelector('.celebracion')", "La página celebra W01.1 superado, sin recargar", 6000);
   await pag.esperar("!!document.querySelector('.cambio') && document.querySelector('.cambio').innerText.includes('Ahora pasa')", "Muestra qué cambió desde la comprobación anterior");
   await pag.escribir(".explica textarea", "Porque la API espera esas claves en inglés.");
@@ -498,7 +579,14 @@ try {
   // ==============================================================================================================
   titulo("D · Persistencia, ventana privada y reinicios");
   await pag.abrir(PLATAFORMA + "/");
-  await pag.esperar("location.hash === '#/w01/cierre'", "Al volver a abrir, retoma la última pantalla (#/w01/cierre)");
+  await pag.esperar("location.hash === '#/' && document.querySelector('.catalogo .tarjeta-pie').innerText.includes('3 de 3')",
+    "Al volver a abrir, la tarjeta del curso en la portada muestra el avance que leyó de la terminal: 3 de 3", 8000);
+  await pag.pulsar(".catalogo .tarjeta-curso", CURSOS.cursos[0].titulo);
+  await pag.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('.portada-hero .boton-principal').getAttribute('href') === '#/w01/cierre'",
+    "La página del curso ofrece «Continuar» en la última pantalla (#/w01/cierre)");
+  await pag.esperar("document.querySelector('.pagina-curso .zona-avance').innerText.includes('3 de 3')", "La página del curso también muestra 3 de 3");
+  await pag.pulsar(".portada-hero .boton-principal", "Continuar");
+  await pag.esperar("location.hash === '#/w01/cierre'", "«Continuar» retoma la última pantalla");
   await pag.esperar(conexion("Servidor disponible") + " && document.querySelector('header').innerText.includes('3 de 3')", "Sigue conectada sin volver a pegar el código, con 3 de 3");
 
   await detenerServidor();
@@ -511,9 +599,11 @@ try {
   const { browserContextId } = await cdp("Target.createBrowserContext");
   if (MODO === "publico") await permisoRedLocal("granted", browserContextId);
   const privada = await nuevaPagina("ventana privada", browserContextId);
-  await privada.abrir(PLATAFORMA + "/");
-  await privada.esperar("location.hash === '#/preparar' && (!localStorage.getItem('origami-v1') || !JSON.parse(localStorage.getItem('origami-v1')).conexion)",
-    "Una ventana privada empieza un recorrido independiente, sin conexión guardada");
+  await privada.abrir(PLATAFORMA + "/#/cursos/" + CURSOS.cursos[0].id);
+  await privada.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('.portada-hero .boton-principal').innerText.includes('Empezar')" +
+    " && (!localStorage.getItem('origami-v1') || !JSON.parse(localStorage.getItem('origami-v1')).conexion)",
+    "Una ventana privada abre la página del curso con «Empezar», sin recorrido ni conexión guardados");
+  await privada.ir("#/preparar");
   await privada.esperar("!" + conexion("Servidor disponible") + " && document.querySelector('header').innerText.includes('0 de 3')", "Allí no está conectada ni muestra progreso ajeno");
   await cdp("Target.closeTarget", { targetId: privada.targetId });
   await cdp("Target.disposeBrowserContext", { browserContextId });
@@ -557,7 +647,7 @@ try {
   // ==============================================================================================================
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/", "#/cursos/" + CURSOS.cursos[0].id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");
