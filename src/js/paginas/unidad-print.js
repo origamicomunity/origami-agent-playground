@@ -82,7 +82,13 @@ export function mostrarResultados(zona, datos){
   const final=datos[u];
   const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega 01 aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
   const labs=cfg.lecciones.filter((_,i)=>datos["lab-0"+u+"."+(i+1)]?.ok&&!datos["lab-0"+u+"."+(i+1)]?.cambio).length;
-  poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
+  if(u!==3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
+  if(u===3){
+    const completa=final?.ok&&!final.cambio;
+    poner(zona,el("a",{href:cfg.conectar},"● Conectado"),
+      el("progress",{max:4,value:aprobados+Number(Boolean(completa)),"aria-label":"Avance del proyecto"}),
+      aprobados+"/3 retos · "+(completa?"Misión superada":final?.cambio?"Misión por actualizar":final?"Revisa la misión":"Misión pendiente")+" · "+labs+"/8 laboratorios opcionales");
+  }
   for(const n of document.querySelectorAll("[data-clave]")){
     const d=datos[n.dataset.clave];
     n.textContent=d?.anterior?"✓":d?.cambio?"↻":d?.ok?"✓":d?"!":"";
@@ -95,6 +101,21 @@ export function mostrarResultados(zona, datos){
   }
   const informe=document.getElementById("u-informe");
   if(!informe)return;
+  if(u===3){
+    const criterios=final?.criterios?.slice(1,9)||[];
+    const objetivos=["Configuración centralizada","Cabecera dinámica","Información del sistema","Estado inicial","Contador de módulos","Cambio de estado","Saludo personalizado","Cambio de configuración"];
+    const vigentes=final&&!final.cambio;
+    const total=vigentes?criterios.filter(([ok])=>ok).length:0;
+    poner(informe,el("h3",null,"Objetivos de la misión · "+total+"/8"),
+      el("progress",{max:8,value:total,"aria-label":"Objetivos de la misión"}),
+      el("ul",null,objetivos.map((t,i)=>{
+        const dato=vigentes?criterios[i]:null;
+        return el("li",{class:dato?(dato[0]?"u-ok":"u-fallo"):""},dato?(dato[0]?"✓ ":"Revisa · "):"○ ",t);
+      })),
+      resultado(final,null,cfg,u),
+      vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/03/repaso"},"Continuar al repaso →")):null);
+    return;
+  }
   poner(informe,el("h2",null,"Resultados de la terminal"),
     cfg.claves.map((k,i)=>el("p",null,el("strong",null,u+"."+(i+1)+" · "+cfg.retos[i]+"   "),
       datos[k]?.anterior?"✓ Superado en la entrega anterior":datos[k]?.cambio?"Vuelve a comprobar":datos[k]?(datos[k].ok?"✓ Superado":"Por corregir")+" · Intentos "+datos[k].intentos:"Sin intentos")),
@@ -176,7 +197,7 @@ export function unidadPrint(g,k,u=1){
   const titulos=curso?.lecciones.map(l=>l.titulo);
   const secciones=curso?[
     ["Mapa de teoría",...titulos,u===3?"Visor de variables":"Visor de formato","Glosario"],
-    ["Continuar el proyecto",...curso.retos,"Entrega completa",...titulos,"Desafío de transferencia"],
+    ["Continuar el proyecto",...curso.retos,u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
   const ficha="#/cursos/python-foundations";
@@ -199,7 +220,7 @@ export function unidadPrint(g,k,u=1){
       el("summary",null,t),
       el("ul",null,secciones[h].map((nombre,i)=>[
         h===1&&i===1?el("li",{class:"pf-etiqueta"},"Proyecto · main.py"):null,
-        h===1&&i===5?el("li",{class:"pf-etiqueta"},"Laboratorios"):null,
+        h===1&&i===5?el("li",{class:"pf-etiqueta"},u===3?"Laboratorios opcionales":"Laboratorios"):null,
         tema(h,i,nombre)])));
   }
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
@@ -215,6 +236,6 @@ export function unidadPrint(g,k,u=1){
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
-      k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===3?[ficha,"Volver al curso"]:[destino,siguiente]));
+      u===3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===3?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

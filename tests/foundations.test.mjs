@@ -104,6 +104,7 @@ test("Unidad 02 · ejemplos, variaciones, laboratorios y entrega acumulativa", {
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
+import {ejemplo, pantalla} from "../src/js/arranque.js";
 import {lecciones as variables} from "../src/js/variables.js";
 
 test("Unidad 03 · ocho ejemplos, dieciséis variaciones, laboratorios y proyecto desde la unidad 02", {
@@ -138,19 +139,25 @@ test("Unidad 03 · ocho ejemplos, dieciséis variaciones, laboratorios y proyect
     programa("","44",nombre);
     comprobar(0,"2");
     comprobar(1,"3.1");
-    programa("ancho=44","ancho",nombre);
-    comprobar(0,"3.1");
-    comprobar(1,"3.2");
-    const config=(n,v)=>'ancho='+n+'\nnombre='+nombre+'\nversion="'+v+'"\ntitulo=nombre+" v"+version';
-    programa(config(44,"1.0"),"ancho","titulo");
-    comprobar(0,"3.2");
-    comprobar(1,"3.3");
-    programa(config(48,"1.1"),"ancho",'"PYTHON COMMAND CENTER v1.1"');
+    const guardar=codigo=>writeFileSync(join(dir,"main.py"),codigo);
+    guardar(ejemplo(4));
     comprobar(1,"3");
-    programa(config(48,"1.1"),"ancho","titulo");
-    comprobar(0,"3.3");
-    comprobar(0,"3");
+    for(const k of [1,2,3,4]){
+      guardar(ejemplo(k));
+      assert.equal(run(dir,"main.py").stdout,pantalla(k)+"\n");
+      if(k===2){
+        guardar(ejemplo(k).replaceAll("modulos + 1","3"));
+        comprobar(1,"3.2");
+      }
+      if(k===4){
+        guardar(ejemplo(k).replace('print(saludo)','print(saludo, sep=" ")'));
+        comprobar(1,"3");
+      }
+      guardar(ejemplo(k));
+      comprobar(0,k===4?"3":"3."+k);
+      if(k<3)comprobar(1,"3."+(k+1));
+    }
     const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
-    for(const clave of ["2","3.1","3.2","3","lab-extra03"])assert.equal(datos[clave].ok,true);
+    for(const clave of ["2","3.1","3.2","3.3","3","lab-extra03"])assert.equal(datos[clave].ok,true);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

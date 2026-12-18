@@ -186,3 +186,11 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .valores-py span {font:500 .85rem var(--mono);color:var(--hielo)}
 .valores-py code {background:none;padding:0;overflow-wrap:anywhere}
 .valores-py .actual {background:var(--python-suave);border-color:var(--t-acento)}
+
+.arranque-ruta,.arranque-pasos {padding-left:1.5rem;line-height:1.55}
+.arranque-ruta li,.arranque-pasos li {margin-block:.65rem;padding-inline-start:.4rem}
+.arranque-tabla {overflow-x:auto;margin:1rem 0;border:1px solid var(--linea);border-radius:.7rem}
+.arranque-tabla table {border-collapse:collapse;width:100%;font-size:.9rem}
+.arranque-tabla :is(th,td) {text-align:left;padding:.65rem .8rem;white-space:nowrap}
+.arranque-tabla thead {background:var(--fondo)}
+.arranque-tabla tbody tr {border-top:1px solid var(--linea)}

@@ -1,3 +1,4 @@
+import { configuracion, pantalla, ejemplo } from "../arranque.js";
 import { el, poner, rico } from "../dom.js";
 import { bloqueCodigo, comando } from "../codigo.js";
 import { bloque, prediccion, preguntaAbierta, listaDefiniciones } from "../piezas.js";
@@ -12,14 +13,8 @@ const abrir = (t,...h) => el("details",{class:"revelar"},el("summary",null,t),h)
 const raiz = "#/foundations/03/";
 const conectar = raiz+"practica";
 const micro = n => raiz+"teoria/"+n;
-const retos = ["Un solo ancho","Nombre y versión","Actualiza la cabecera"];
-const claves = ["3.1","3.2","3"];
-const pantalla = k => {
-  const ancho=k===3?48:44;
-  const titulo="PYTHON COMMAND CENTER"+(k===3?" v1.1":k===2?" v1.0":"");
-  const barra="=".repeat(ancho);
-  return [barra,(" ".repeat(Math.floor((ancho-titulo.length)/2))+titulo).padEnd(ancho),barra,"","Bienvenido a tu centro de comandos."].join("\n");
-};
+const retos = ["Configura tu aplicación","Simula el arranque","Personaliza el saludo"];
+const claves = ["3.1","3.2","3.3"];
 
 function visor(){
   const instrucciones=['nombre = "LAB"','version = "1.0"','titulo = nombre + " v" + version',
@@ -57,34 +52,87 @@ function visor(){
 }
 
 function inicio(){
-  return [bloque("aplicacion","Antes de editar","Retoma tu marco de 44 columnas",
-    p("Abre la carpeta origami-python-foundations que usaste en la unidad 02. Si el servidor está conectado, usa tu segunda terminal. Conserva main.py y sus marcas TODO."),
-    comando("python main.py"),salida(pantalla(1)),
-    p("Puedes conservar los signos =, - o *. Si todavía estás en la pantalla inicial del curso, termina la unidad 02 antes de cambiar la cabecera."),
-    el("a",{href:"#/foundations/02/practica/4"},"Volver a la entrega 02 →"),
-    p("Guarda una copia si quieres comparar ambas versiones. Añadirás las asignaciones antes de la primera barra. Deja intactos print() y el saludo de la zona 1.3."),
-    el("a",{class:"chip-python",href:conectar+"/1"},"Abrir el reto 3.1 →")),
+  return [
+    bloque("aplicacion","Proyecto · main.py","Del marco al arranque",
+      p("Retoma el marco de 44 columnas de la unidad 02. Vas a mostrar quién usa el programa, simular la carga de tres módulos y preparar una segunda versión para otro equipo."),
+      el("ol",{class:"arranque-ruta"},[...retos,"Misión final · Cambia de equipo"].map((t,i)=>
+        el("li",null,el("a",{href:conectar+"/"+(i+1)},t+" →")))),
+      abrir("Ver el resultado de los tres retos",salida(pantalla(3))),
+      abrir("Recuperar el punto de partida",p("Si tu archivo aún es el de la unidad 01, completa el marco antes de empezar."),
+        el("a",{href:"#/foundations/02/practica/4"},"Volver a la entrega 02 →"))),
     abrir("Conectar o cambiar de servidor",panelConexion(3)),
-    bloque("teoria","Práctica independiente","Ocho laboratorios",
-      p("Si prefieres ensayar primero, trabaja con los archivos de labs. Tus pruebas no cambiarán main.py."),
+    bloque("teoria","Opcional","Ocho laboratorios",
+      p("Los archivos de labs te permiten ensayar sin cambiar main.py."),
       el("a",{href:conectar+"/5"},"Ir al primer laboratorio →"))];
 }
-const tareas=[
-  ["Configura el ancho","Antes del primer print define ancho con el entero 44. Sustituye los tres números de las dos barras y del centrado por ancho. Conserva las cinco llamadas a print y el título sin versión.","La salida debe ser idéntica a la anterior. Si ves el texto ancho revisa las comillas.",'ancho = 44\nprint("=" * ancho)\nprint("PYTHON COMMAND CENTER".center(ancho))\nprint("=" * ancho)',1],
-  ["Construye el título","Conserva ancho. Al principio del archivo define nombre con el texto PYTHON COMMAND CENTER y version con el texto 1.0. En una nueva variable titulo une con + el nombre, un espacio seguido de la letra v y la versión. En el segundo print centra titulo usando ancho.","Define nombre y version antes de crear titulo. El punto de 1.0 es parte de una etiqueta de texto.",'nombre = "PYTHON COMMAND CENTER"\nversion = "1.0"\nancho = 44\ntitulo = nombre + " v" + version\nprint("=" * ancho)\nprint(titulo.center(ancho))\nprint("=" * ancho)',7],
-  ["Cambia solo dos datos","En la asignación inicial de version cambia 1.0 por 1.1 y ejecuta el archivo. Comprueba que solo cambia el título. Ahora cambia ancho de 44 a 48 y ejecuta de nuevo. Conserva las expresiones y las cinco llamadas a print.","Si aparece 1.0, revisa cuándo construyes titulo. Si una barra conserva 44, busca un número fijo en esa llamada.",'version = "1.1"\nancho = 48',8]
+
+const tareas = [
+  {
+    titulo:"Presenta el sistema",
+    pasos:[
+      "Antes del primer print, asigna los cinco valores de la tabla. Solo ancho es un número entero.",
+      'Forma titulo uniendo nombre, " v" y version. Crea barra con el signo = y separador con el signo -. Repite cada signo según ancho.',
+      "Actualiza el marco usando barra y titulo.center(ancho). En la zona 1.3 conserva la línea vacía y sustituye el saludo por la ficha del sistema. Usa las cuatro variables de texto."
+    ],
+    pista:'En print("Usuario    :", usuario) la etiqueta lleva comillas y la variable se lee sin ellas. La coma añade un espacio.', tema:2
+  },
+  {
+    titulo:"Simula la carga de tres módulos",
+    pasos:[
+      'Después de la ficha, define estado como "Iniciando" y modulos como 0. Imprime el bloque inicial con ambas variables.',
+      "Muestra las cargas de herramientas, configuración y servicios. Justo después de cada mensaje suma 1 a modulos y guarda el resultado en la misma variable.",
+      'Tras la última suma, reasigna "Operativo" a estado. Muestra de nuevo estado y modulos. El contador debe llegar a 3 por las sumas.'
+    ],
+    pista:"Escribe modulos = modulos + 1 tres veces, una tras cada mensaje. Deja la línea vacía después de la última suma.", tema:6
+  },
+  {
+    titulo:"Dale la bienvenida al usuario",
+    pasos:[
+      'Debajo de la configuración crea saludo uniendo "Bienvenido, ", usuario y un punto. Revisa que titulo, barra y separador también se calculen a partir de los datos.',
+      "Al final del arranque deja una línea vacía. Imprime barra, saludo, el mensaje de cierre y otra vez barra.",
+      "Comprueba esta versión con Rene antes de cambiar de equipo. El comprobador guardará una referencia de tus instrucciones para la misión final."
+    ],
+    pista:"Si cambias usuario después de formar saludo, el saludo conserva el nombre anterior. Define primero los datos.", tema:7
+  },
+  {
+    titulo:"Prepara la terminal de Sofia",
+    pasos:[
+      "Un segundo equipo usará tu programa en producción. Primero aprueba el reto 3.3 con la configuración original.",
+      "Cambia solo los cinco valores iniciales de la tabla. Conserva las fórmulas, los mensajes y todas las llamadas a print.",
+      "Ejecuta el archivo. Comprueba que la ficha y el saludo muestran a Sofia, que el marco mide 56 columnas y que los tres módulos siguen cargando."
+    ],
+    pista:"Si necesitas tocar un print, vuelve a la configuración original, corrige el reto 3.3 y valídalo de nuevo.", tema:8
+  }
 ];
+
+function tablaConfig(final){
+  return el("div",{class:"arranque-tabla"},el("table",null,
+    el("thead",null,el("tr",null,["Variable","Valor inicial",...(final?["Nuevo valor"]:[])].map(t=>el("th",{scope:"col"},t)))),
+    el("tbody",null,configuracion.map(([nombre,a,b])=>el("tr",null,
+      el("th",{scope:"row"},el("code",null,nombre)),el("td",null,el("code",null,JSON.stringify(a))),
+      final?el("td",null,el("code",null,JSON.stringify(b))):null)))));
+}
+
 function proyecto(k){
-  const [titulo,tarea,pista,sol,tema]=tareas[k-1];
-  const detalle=abrir("Comparar con una solución",codigo(sol),p(k===3?"Estas son las dos asignaciones que cambian. Conserva el resto de tu archivo.":"Este fragmento sustituye la cabecera. Conserva las marcas, la línea vacía y el saludo."));
+  const {titulo,pasos,pista,tema}=tareas[k-1];
+  const final=k===4;
+  const detalle=abrir("Comparar con una solución",codigo(ejemplo(k)));
   detalle.hidden=true;
   detalle.dataset.solucion="";
-  return [bloque("turno","Reto 3."+k+" · main.py",titulo,p(tarea),
-    vistaArchivo("main","1.2,1.1"),p("Las zonas azules son las de la cabecera original. Escribe las asignaciones al principio del archivo, antes de esas zonas. Guarda los cambios.")),
-    bloque("ejemplo","Objetivo","Salida esperada",salida(pantalla(k))),
-    bloque("aplicacion","Terminal 2","Ejecuta y comprueba",comando("python main.py"),comando("python comprobar.py 3."+k),
-      el("div",{class:"v-res","data-prueba":claves[k-1],"aria-live":"polite"},"Consultando el servidor…"),
-      abrir("Pista",p(pista),el("a",{href:micro(tema)},"Repasar el concepto →")),p("La solución aparece después del primer intento."),detalle)];
+  return [
+    bloque("turno",final?"Misión final · main.py":"Reto 3."+k+" · main.py",titulo,
+      final?el("a",{href:conectar+"/3"},"← Revisar el reto 3.3"):null,
+      k===1||final?tablaConfig(final):null,
+      el("ol",{class:"arranque-pasos"},pasos.map(t=>el("li",null,rico(t)))),
+      p("Usa un print por línea y print() para cada línea vacía."),
+      abrir("Consultar mi archivo guardado",vistaArchivo("main",k===1?"1.2,1.1,1.3":"1.3"))),
+    bloque("ejemplo","Terminal","Salida esperada",salida(pantalla(k))),
+    bloque("aplicacion","Terminal 2","Guarda, ejecuta y comprueba",
+      comando("python main.py"),comando("python comprobar.py "+(final?"3":"3."+k)),
+      final?el("div",{id:"u-informe","aria-live":"polite"},"Consultando el servidor…"):
+        el("div",{class:"v-res","data-prueba":claves[k-1],"aria-live":"polite"},"Consultando el servidor…"),
+      abrir("Pista",p(pista),el("a",{href:micro(tema)},"Repasar el concepto →")),
+      final?null:[p("La solución aparece después del primer intento."),detalle])];
 }
 function extra(){
   const sol=abrir("Comparar después de intentar",codigo('sala = "Norte"\nanterior = sala\nsala = "Sur"\nprint(anterior, "->", sala)'));
@@ -112,10 +160,7 @@ function contenido(g,k){
   }
   if(g===1){
     if(!k)return inicio();
-    if(k<=3)return proyecto(k);
-    if(k===4)return [bloque("turno","Entrega 03","Comprueba el marco completo",p("Ejecuta main.py y comprueba el resultado final de 48 columnas y versión 1.1. Esta prueba vuelve a evaluar las tres técnicas juntas."),
-      comando("python main.py"),comando("python comprobar.py 3"),salida(pantalla(3))),
-      el("section",{class:"bloque",id:"u-informe","aria-live":"polite"},"Consultando la terminal…")];
+    if(k<=4)return proyecto(k);
     return k===13?extra():practica(k-4,lecciones,"03");
   }
   if(!k)return [p("Tus respuestas se guardan en este navegador. Empieza con este diagnóstico y sigue por tema."),

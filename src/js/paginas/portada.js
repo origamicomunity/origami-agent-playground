@@ -1,3 +1,4 @@
+import { pantalla as arranque } from "../arranque.js";
 // La portada (#/): lo primero que se ve, antes de cualquier curso. Y la página de cada curso (#/cursos/<id>).
 
 import { bloqueCodigo, comando, resaltar } from "../codigo.js";
@@ -266,8 +267,8 @@ function unidadesPython(curso) {
       "Con varias llamadas a print() dibujas un marco de 36 signos y añades un saludo."],
     "02": ["Texto y formato", "Mejora la misma pantalla. Genera las barras y centra el título sin contar espacios a mano.",
       "El marco pasa de 36 a 44 columnas. El método center() reparte los espacios a ambos lados del título."],
-    "03": ["Variables","Usa un solo ancho para todo el marco y actualiza la versión del programa desde un único lugar.",
-      "El nombre y la versión forman el título. Al cambiar ancho, las dos barras y el centrado se ajustan a 48 columnas."]
+    "03": ["Variables","Configura la terminal, simula el arranque y adapta el programa para otro equipo.",
+      "Tras cargar tres módulos, la terminal saluda al usuario. En la misión final cambias cinco datos para preparar otra versión."]
   };
   return curso.etapas.filter(e=>e.estado==="disponible").map(e=>{
     const [titulo,descripcion,ejemplo]=textos[e.id] || [e.titulo,e.objetivo,e.objetivo];
@@ -297,10 +298,10 @@ function proyectoPython(unidades) {
     botones.forEach((b,i)=>b.setAttribute("aria-pressed",String(unidades[i]===u)));
     descripcion.textContent=u.ejemplo;
     nombre.textContent="Unidad "+u.id+" · Salida en la terminal";
-    const ancho=u.id==="03"?48:u.id==="02"?44:36;
+    const ancho=u.id==="02"?44:36;
     const barra="=".repeat(ancho);
-    const titulo="PYTHON COMMAND CENTER"+(u.id==="03"?" v1.1":"");
-    terminal.textContent=u.id==="00"?"Python Command Center":
+    const titulo="PYTHON COMMAND CENTER";
+    terminal.textContent=u.id==="03"?arranque(3):u.id==="00"?"Python Command Center":
       [barra," ".repeat(Math.floor((ancho-titulo.length)/2))+titulo,barra,"","Bienvenido a tu centro de comandos."].join("\n");
     accion.href=u.id==="00"?u.href:u.base+"practica";
     accion.textContent=u.id==="00"?"Abrir la primera ejecución →":"Ir a la práctica de la unidad "+u.id+" →";
