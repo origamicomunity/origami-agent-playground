@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "8",
+          "valor": "9",
           "texto": "prácticas disponibles"
         },
         {
@@ -349,8 +349,8 @@
         {
           "id": "08",
           "titulo": "Listas y bucles",
-          "objetivo": "Recorre la lista de opciones con for y repite el menú con while. Prueba dos operaciones seguidas y después sal.",
-          "estado": "proximamente"
+          "objetivo": "Recorre la lista de opciones con for y repite el menú con while. Guarda las acciones de la sesión y muestra la última al salir.",
+          "estado": "disponible"
         },
         {
           "id": "09",

@@ -374,3 +374,60 @@ test("Unidad 07 · decisiones, calculadora protegida y once rutas del menú", {
     assert.equal(datos["7"].criterios.length,9);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import {lecciones as bucles} from "../src/js/bucles.js";
+import {casosSesion, ejemploSesion, pantallaSesion} from "../src/js/persistente.js";
+test("Unidad 08 · listas y sesiones del menú", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"bucles-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"])cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    const ejecutar=(codigo,datos=[])=>spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),
+      ["-B","-c",codigo],{cwd:dir,encoding:"utf8",input:datos.map(v=>v+"\n").join(""),timeout:3000});
+    assert.equal(bucles.length,8);
+    for(const [i,l] of bucles.entries()){
+      for(const [codigo,salida,datos] of [[l.ejemplo,l.salida,l.entrada],...l.cambios.map(c=>[c[1],c[2],c[4]]),[l.sol,l.meta,l.datos]]){
+        const r=ejecutar(codigo,datos);
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout,salida+"\n",codigo);
+      }
+      assert.match(ejecutar(l.error[0],l.error[3]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="08."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra08");
+    writeFileSync(join(dir,"labs/extra08.py"),'turnos = []\nfor n in range(1, 4):\n    turnos.append(n)\nprint(turnos)');
+    comprobar(0,"lab","extra08");
+    const guardar=codigo=>writeFileSync(join(dir,"main.py"),codigo);
+    const base=ejemploPerfil(4).replace('usuario = "Sofia"',fragmentos[0])+"\n\n";
+    guardar(base+ejemploMenu(3));
+    comprobar(0,"7.3");comprobar(0,"7");comprobar(1,"8.1");
+    for(const k of [1,2,3,4]){
+      const programa=base+ejemploSesion(k);
+      for(const caso of casosSesion(k)){
+        const r=ejecutar(programa,caso.flat());
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout,pantallaSesion(k,caso,false)+"\n");
+      }
+      const clave=k===4?"8":"8."+k;
+      const errores=[["start=1","start=0"],["while en_marcha:","if en_marcha:"],["historial[-1]","historial[0]"],["segundo > 0","segundo >= 0"]];
+      guardar(programa.replace(...errores[k-1]));
+      if(k===4)comprobar(0,"8.3");
+      comprobar(1,clave);
+      guardar(programa);
+      if(k===4){comprobar(1,"8");comprobar(0,"8.3");}
+      comprobar(0,clave);
+    }
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["7","8.1","8.2","8.3","8","lab-extra08"])assert.equal(datos[clave].ok,true);
+    assert.equal(datos["8"].criterios.length,9);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

@@ -2,7 +2,7 @@ import { salidaPerfil } from "./perfil.js";
 import { ejemploCalculo, panelCalculo } from "./calculadora.js";
 import { fragmentos, informe } from "./sesion.js";
 
-const etiquetas=["Saludar","Calcular","Convertir temperatura","Consultar información","Salir"];
+export const etiquetas=["Saludar","Calcular","Convertir temperatura","Consultar información","Salir"];
 export const opciones=k=>k===1?[1,5]:k===2?[1,2,5]:[1,2,3,4,5];
 export const pruebas=[
   ["Ana Sol","1"],["Leo","5"],["Inés","x"],["Ana Sol","2",17,4],
