@@ -1,0 +1,55 @@
+.proyecto-python {
+  min-width:0;
+  padding:clamp(18px,2vw,28px);
+  border:1px solid #393939;
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 30%,#292929,transparent 48%),#141414;
+  color:#f5f5f5;
+  font:15px/1.45 var(--sans);
+}
+.proyecto-python .pp-marca,.proyecto-python .row,.proyecto-python .controls {
+  display:flex;align-items:center;gap:10px;
+}
+.proyecto-python .pp-marca {font-weight:610;font-size:19px;letter-spacing:-.65px}
+.proyecto-python .pp-marca img {width:48px;height:48px;margin:-9px;flex:none}
+.proyecto-python small {display:block;font:11px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#bbb}
+.proyecto-python .fan {position:relative;margin:12px auto 8px;width:100%;max-width:455px}
+.proyecto-python svg {display:block;width:100%;height:auto;overflow:visible}
+.proyecto-python svg text {font:14px var(--mono)}
+.proyecto-python .fan g {--cara:#959592;--sombra:#565655;--luz:#f3f3ef;color:#ddd}
+.proyecto-python .fan g[aria-disabled=true] {--cara:#292929;--sombra:#171717;--luz:#383838;color:#909090}
+.proyecto-python .fan g[aria-pressed=true] {--cara:#009eff;--sombra:#005483;--luz:#91e2ff;color:#66c7ff}
+.proyecto-python g[role=button] {cursor:pointer;outline:none;transition:transform .25s}
+.proyecto-python g[role=button]:focus-visible polygon {stroke:white;stroke-width:1.6}
+.proyecto-python .note {position:absolute;left:0;bottom:5%;width:100%;text-align:center;color:#bdbdbd;pointer-events:none;font:12px var(--mono)}
+.proyecto-python .row {justify-content:space-between}
+.proyecto-python label {position:relative;color:#66c7ff;font:13px var(--mono);padding-block:10px}
+.proyecto-python label:focus-within {outline:1px solid white}
+.proyecto-python select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.proyecto-python .controls {gap:6px}
+.proyecto-python .controls button {background:none;color:#eee;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid #535353;font-size:18px}
+.proyecto-python .controls button:disabled {opacity:.33;cursor:default}
+.proyecto-python .controls button:enabled:hover {border-color:white;background:#242424}
+.proyecto-python h3 {margin:4px 0 10px;font:620 clamp(25px,2.4vw,33px)/1.12 var(--sans);letter-spacing:-1.1px;color:#fff}
+.proyecto-python p {margin:0;color:#c9c9c9;line-height:1.5;text-wrap:pretty}
+.proyecto-python pre {
+  margin:18px 0;padding:14px 0;overflow:auto;max-height:12em;scrollbar-width:thin;
+  border-block:1px solid #393939;color:#eee;background:none;white-space:pre;font:13px/1.55 var(--mono);
+}
+.proyecto-python a {font-weight:590;text-decoration:none;color:#f5f5f5}
+.proyecto-python a:hover {text-decoration:underline}
+.proyecto-python .objetivo {display:none}
+@media(max-width:960px){
+  .proyecto-python .ejemplo {display:none}
+  .proyecto-python .objetivo {display:block}
+  .ficha-python .curso-proyecto {grid-template-columns:minmax(0,1fr)}
+  .proyecto-python {grid-row:1;width:min(100%,530px);margin-inline:auto}
+}
+@media(max-width:500px){
+  .proyecto-python svg text{font-size:16px}
+  .proyecto-python .pp-marca{font-size:17px}
+  .proyecto-python .note,.proyecto-python pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .proyecto-python g[role=button]{transition:none}
+}

@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "9",
+          "valor": "10",
           "texto": "prácticas disponibles"
         },
         {
@@ -356,7 +356,7 @@
           "id": "09",
           "titulo": "Funciones",
           "objetivo": "Separa los cálculos de la lectura y la impresión. Comprueba que convertir 25 °C devuelve 77 °F sin pedir datos.",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "10",

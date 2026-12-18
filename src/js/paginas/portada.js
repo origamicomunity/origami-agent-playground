@@ -1,9 +1,4 @@
-import { casosSesion, pantallaSesion } from "../persistente.js";
-import { pantallaMenu, pruebas } from "../menu.js";
-import { conversacion } from "../sesion.js";
-import { pantalla5 } from "../calculadora.js";
-import { salidaPerfil } from "../perfil.js";
-import { pantalla as arranque } from "../arranque.js";
+import { proyectoPython } from "./proyecto-python.js";
 // La portada (#/): lo primero que se ve, antes de cualquier curso. Y la página de cada curso (#/cursos/<id>).
 
 import { bloqueCodigo, comando, resaltar } from "../codigo.js";
@@ -243,7 +238,7 @@ const unidadPython = "#/foundations/01/";
 function materialPython(curso, recurso) {
   const programa = curso.etapas.map(e => {
     const activa = e.estado === "disponible";
-    const href = ["01","02","03","04","05","06","07","08"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
+    const href = ["01","02","03","04","05","06","07","08","09"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
     return el("a",{class:"pf-fila",href},
       el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),
       el("span",{class:"pf-ir"},activa ? "Abrir →" : "Ver plan →"));
@@ -258,7 +253,7 @@ function materialPython(curso, recurso) {
         el("pre",{tabindex:"0"},'print("Python Command Center")')),
       el("a",{href:unidadPython+"practica"},"Conectar el proyecto →")),
     recurso("Programa completo · "+curso.etapas.length+" unidades",
-      el("p",null,"Las unidades 00 a 08 están disponibles. En las siguientes puedes consultar el plan de estudio."),
+      el("p",null,"Las unidades 00 a 09 están disponibles. En las siguientes puedes consultar el plan de estudio."),
       el("div",{class:"pf-modulo"},programa))
   ];
 }
@@ -272,6 +267,8 @@ function unidadesPython(curso) {
       "Con varias llamadas a print() dibujas un marco de 36 signos y añades un saludo."],
     "02": ["Texto y formato", "Mejora la misma pantalla. Genera las barras y centra el título sin contar espacios a mano.",
       "El marco pasa de 36 a 44 columnas. El método center() reparte los espacios a ambos lados del título."],
+    "09": ["Funciones","Convierte las operaciones del menú en funciones que puedas llamar y probar por separado.",
+      "El programa convierte 25 °C y reutiliza el resultado para sumar un grado. Ambas llamadas funcionan sin pedir datos por teclado."],
     "08": ["Listas y bucles","Usa varias herramientas sin reiniciar la terminal y consulta tu historial al salir.",
       "Ana Sol saluda, consulta la información y sale. El menú vuelve tras cada acción y el cierre muestra qué herramienta abrió al final."],
     "07": ["Condicionales","Abre un menú de cinco opciones y decide qué datos necesita cada herramienta.",
@@ -292,44 +289,28 @@ function unidadesPython(curso) {
   });
 }
 
-function recorridoPython(unidades) {
+function recorridoPython(unidades,etapas,ruta) {
   const secciones=[["teoria","Teoría"],["practica","Práctica"],["repaso","Preguntas de repaso"]];
-  return el("ol",{class:"unidades-python"},unidades.map(u=>
-    el("li",null,
-      el("h3",null,el("a",{href:u.href},
-        el("span",{class:"numero-unidad"},"Unidad "+u.id),
-        el("span",null,u.titulo),el("span",{"aria-hidden":"true"},"→"))),
-      el("p",null,u.descripcion),
-      u.id==="00" ? null : el("nav",{"aria-label":"Secciones de la unidad "+u.id},
-        secciones.map(([ruta,nombre])=>el("a",{href:u.base+ruta,"aria-label":nombre+" de la unidad "+u.id},nombre))))));
-}
-
-function proyectoPython(unidades) {
-  const descripcion=el("p");
-  const terminal=el("pre",{tabindex:"0"});
-  const nombre=el("span");
-  const accion=el("a");
-  function mostrar(u) {
-    botones.forEach((b,i)=>b.setAttribute("aria-pressed",String(unidades[i]===u)));
-    descripcion.textContent=u.ejemplo;
-    nombre.textContent="Unidad "+u.id+" · Salida en la terminal";
-    const ancho=u.id==="02"?44:36;
-    const barra="=".repeat(ancho);
-    const titulo="PYTHON COMMAND CENTER";
-    terminal.textContent=u.id==="08"?pantallaSesion(3,casosSesion(3)[1],true,false):u.id==="07"?pantallaMenu(3,pruebas[5]):u.id==="06"?conversacion(4):u.id==="05"?pantalla5(4):u.id==="04"?salidaPerfil(4):u.id==="03"?arranque(3):u.id==="00"?"Python Command Center":
-      [barra," ".repeat(Math.floor((ancho-titulo.length)/2))+titulo,barra,"","Bienvenido a tu centro de comandos."].join("\n");
-    accion.href=u.id==="00"?u.href:u.base+"practica";
-    accion.textContent=u.id==="00"?"Abrir la primera ejecución →":"Ir a la práctica de la unidad "+u.id+" →";
-  }
-  const botones=unidades.map(u=>el("button",{type:"button",onclick:()=>mostrar(u)},"Unidad "+u.id));
-  const ultima=leerPrefs().pfRuta || "";
-  mostrar(unidades.find(u=>ultima.startsWith(u.base)) || unidades[0]);
-  return el("aside",{class:"caso-taller proyecto-python"},
-    el("p",{class:"rotulo"},"Tu proyecto"),
-    el("h3",{class:"nombre-proyecto"},"Python Command Center"),
-    el("p",null,"Compara cómo cambia tu programa en cada unidad."),
-    el("div",{class:"selector-unidad",role:"group","aria-label":"Vista previa por unidad"},botones),
-    el("div",{"aria-live":"polite"},descripcion,el("div",{class:"pf-consola"},nombre,terminal)),accion);
+  const filas=unidades.map((u,i)=>{
+    const id="detalle-unidad-"+u.id;
+    const boton=el("button",{type:"button","aria-controls":id,onclick:()=>mostrar(i)},
+      el("span",{class:"numero-unidad"},"Unidad "+u.id),el("span",null,u.titulo),
+      el("span",{class:"indicador","aria-hidden":"true"}));
+    const detalle=el("div",{id,class:"detalle-unidad"},el("p",null,u.descripcion),
+      u.id==="00" ? el("a",{href:u.href},"Abrir unidad 00 →") :
+        el("nav",{"aria-label":"Secciones de la unidad "+u.id},
+          secciones.map(([ruta,nombre])=>el("a",{href:u.base+ruta,"aria-label":nombre+" de la unidad "+u.id},nombre))));
+    return {boton,detalle,fila:el("li",null,el("h3",null,boton),detalle)};
+  });
+  const lista=el("ol",{class:"unidades-python"},filas.map(f=>f.fila));
+  const {proyecto,mostrar}=proyectoPython(unidades,etapas,ruta,actual=>{
+    filas.forEach(({boton,detalle},i)=>{
+      boton.setAttribute("aria-expanded",String(i===actual));
+      boton.setAttribute("aria-disabled",String(i===actual));
+      detalle.hidden=i!==actual;
+    });
+  });
+  return {lista,proyecto};
 }
 
 // Página de un curso (#/cursos/<id>): todo lo del curso, aparte de la portada. Desde aquí se empieza o se continúa.
@@ -355,6 +336,7 @@ export function paginaCurso(id) {
   const palabras = curso.titulo.split(" ");
   const corte = python ? 1 : 2;
   const unidades = python ? unidadesPython(curso) : [];
+  const recorrido = python ? recorridoPython(unidades,curso.etapas,leerPrefs().pfRuta) : null;
   const pasos = [
     [curso.entrada, "01", "Prepara tu entorno", "Instala las herramientas, descarga el proyecto y conecta tu terminal con Origami."],
     ["#/python", "Opcional", "Repasa Python", "Si necesitas practicar funciones, diccionarios o errores, empieza por estos ejemplos."],
@@ -380,11 +362,11 @@ export function paginaCurso(id) {
         el("header",{class:"seccion-cabecera"},tituloEtapas,
           el("span",{class:"pf-cuenta"},python ? unidades.length+" unidades disponibles" : "W01 disponible · "+retosW01().length+" retos")),
         el("div",{class:"curso-proyecto"},
-          python ? recorridoPython(unidades) : el("ol",{class:"ruta-agente"},pasos.map(([href,num,nombre,descripcion])=>
+          python ? recorrido.lista : el("ol",{class:"ruta-agente"},pasos.map(([href,num,nombre,descripcion])=>
             el("li",null,el("a",{href},el("span",{class:"paso-id"},num),
               el("div",null,el("strong",null,nombre),el("p",null,descripcion)),
               el("span",{"aria-hidden":"true"},"→"))))),
-          python ? proyectoPython(unidades) : el("aside",{class:"caso-taller"},
+          python ? recorrido.proyecto : el("aside",{class:"caso-taller"},
             el("p",{class:"rotulo"},"El caso del taller"),
             el("blockquote",null,"«"+curso.pregunta+"»"),
             el("p",null,"La meta del proyecto es consultar un catálogo y recomendar un taller que cumpla esas condiciones."),

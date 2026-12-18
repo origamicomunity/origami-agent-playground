@@ -116,30 +116,29 @@
 }
 
 .unidades-python {margin:0;padding:0;list-style:none;min-width:0}
-.unidades-python li {margin:0;padding:1.4rem 0;border-top:1px solid var(--linea)}
+.unidades-python li {margin:0;border-top:1px solid var(--linea)}
 .unidades-python li:last-child {border-bottom:1px solid var(--linea)}
-.unidades-python h3 {margin:0;font:650 clamp(1.15rem,1.6vw,1.45rem)/1.25 var(--sans);letter-spacing:-.03em}
-.unidades-python h3 a {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;text-decoration:none;color:var(--tinta)}
-.unidades-python .numero-unidad {color:var(--hielo);font:500 .83rem/1.4 var(--mono);letter-spacing:0}
-.unidades-python h3 a:hover,.unidades-python h3 span:last-child {color:var(--hielo)}
-.unidades-python p {margin:.65rem 0 0;color:var(--secundario);font-size:1rem;line-height:1.5}
-.unidades-python nav {display:flex;gap:.1rem 1.25rem;flex-wrap:wrap;margin:.45rem 0 -.45rem}
-.unidades-python nav a {font-size:.94rem;font-weight:600;color:var(--hielo);text-decoration:none;padding-block:.55rem}
-.unidades-python nav a:hover {text-decoration:underline}
-.selector-unidad {display:flex;margin:1.2rem 0 1rem;padding:.25rem;gap:.2rem;background:var(--terminal);border:1px solid var(--linea);border-radius:10px}
-.selector-unidad button {flex:1;padding:.65rem 0;border:0;background:none;color:var(--secundario);font-size:.88rem}
-.selector-unidad button:hover {color:var(--hielo)}
-.selector-unidad button[aria-pressed=true] {background:var(--t-acento);color:var(--fondo);font-weight:650}
-.proyecto-python .pf-consola {container-type:inline-size}
-.ficha-python .proyecto-python pre {white-space:pre;max-height:24em;overflow:auto;min-height:10em;padding:1em;font-size:min(3.18cqw,1rem);line-height:1.6}
-.proyecto-python .pf-consola span {padding:.86rem 1rem;font-size:.78rem}
-@media(max-width:560px){
-  .unidades-python h3 a {grid-template-columns:1fr auto;gap:.45rem}
-  .unidades-python .numero-unidad {grid-column:1/-1}
-  .unidades-python nav {column-gap:.95rem}
-  .unidades-python nav a {font-size:.875rem}
-  .selector-unidad button {font-size:.8rem}
+.unidades-python h3 {margin:0}
+.unidades-python h3 button {
+  width:100%;display:grid;grid-template-columns:9ch 1fr auto;align-items:center;gap:1rem;
+  padding:.92rem 0;text-align:left;border:0;background:none;color:var(--secundario);
+  font:570 clamp(1rem,1.35vw,1.19rem)/1.35 var(--sans);letter-spacing:-.02em;
 }
+.unidades-python .numero-unidad {font:500 .83rem/1.4 var(--mono);letter-spacing:0}
+.unidades-python button:is(:hover,[aria-expanded=true]) {color:var(--tinta)}
+.unidades-python button[aria-expanded=true] {cursor:default}
+.unidades-python [aria-expanded=true] .numero-unidad {color:var(--hielo)}
+.unidades-python .indicador {width:.5rem;height:.5rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 .4rem .25rem}
+.unidades-python [aria-expanded=true] .indicador {transform:rotate(-135deg);margin-block:.25rem 0}
+.unidades-python .detalle-unidad {padding:0 0 .8rem calc(9ch + 1rem);font-size:clamp(1rem,1.35vw,1.19rem)}
+.unidades-python p {margin:0 0 .3rem;color:var(--secundario);font-size:1rem;line-height:1.5}
+.unidades-python nav {display:flex;gap:0 1.25rem;flex-wrap:wrap}
+.unidades-python a {display:inline-block;font-size:.94rem;font-weight:600;color:var(--hielo);text-decoration:none;padding-block:.65rem}
+.unidades-python a:hover {text-decoration:underline}
 @media(max-width:560px){
-  .ficha-python .selector-unidad {display:grid;grid-template-columns:1fr 1fr}
+  .unidades-python h3 button {grid-template-columns:auto 1fr auto;gap:.7rem}
+  .unidades-python .numero-unidad {font-size:.75rem}
+  .unidades-python .detalle-unidad {padding-left:0}
+  .unidades-python nav {column-gap:.95rem}
+  .unidades-python a {font-size:.875rem}
 }
