@@ -17,7 +17,7 @@
       ]
     },
     {
-      "source": "/(index.html|config.json|leccion_w01.json|cursos.json|curso.js|curso.css)?",
+      "source": "/(index.html|config.json|leccion_w01.json|cursos.json|curso.js|constelaciones.js|curso.css)?",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]

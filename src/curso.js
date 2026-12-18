@@ -5,6 +5,8 @@
 // La aprobación de un microdesafío sale siempre de ese servidor; este navegador solo guarda la navegación (D-108).
 // Todo el texto se inserta con textContent: nada de lo que llega del servidor se interpreta como HTML.
 
+import { campoConstelaciones } from "./constelaciones.js";
+
 const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto se lee el progreso.
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 const CLAVE_ESTADO = "origami-v1";  // Lo único que esta página guarda en este navegador (localStorage).
@@ -2629,8 +2631,9 @@ function paginaPortada() {
     for (const [curso, zona] of pies) poner(zona, avanceCurso(curso), el("span", { class: "tarjeta-ir" }, P.tarjeta_ir));
   });
   const nodo = el("div", { class: "portada" },
-    // El hero: un título, un subtítulo corto y el acceso a los cursos, centrados (D-147).
+    // El hero: un título, un subtítulo corto y el acceso a los cursos, centrados sobre el campo de constelaciones (D-147).
     el("section", { class: "portada-seccion portada-hero hero-centrado", "aria-labelledby": "titulo-portada" },
+      campoConstelaciones(),
       el("div", { class: "hero-centro" },
         el("h1", { id: "titulo-portada" }, P.titulo, " ", el("span", { class: "tenue" }, P.titulo_tenue)),
         el("p", { class: "portada-lead" }, rico(P.lead)),

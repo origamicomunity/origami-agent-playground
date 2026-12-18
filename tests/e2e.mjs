@@ -341,10 +341,26 @@ try {
   await pag.esperar("document.querySelectorAll('.pasos-como .paso-como').length === " + CURSOS.portada.como.pasos.length +
     " && " + contiene(LECCION.conceptos[0].titulo) + " && /comprobar\\.py 1\\.1/.test(document.querySelector('.pasos-como').innerText)",
     "«Cómo funciona»: los tres pasos, con la primera idea de la lección y el comando de la terminal");
-  // El hero (D-147): solo título, subtítulo y acceso, centrados.
+  // El hero (D-147): solo título, subtítulo y acceso, centrados; detrás, el campo de constelaciones, decorativo.
   await pag.esperar("[...document.querySelector('.hero-centro').children].map((e) => e.tagName).join(' ') === 'H1 P DIV'" +
     " && getComputedStyle(document.querySelector('.hero-centro h1')).textAlign === 'center' && !document.querySelector('.hero-centrado .portada-kicker')",
     "El hero tiene solo un título, un subtítulo y el acceso, centrados");
+  await pag.esperar("(() => { const c = document.querySelector('.hero-centrado canvas.constelaciones'); if (!c || c.getAttribute('aria-hidden') !== 'true') return false;" +
+    " const r = c.getBoundingClientRect(), h = c.parentElement.getBoundingClientRect(); return r.width === h.width && r.height === h.height && c.width >= r.width;" +
+    " })()", "El campo de constelaciones cubre el hero, a resolución nítida y oculto para lectores de pantalla");
+  await pag.esperar("(() => { const c = document.querySelector('canvas.constelaciones'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;" +
+    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "El campo de constelaciones está dibujado");
+  const contarCuadros = (ms) => "new Promise((fin) => { const o = window.requestAnimationFrame; let n = 0; window.requestAnimationFrame = (f) => { n++; return o(f); };" +
+    " setTimeout(() => { window.requestAnimationFrame = o; fin(n); }, " + ms + "); })";
+  comprobar((await pag.js(contarCuadros(700))) > 5, "En la portada, el campo de constelaciones se anima");
+  await pag.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await pag.abrir(PLATAFORMA + "/");
+  await dormir(500);
+  comprobar((await pag.js(contarCuadros(700))) === 0, "Con «menos movimiento» en el sistema, el campo queda quieto");
+  await pag.esperar("(() => { const c = document.querySelector('canvas.constelaciones'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;" +
+    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "…y sigue dibujado, sin moverse");
+  await pag.cdp("Emulation.setEmulatedMedia", { features: [] });
+  await pag.abrir(PLATAFORMA + "/");
   await pag.pulsar(".portada-hero .boton-principal", "Ver los cursos");
   await pag.esperar("document.activeElement && document.activeElement.id === 'titulo-cursos' && window.scrollY > 0", "«Ver los cursos» baja al catálogo");
   await captura(pag, "A · Portada");
@@ -356,6 +372,9 @@ try {
     "La tarjeta abre la página del curso arriba de todo, con su título en la pestaña");
   await pag.esperar("getComputedStyle(document.getElementById('lateral')).display === 'none' && document.getElementById('error-conexion').hidden",
     "La página del curso todavía no muestra la barra del curso ni el aviso «Sin conexión»");
+  await dormir(300);
+  comprobar(!(await pag.js("!!document.querySelector('canvas.constelaciones')")) && (await pag.js(contarCuadros(700))) === 0,
+    "Fuera de la portada no queda el campo de constelaciones ni su animación");
   await pag.esperar("[...document.querySelectorAll('#nav-portada a')].some((a) => a.getAttribute('href') === '#/' && a.innerText.includes(" + JSON.stringify(CURSOS.portada.pagina_curso.volver) + "))",
     "El menú ofrece «" + CURSOS.portada.pagina_curso.volver + "»");
   await pag.esperar("(() => { const v = document.querySelector('.pagina-curso .ide'); return !!v && v.getAttribute('aria-label').length > 40" +

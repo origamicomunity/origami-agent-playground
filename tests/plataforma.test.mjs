@@ -13,6 +13,7 @@ import { cabecerasPara, crearServidor, reglasDeCabeceras } from "../scripts/serv
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const VERCEL = JSON.parse(readFileSync(join(RAIZ, "vercel.json"), "utf8"));
 const JS = readFileSync(join(RAIZ, "src", "curso.js"), "utf8");
+const CONSTELACIONES = readFileSync(join(RAIZ, "src", "constelaciones.js"), "utf8");
 const HTML = readFileSync(join(RAIZ, "src", "index.html"), "utf8");
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
@@ -59,6 +60,7 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
   assert.equal(todas["X-Frame-Options"], "DENY");
   assert.equal(cabecerasPara("/curso.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
   assert.equal(cabecerasPara("/cursos.json", reglasDeCabeceras())["Cache-Control"], "no-cache");
+  assert.equal(cabecerasPara("/constelaciones.js", reglasDeCabeceras())["Cache-Control"], "no-cache");
 });
 
 test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
@@ -73,6 +75,9 @@ test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e
   assert.match(P.como.pasos[2].comando, /^python comprobar\.py \d\.\d$/);
   assert.ok(!existsSync(join(RAIZ, "src", "portada.svg")), "Sin el diagrama de cajas: la imagen es el repositorio real");
   assert.ok(P.lead.length <= 90, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
+  assert.match(JS, /import \{ campoConstelaciones \} from "\.\/constelaciones\.js";/, "El hero usa el campo de constelaciones del propio sitio");
+  for (const externo of ["http://", "https://", "fetch(", "import("]) assert.ok(!CONSTELACIONES.includes(externo), "El campo de constelaciones no carga nada de fuera: " + externo);
+  assert.match(CONSTELACIONES, /prefers-reduced-motion: reduce/, "El campo de constelaciones respeta «menos movimiento»");
   const ids = new Set();
   for (const c of CURSOS.cursos) {
     assert.ok(!ids.has(c.id), "id repetido: " + c.id);
@@ -125,6 +130,7 @@ test("la página del Workshop 01: el repositorio real sin la solución y las eta
 test("la página no usa HTML dinámico, eval ni scripts en línea", () => {
   for (const prohibido of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"]) {
     assert.ok(!JS.includes(prohibido), prohibido);
+    assert.ok(!CONSTELACIONES.includes(prohibido), "constelaciones.js: " + prohibido);
   }
   assert.doesNotMatch(HTML, /<script(?![^>]*\bsrc=)/, "Sin scripts en línea");
   assert.doesNotMatch(HTML, /\son[a-z]+=/, "Sin manejadores en línea");
