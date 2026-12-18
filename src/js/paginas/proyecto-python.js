@@ -22,6 +22,7 @@ function salidaUnidad(u){
     case "06": return conversacion(4);
     case "07": return pantallaMenu(3,pruebas[5]);
     case "08": return pantallaSesion(3,casosSesion(3)[1]);
+    case "12": return "$ python -m centro.pruebas\nPruebas correctas.\n$ python -m centro\n…\nHasta pronto.\nAcciones: 4\nÚltima: Consultar información";
     case "11": return '$ python -c "import operaciones"\n$ python pruebas.py\nPruebas correctas.\n$ python comprobar.py 11';
     case "10": return "Celsius: frío\nTemperatura inválida.\n\nMENÚ\n…\nOpción: 3\nCelsius: 25\nFahrenheit: 77.0\n…\nAcciones: 1\nÚltima: Convertir temperatura";
     case "09": return ">>> convertir(25)\n77.0\n>>> convertir(25) + 1\n78.0\n>>> saludar(\"Ana\")\n'Hola, Ana.'";

@@ -598,3 +598,62 @@ test("Unidad 11 · módulos, contratos y sesiones", {
     assert.equal(datos["11"].criterios.length,9);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import { lecciones as entrega } from "../src/js/entrega.js";
+import { entregaEjemplo } from "../src/js/paquete.js";
+
+test("Unidad 12 · entrega y ejecución independiente", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"entrega-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs","entrega"])cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    const ejecutar=(codigo,datos=[])=>spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),
+      ["-B","-c",codigo],{cwd:dir,encoding:"utf8",input:datos.map(v=>v+"\n").join(""),timeout:3000});
+    assert.equal(entrega.length,8);
+    for(const [i,l] of entrega.entries()){
+      for(const [codigo,salida,datos] of [[l.ejemplo,l.salida,l.entrada],...l.cambios.map(c=>[c[1],c[2],c[4]]),[l.sol,l.meta,l.datos]]){
+        const r=ejecutar(codigo,datos);
+        assert.equal(r.status,0,r.stderr);
+        assert.equal(r.stdout,salida+"\n",codigo);
+      }
+      assert.match(ejecutar(l.error[0],l.error[3]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="12."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra12");
+    writeFileSync(join(dir,"labs/extra12.py"),'def resumen(h: list[str]) -> str:\n    """Última acción."""\n    return h[-1] if h else "Ninguna"\nassert resumen([]) == "Ninguna"\nassert resumen(["A"]) == "A"\nprint("Listo")');
+    comprobar(0,"lab","extra12");
+    const guardar=(nombre,codigo)=>writeFileSync(join(dir,"entrega",nombre==="README.md"?"":"centro",nombre),codigo);
+    comprobar(1,"12.1");
+    for(const k of [1,2,3]){
+      const archivos=entregaEjemplo(k);
+      for(const [nombre,codigo] of Object.entries(archivos))guardar(nombre,codigo);
+      const nombre=["","__init__.py","pruebas.py","README.md"][k];
+      guardar(nombre,k===3?"# guía":archivos[nombre]+'\nprint("ruido")');
+      comprobar(1,"12."+k);
+      guardar(nombre,archivos[nombre]);
+      comprobar(0,"12."+k);
+    }
+    guardar("README.md",entregaEjemplo(3)["README.md"]+"\n");
+    comprobar(1,"12");
+    assert.ok(!existsSync(join(dir,"Python-Command-Center.zip")));
+    comprobar(0,"12.3");comprobar(0,"12");
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    assert.equal(datos["12"].criterios.length,9);
+    const zip=datos["12"].archivo_zip;
+    const r=ejecutar('from zipfile import ZipFile\nwith ZipFile("'+zip+'") as z:\n    assert len(z.namelist()) == 7\n    z.extractall("limpia")');
+    assert.equal(r.status,0,r.stderr);
+    const copia=join(dir,"limpia","entrega");
+    assert.equal(run(copia,"-m","centro.pruebas").stdout,"Pruebas correctas.\n");
+    const sesion=spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),["-B","-m","centro"],{cwd:copia,input:"Sol\n5\n",encoding:"utf8",timeout:3000});
+    assert.match(sesion.stdout,/Acciones: 0\nÚltima: Ninguna/);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

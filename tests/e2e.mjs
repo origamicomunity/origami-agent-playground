@@ -719,12 +719,16 @@ try {
   await pag.esperar("document.querySelector('.ficha-python h1.rv-fin') && document.querySelector('.portada-hero .boton-principal').hash === '#/foundations/00/1'", "La ficha nueva empieza en la unidad 00");
   await captura(pag, "Python - Curso");
   await pag.pulsar(".ver-ruta", "Ver recorrido");
-  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.unidades-python li').length === 12 && document.querySelectorAll('.unidades-python nav a').length === 33", "Doce unidades y tres accesos dentro de cada unidad de estudio");
-  for (const id of ["01","02","03","04","05","06","07","08","09","10","11"]) {
+  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.unidades-python li').length === 13 && document.querySelectorAll('.unidades-python nav a').length === 36", "Trece unidades y tres accesos dentro de cada unidad de estudio");
+  for (const id of ["01","02","03","04","05","06","07","08","09","10","11","12"]) {
     const pliegue = ".proyecto-python [data-unidad='"+id+"']";
     await pag.js(`document.querySelector(${JSON.stringify(pliegue)}).dispatchEvent(new MouseEvent("click",{bubbles:true}))`);
     await pag.esperar(`document.querySelectorAll('.proyecto-python [aria-pressed="true"]').length === 1 && document.querySelector(${JSON.stringify(pliegue)}).getAttribute('aria-pressed') === 'true'`, "Selección única en el abanico · "+id);
     await pag.esperar(`document.querySelectorAll('.unidades-python .detalle-unidad:not([hidden])').length === 1 && !document.querySelector('#detalle-unidad-${id}').hidden`, "Descripción sincronizada · "+id);
+    if(id==="12"){
+      await pag.esperar("document.querySelector('.proyecto-python pre').textContent.includes('Acciones: 4') && document.querySelector('.proyecto-python a').hash === '#/foundations/12/practica'", "Acceso a la entrega final");
+      continue;
+    }
     if(id==="11"){
       await pag.esperar("document.querySelector('.proyecto-python pre').textContent.includes('Pruebas correctas.') && document.querySelector('.proyecto-python a').hash === '#/foundations/11/practica'", "Acceso a calidad y módulos");
       continue;
@@ -753,7 +757,7 @@ try {
     await pag.esperar("document.querySelector('.proyecto-python pre').textContent.split(String.fromCharCode(10))[0].length === "+ancho+" && document.querySelector('.proyecto-python a').hash === '#/foundations/"+id+"/practica'", "Marco y enlace de práctica para la unidad "+id);
   }
   await dormir(900);
-  await pag.esperar("document.querySelectorAll('.fan [aria-disabled=true]').length === 1 && !document.querySelector('.proyecto-python [data-pieza]')","Abanico con una unidad pendiente y sin bloques");
+  await pag.esperar("document.querySelectorAll('.fan [aria-disabled=true]').length === 0 && !document.querySelector('.proyecto-python [data-pieza]')","Abanico completo y sin bloques");
   await captura(pag, "Python - Recorrido");
   await pag.pulsar(".recurso-taller summary", "Programa completo");
   await pag.esperar("document.querySelectorAll('.recurso-taller[open] .pf-fila').length === 13", "El programa de Python incluye las 13 unidades");
@@ -888,9 +892,20 @@ try {
   await pag.pulsar("summary","Consultar mis archivos guardados");
   await pag.pulsar(".u-tools button","operaciones.py");
   await pag.esperar("document.querySelector('#pf-archivo')?.dataset.archivo === 'operaciones' && !!document.querySelector('#u-informe')","Consulta de archivos de la misión");
+  titulo("Python Foundations · Unidad 12");
+  await pag.ir("#/foundations/12/teoria");
+  await pag.esperar("document.querySelectorAll('.tarjeta-concepto').length === 8","Mapa de entrega final");
+  await pag.ir("#/foundations/12/teoria/9");
+  await pag.pulsar(".u-tools button","Leo");
+  await pag.pulsar(".u-tools button","Ver cierre");
+  await pag.esperar("document.querySelector('.v-res')?.innerText.includes('Acciones: 2')","El historial de Leo omite los errores");
+  await pag.ir("#/foundations/12/practica/4");
+  await pag.pulsar("summary","Consultar mis archivos guardados");
+  await pag.pulsar(".u-tools button","README.md");
+  await pag.esperar("document.querySelector('#pf-archivo')?.dataset.archivo === 'final-readme' && !!document.querySelector('#u-informe')","Consulta de la guía de entrega");
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/foundations/11/teoria", "#/foundations/11/teoria/9", "#/foundations/11/practica/4", "#/foundations/11/repaso/10", "#/foundations/10/teoria", "#/foundations/10/teoria/9", "#/foundations/10/practica/4", "#/foundations/10/repaso/10", "#/foundations/09/teoria", "#/foundations/09/teoria/9", "#/foundations/09/practica/4", "#/foundations/09/repaso/10", "#/foundations/08/teoria", "#/foundations/08/teoria/9", "#/foundations/08/practica/4", "#/foundations/08/repaso/10", "#/foundations/07/teoria", "#/foundations/07/teoria/9", "#/foundations/07/practica/4", "#/foundations/07/repaso/10", "#/foundations/06/teoria", "#/foundations/06/teoria/9", "#/foundations/06/practica/4", "#/foundations/06/repaso/10", "#/foundations/05/teoria", "#/foundations/05/teoria/9", "#/foundations/05/practica/4", "#/foundations/05/repaso/10", "#/foundations/04/teoria", "#/foundations/04/teoria/9", "#/foundations/04/practica/4", "#/foundations/04/repaso/10", "#/foundations/03/teoria", "#/foundations/03/teoria/9", "#/foundations/03/practica", "#/foundations/03/practica/3", "#/foundations/03/repaso/10", "#/foundations/02/teoria", "#/foundations/02/teoria/9", "#/foundations/02/practica", "#/foundations/02/practica/3", "#/foundations/02/repaso/10", "#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/foundations/12/teoria", "#/foundations/12/teoria/9", "#/foundations/12/practica/4", "#/foundations/12/repaso/10", "#/foundations/11/teoria", "#/foundations/11/teoria/9", "#/foundations/11/practica/4", "#/foundations/11/repaso/10", "#/foundations/10/teoria", "#/foundations/10/teoria/9", "#/foundations/10/practica/4", "#/foundations/10/repaso/10", "#/foundations/09/teoria", "#/foundations/09/teoria/9", "#/foundations/09/practica/4", "#/foundations/09/repaso/10", "#/foundations/08/teoria", "#/foundations/08/teoria/9", "#/foundations/08/practica/4", "#/foundations/08/repaso/10", "#/foundations/07/teoria", "#/foundations/07/teoria/9", "#/foundations/07/practica/4", "#/foundations/07/repaso/10", "#/foundations/06/teoria", "#/foundations/06/teoria/9", "#/foundations/06/practica/4", "#/foundations/06/repaso/10", "#/foundations/05/teoria", "#/foundations/05/teoria/9", "#/foundations/05/practica/4", "#/foundations/05/repaso/10", "#/foundations/04/teoria", "#/foundations/04/teoria/9", "#/foundations/04/practica/4", "#/foundations/04/repaso/10", "#/foundations/03/teoria", "#/foundations/03/teoria/9", "#/foundations/03/practica", "#/foundations/03/practica/3", "#/foundations/03/repaso/10", "#/foundations/02/teoria", "#/foundations/02/teoria/9", "#/foundations/02/practica", "#/foundations/02/practica/3", "#/foundations/02/repaso/10", "#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");

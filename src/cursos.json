@@ -254,7 +254,7 @@
       "estado": "disponible",
       "numero": "Bloque 01 · Piloto",
       "titulo": "Python Foundations",
-      "resumen": "Aprende a programar desde cero. Empieza con un mensaje en la terminal y usa Python para crear una pantalla de bienvenida con un título, un marco y un saludo.",
+      "resumen": "Aprende a programar desde cero. Empieza con un mensaje en la terminal y termina con una aplicación de Python que otra persona pueda ejecutar y probar.",
       "entrada": "#/foundations/00/1",
       "rutas": [
         "#/foundations"
@@ -268,10 +268,10 @@
       "metricas": [
         {
           "valor": "13",
-          "texto": "unidades previstas"
+          "texto": "unidades"
         },
         {
-          "valor": "12",
+          "valor": "13",
           "texto": "prácticas disponibles"
         },
         {
@@ -286,7 +286,7 @@
       "ficha": [
         {
           "etiqueta": "Proyecto",
-          "valor": "Python Command Center. Más adelante añadirás un menú, una calculadora y un conversor."
+          "valor": "Python Command Center. Construye una terminal con menú, calculadora, conversor e historial. Entrega el programa con sus pruebas y una guía de uso."
         },
         {
           "etiqueta": "Punto de partida",
@@ -374,7 +374,7 @@
           "id": "12",
           "titulo": "Entrega final",
           "objetivo": "Ejecuta el paquete desde la terminal, completa las cinco rutas del menú y demuestra que los errores permiten continuar. Entrega código, pruebas y README.",
-          "estado": "proximamente"
+          "estado": "disponible"
         }
       ]
     }

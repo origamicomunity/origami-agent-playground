@@ -4,7 +4,7 @@ import { el, poner } from "../dom.js";
 import { estado } from "../estado.js";
 
 const fases = ["Descubre", "Aprende", "Predice", "Haz", "Comprueba", "Conecta"];
-const conProyecto = i => i >= 1 && i <= 11;
+const conProyecto = i => i >= 1 && i <= 12;
 const ruta = (i, j=0) => conProyecto(i)?"#/foundations/"+String(i).padStart(2,"0")+"/teoria":"#/foundations/" + String(i).padStart(2,"0") + "/" + (j+1);
 const link = (href, texto, activo=false) => el("a", { href, "aria-current": activo ? "page" : null }, texto);
 
@@ -33,13 +33,13 @@ export function foundations(i,j,n,actual=false) {
   poner(document.getElementById("nav-portada"),link(ficha,"← Python Foundations"),link("#/","Todos los cursos"));
   const indice = el("nav",{"aria-label":"Unidades",class:"pf-indice"},
     link(ficha,"← Python Foundations"),
-    curso.etapas.map((e,n)=>[n===12?el("small",null,"Programa previsto"):null,link(ruta(n), e.id+"   "+e.titulo,n===i)]));
+    curso.etapas.map((e,n)=>[link(ruta(n), e.id+"   "+e.titulo,n===i)]));
   const contenido = el("section",{class:"pf-leccion"},
     el("small",null,"PYTHON COMMAND CENTER  /  UNIDAD "+u.id),
     el("h1",null,u.titulo),el("p",null,u.objetivo),
     activa ? el("nav",{"aria-label":"Fases"},fases.map((fase,k)=>link(ruta(i,k),fase,k===j))) : null,
     el("article",null,activa ? document.getElementById("pf-"+i+"-"+j).content.cloneNode(true) :
-      el("p",null,"Unidad en preparación. Puedes practicar en las unidades 00 a 11.")),
+      el("p",null,"Unidad en preparación. Puedes practicar en las unidades 00 a 12.")),
     activa ? el("p",{id:"pf-estado","aria-live":"polite","data-unidad":i},"Consultando tu progreso…") : null,
     el("footer",null,link(activa && j ? ruta(i,j-1) : i ? ruta(i-1) : ficha,"← Volver"),
       activa && j<5 ? link(ruta(i,j+1),fases[j+1]+" →") :

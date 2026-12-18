@@ -101,15 +101,15 @@ const tareas=[
   "Si las pruebas aisladas pasan y la sesión falla, compara las importaciones, las llamadas y el historial con el programa de la unidad 10.",8]
 ];
 
-function archivosGuardados(nombres){
+export function archivosGuardados(nombres,etiqueta=nombre=>nombre+".py"){
   const zona=el("div",{"aria-live":"polite"});
   const botones=nombres.map((nombre,i)=>el("button",{type:"button","aria-pressed":String(i===0),onclick:async()=>{
     botones.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
     render(nombre);
     try{await leerPuente();}catch{zona.querySelector("#pf-archivo").textContent="Conecta tu servidor para ver el archivo.";}
-  }},nombre+".py"));
+  }},etiqueta(nombre)));
   function render(nombre){
-    poner(zona,el("p",{class:"codigo-titulo"},"Tu código guardado · "+nombre+".py"),
+    poner(zona,el("p",{class:"codigo-titulo"},"Archivo guardado · "+etiqueta(nombre)),
       el("div",{id:"pf-archivo","data-archivo":nombre,"data-reto":nombre},"Leyendo archivo…"));
   }
   render(nombres[0]);
