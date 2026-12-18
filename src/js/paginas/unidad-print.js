@@ -243,7 +243,7 @@ export function unidadPrint(g,k,u=1){
   }
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
     el("a",{class:"item-nav pf-volver",href:ficha},
-      el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
+      el("img",{src:u<=6?"/cursos/origami-barco.webp":"/cursos/origami-avion.webp",alt:"",width:228,height:104}),
       el("span",null,"← "+nombreCurso)),
     el("p",{class:"pf-unidad"},u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),

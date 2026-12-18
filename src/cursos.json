@@ -248,8 +248,8 @@
         "titulo": "Python Foundations I",
         "resumen": "De tu primera línea a una terminal que recibe datos y prepara informes personalizados.",
         "accion": "Empezar desde cero",
-        "src": "/cursos/origami-python.webp",
-        "alt": "Serpiente de papel azul marino sobre un fondo cerúleo."
+        "src": "/cursos/origami-barco.webp",
+        "alt": "Barco de origami cerúleo con pliegues triangulares sobre un fondo gris claro."
       },
       "estado": "disponible",
       "numero": "Curso 01",
@@ -266,10 +266,10 @@
         "#/foundations/06"
       ],
       "imagen": {
-        "src": "/cursos/foundations.webp",
-        "alto": 690,
-        "ancho": 1226,
-        "alt": "Pantalla de bienvenida de Python Command Center en la lección de print()."
+        "src": "/cursos/origami-barco.webp",
+        "ancho": 1440,
+        "alto": 655,
+        "alt": "Barco de origami cerúleo con pliegues triangulares sobre un fondo gris claro."
       },
       "metricas": [
         {
@@ -358,8 +358,8 @@
         "titulo": "Python Foundations II",
         "resumen": "Convierte tu terminal en una aplicación con menú, historial, pruebas y módulos.",
         "accion": "Construir la aplicación",
-        "src": "/cursos/origami-python.webp",
-        "alt": "Serpiente de papel azul marino sobre un fondo cerúleo."
+        "src": "/cursos/origami-avion.webp",
+        "alt": "Avión de origami celeste con las alas plegadas sobre un fondo gris claro."
       },
       "estado": "disponible",
       "numero": "Curso 02",
@@ -375,10 +375,10 @@
         "#/foundations/12"
       ],
       "imagen": {
-        "src": "/cursos/foundations.webp",
-        "alto": 690,
-        "ancho": 1226,
-        "alt": "Pantalla de bienvenida de Python Command Center en la lección de print()."
+        "src": "/cursos/origami-avion.webp",
+        "ancho": 1440,
+        "alto": 655,
+        "alt": "Avión de origami celeste con las alas plegadas sobre un fondo gris claro."
       },
       "metricas": [
         {
