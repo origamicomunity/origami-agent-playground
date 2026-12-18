@@ -82,8 +82,8 @@ test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e
   assert.ok(P.cursos.titulo && P.como.titulo, "Títulos de las secciones de la portada");
   assert.ok(P.pagina_curso.volver && P.pagina_curso.proyecto.titulo && P.pagina_curso.etapas.titulo, "Textos comunes de la página de un curso");
   for (const campo of ["clonar", "ide", "metricas", "cierre", "ficha"]) assert.ok(!(campo in P), "La portada no lleva el contenido de un curso: " + campo);
-  assert.deepEqual(P.como.pasos.map((x) => x.muestra), ["pagina", "editor", "terminal"], "Las tres muestras de «Cómo funciona»");
-  assert.match(P.como.pasos[2].comando, /^python comprobar\.py \d\.\d$/);
+  assert.deepEqual(P.como.pasos.map((x) => x.muestra), ["pagina", "editor", "repaso"], "Las tres muestras de «Cómo funciona»");
+  assert.match(P.como.pasos[1].comando, /^python comprobar\.py \d\.\d$/);
   assert.ok(!existsSync(join(RAIZ, "src", "portada.svg")), "Sin el diagrama de cajas: la imagen es el repositorio real");
   assert.ok(P.lead.length <= 90, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
   assert.match(JS, /import \{ campoConstelaciones \} from "\.\.\/constelaciones\.js";/, "El hero usa el campo de constelaciones del propio sitio");

@@ -72,7 +72,11 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
   const unidad = location.hash.startsWith("#/foundations/01/");
   document.body.classList.toggle("unidad-py", unidad);
+  document.body.classList.toggle("curso-python", location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");
+  const taller = !enPortada && !unidad;
+  document.body.classList.toggle("taller", taller);
+  document.body.classList.toggle("aula", taller || unidad);
   const prefs = leerPrefs();
   const cambio = unidad || enPortada ? {} : { ultima_ruta: location.hash };
   if (location.hash.startsWith("#/w01") && !prefs.iniciado) cambio.iniciado = new Date().toISOString();
@@ -85,7 +89,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   estado.pagina = pagina;
   document.title = pagina.titulo + " · ORIGAMI";
   document.body.classList.toggle("en-portada", enPortada);
-  document.getElementById("marca-sub").textContent = enPortada ? "Cursos" : estado.leccion.taller.titulo;
+  document.getElementById("marca-sub").textContent = enPortada ? "Cursos" : "Agentes sin SDK";
   const principal = document.getElementById("contenido");
   const scroll = window.scrollY;
   principal.replaceChildren(pagina.nodo);

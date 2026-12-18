@@ -1,157 +1,111 @@
-// Fondo del hero de la portada: puntos que derivan despacio y se unen con una línea cuando están cerca.
-// Es decoración de la portada (D-147): no representa al agente ni a ningún evento, y no aparece dentro de los cursos.
-// Idea tomada de «Constellation Field» (21st.dev; MengTo/threeui, licencia MIT), reescrita para ORIGAMI sin dependencias
-// y sin iframe: colores de la marca, se detiene fuera de pantalla o con la pestaña oculta, y queda quieta si la persona
-// pidió menos movimiento en su sistema.
+// Perfil de la ruta en coordenadas normalizadas. Cada franja tapa las de atrás.
+function altura(x, v) {
+  const colina = (a,b,w,h) => Math.exp(-(((x-a)/w)**2 + ((v-b)/h)**2));
+  return (413 + 290*v - 267*colina(.8,.32,.129,.32) - 155*colina(.58,.62,.14,.31)
+    - 128*colina(.99,.16,.11,.28) - 63*colina(.34,.89,.19,.25)
+    + 13*Math.sin(25*x+7*v) + 11*Math.cos(19*x-12*v)
+    + 5*Math.sin(58*x+5*v) + 2.7*Math.sin(92*x+12*v)) / 690;
+}
 
-const ENLACE = 150; // px: distancia máxima para unir dos puntos
-const ATRACCION = 200; // px: radio en el que el puntero atrae un poco a los puntos
-const AREA_POR_PUNTO = 15000; // px² de pantalla por punto: más pantalla, más puntos
-const MIN_PUNTOS = 22;
-const MAX_PUNTOS = 90;
-
-export function campoConstelaciones() {
+export function campoConstelaciones(pausa) {
   const canvas = document.createElement("canvas");
   canvas.className = "constelaciones";
-  canvas.setAttribute("aria-hidden", "true");
+  canvas.setAttribute("aria-hidden","true");
   const ctx = canvas.getContext("2d");
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
-  const puntero = { x: -1e4, y: -1e4 };
-  let ancho = 0;
-  let alto = 0;
-  let color = "#E2BD84";
-  let nodos = [];
-  let cuadro = 0;
-  let anterior = 0;
-  let enPantalla = true;
-  let zona = null;
-
-  const azar = (min, max) => min + Math.random() * (max - min);
-  const nuevoNodo = () => ({ x: azar(0, ancho), y: azar(0, alto), vx: azar(-0.16, 0.16), vy: azar(-0.16, 0.16), r: azar(0.9, 2.1), fase: azar(0, 6.3) });
-
+  let enPantalla = false, detenido = false, cuadro = 0, anterior = 0, tiempo = 0;
+  let ancho = 0, alto = 0, franjas = [], estrellas = [];
   function medir() {
     const caja = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const antes = [ancho, alto];
-    ancho = Math.max(1, Math.round(caja.width));
-    alto = Math.max(1, Math.round(caja.height));
-    canvas.width = Math.round(ancho * dpr);
-    canvas.height = Math.round(alto * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    color = getComputedStyle(canvas).getPropertyValue("--t-acento").trim() || color;
-    const cuantos = Math.min(MAX_PUNTOS, Math.max(MIN_PUNTOS, Math.round((ancho * alto) / AREA_POR_PUNTO)));
-    if (!nodos.length) {
-      nodos = Array.from({ length: cuantos }, nuevoNodo);
-      return;
-    }
-    // Al cambiar de tamaño se conservan los puntos (escalados): la imagen no salta.
-    for (const n of nodos) { n.x *= ancho / antes[0]; n.y *= alto / antes[1]; }
-    while (nodos.length < cuantos) nodos.push(nuevoNodo());
-    nodos.length = cuantos;
-  }
-
-  function mover(paso) {
-    for (const n of nodos) {
-      n.x += n.vx * paso;
-      n.y += n.vy * paso;
-      if (n.x < 0 || n.x > ancho) { n.vx = -n.vx; n.x = Math.min(ancho, Math.max(0, n.x)); }
-      if (n.y < 0 || n.y > alto) { n.vy = -n.vy; n.y = Math.min(alto, Math.max(0, n.y)); }
-      const d = Math.hypot(n.x - puntero.x, n.y - puntero.y);
-      if (d < ATRACCION) { n.x -= (n.x - puntero.x) * 0.004 * paso; n.y -= (n.y - puntero.y) * 0.004 * paso; }
-    }
-  }
-
-  function dibujar(tiempo) {
-    ctx.clearRect(0, 0, ancho, alto);
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < nodos.length; i++) {
-      const a = nodos[i];
-      for (let j = i + 1; j < nodos.length; j++) {
-        const b = nodos[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d >= ENLACE) continue;
-        ctx.globalAlpha = 0.06 + (1 - d / ENLACE) * 0.3;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
+    ancho = caja.width;
+    alto = caja.height;
+    const dpr = Math.min(devicePixelRatio,2);
+    canvas.width = Math.ceil(ancho*dpr);
+    canvas.height = Math.ceil(alto*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const movil = matchMedia("(max-width: 760px)").matches;
+    const filas = movil ? 62 : 108;
+    // Las curvas y los gradientes se calculan solo cuando cambia el tamaño.
+    franjas = Array.from({length:filas},(_,i)=>{
+      const v = i/filas;
+      const trazo = new Path2D();
+      for(let x=-12; x<ancho+20; x+=4) {
+        const t = movil ? .427+.573*x/ancho : x/ancho;
+        trazo.lineTo(x,alto*altura(t,v));
       }
-    }
-    for (const n of nodos) {
-      const brillo = 0.7 + Math.sin(tiempo * 0.001 + n.fase) * 0.3;
-      ctx.globalAlpha = brillo * 0.16;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r * 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = brillo * 0.9;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+      const relleno = new Path2D(trazo);
+      relleno.lineTo(ancho+20,alto+20);
+      relleno.lineTo(-12,alto+20);
+      relleno.closePath();
+      const tinta = ctx.createLinearGradient(0,0,ancho,0);
+      for(let k=0;k<=16;k++){
+        const brillo = .72+.28*Math.cos(9*v+k*.49);
+        tinta.addColorStop(k/16,"rgba(29,157,249," + brillo + ")");
+      }
+      return {v,trazo,relleno,tinta};
+    });
+    estrellas = Array.from({length:Math.floor(ancho*.35)},()=>[Math.random()*ancho,Math.random()*alto*.76]);
+    dibujar();
   }
-
-  function cuadroSiguiente(tiempo) {
-    cuadro = 0;
-    if (!canvas.isConnected) return soltar();
-    const paso = anterior ? Math.min(3, (tiempo - anterior) / (1000 / 60)) : 1;
-    anterior = tiempo;
-    mover(paso);
-    dibujar(tiempo);
+  function dibujar(){
+    ctx.clearRect(0,0,ancho,alto);
+    ctx.fillStyle="#159cfa";
+    estrellas.forEach(([x,y],i)=>{
+      ctx.globalAlpha=.4+.25*Math.sin(i+tiempo);
+      ctx.fillRect(x,y,1.3,1.3);
+    });
+    franjas.forEach(({trazo,relleno,tinta,v},i)=>{
+      ctx.save();
+      ctx.translate(Math.sin(tiempo+v*8)*4,Math.sin(tiempo*1.25+v*9)*alto*.012);
+      ctx.globalAlpha=1;
+      ctx.fillStyle="#101720";
+      ctx.fill(relleno);
+      ctx.strokeStyle=tinta;
+      ctx.lineWidth=i%6 ? .85 : 1.35;
+      ctx.globalAlpha=.66+.21*Math.cos(tiempo*2-v*17);
+      ctx.stroke(trazo);
+      ctx.restore();
+    });
+    ctx.globalAlpha=1;
+  }
+  function animar(ahora){
+    cuadro=0;
+    if(!canvas.isConnected)return soltar();
+    if(ahora-anterior>=32){
+      tiempo+=Math.min(60,ahora-anterior)*.00085;
+      anterior=ahora;
+      dibujar();
+    }
     programar();
   }
-
-  function programar() {
-    const anima = enPantalla && !document.hidden && !quieto.matches && canvas.isConnected && ancho > 1;
-    if (anima && !cuadro) cuadro = requestAnimationFrame(cuadroSiguiente);
-    if (!anima && cuadro) { cancelAnimationFrame(cuadro); cuadro = 0; }
-    if (!anima) anterior = 0;
+  function programar(){
+    if(!canvas.isConnected)return soltar();
+    const activo=enPantalla && !document.hidden && !quieto.matches && !detenido;
+    if(activo && !cuadro)cuadro=requestAnimationFrame(animar);
+    if(!activo){cancelAnimationFrame(cuadro);cuadro=0;}
   }
-
-  const alMoverPuntero = (e) => {
-    const caja = canvas.getBoundingClientRect();
-    puntero.x = e.clientX - caja.left;
-    puntero.y = e.clientY - caja.top;
+  pausa.onclick=()=>{
+    detenido=!detenido;
+    pausa.textContent=detenido ? "▶" : "Ⅱ";
+    pausa.title=detenido ? "Reanudar animación" : "Pausar animación";
+    pausa.setAttribute("aria-label",pausa.title);
+    programar();
   };
-  const alSalirPuntero = () => { puntero.x = -1e4; puntero.y = -1e4; };
-  const alCambiarVisibilidad = () => (canvas.isConnected ? programar() : soltar());
-  const alCambiarMovimiento = () => { dibujar(performance.now()); programar(); };
-
-  const tamano = new ResizeObserver(() => {
-    if (!canvas.isConnected) return soltar();
-    if (!zona) {
-      zona = canvas.parentElement;
-      zona.addEventListener("pointermove", alMoverPuntero);
-      zona.addEventListener("pointerleave", alSalirPuntero);
-    }
-    medir();
-    dibujar(performance.now());
+  const tamano=new ResizeObserver(()=>canvas.isConnected ? medir() : soltar());
+  const vista=new IntersectionObserver(entradas=>{
+    enPantalla=entradas.at(-1).isIntersecting;
     programar();
   });
-  const vista = new IntersectionObserver((entradas) => {
-    enPantalla = entradas[entradas.length - 1].isIntersecting;
-    programar();
-  });
-
-  // Al salir de la portada el lienzo deja el documento: se cortan el bucle y todos los observadores.
-  function soltar() {
-    if (cuadro) cancelAnimationFrame(cuadro);
-    cuadro = 0;
-    tamano.disconnect();
+  function soltar(){
+    cancelAnimationFrame(cuadro);
     vista.disconnect();
-    document.removeEventListener("visibilitychange", alCambiarVisibilidad);
-    quieto.removeEventListener("change", alCambiarMovimiento);
-    if (zona) {
-      zona.removeEventListener("pointermove", alMoverPuntero);
-      zona.removeEventListener("pointerleave", alSalirPuntero);
-    }
+    tamano.disconnect();
+    document.removeEventListener("visibilitychange",programar);
+    quieto.removeEventListener("change",programar);
   }
-
-  tamano.observe(canvas);
   vista.observe(canvas);
-  document.addEventListener("visibilitychange", alCambiarVisibilidad);
-  quieto.addEventListener("change", alCambiarMovimiento);
+  tamano.observe(canvas);
+  document.addEventListener("visibilitychange",programar);
+  quieto.addEventListener("change",programar);
   return canvas;
 }

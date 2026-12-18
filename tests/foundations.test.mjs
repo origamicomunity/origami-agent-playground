@@ -40,3 +40,21 @@ test("Ocho prácticas, transferencia y recuperación de errores",{skip:!existsSy
   assert.equal(datos["lab-extra"].ok,true);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
+
+test("La demostración de la portada coincide con el comprobador de Python Foundations", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const {portada} = JSON.parse(readFileSync(new URL("../src/cursos.json",import.meta.url),"utf8"));
+  const ejemplo = portada.como.pasos.find(p => p.muestra === "editor");
+  const dir = mkdtempSync(join(tmpdir(),"portada-python-"));
+  try {
+    for (const f of ["comprobar.py","tests"]) cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    writeFileSync(join(dir,"main.py"),ejemplo.codigo);
+    assert.equal(ejemplo.comando,"python comprobar.py 1.1");
+    const prueba = run(dir,"comprobar.py","1.1");
+    assert.equal(prueba.status,0,prueba.stderr);
+    assert.ok(prueba.stdout.split(/\r?\n/).includes(ejemplo.salida_ok));
+  } finally {
+    rmSync(dir,{recursive:true,force:true});
+  }
+});

@@ -131,7 +131,7 @@ function proyecto(i){
   solucionLocal.dataset.solucion="";solucionLocal.hidden=true;
   return [
     bloque("turno","Reto "+id+" · main.py","Completa la zona marcada",p(tarea),
-      vistaArchivo("main",id),el("p",{class:"nota"},"Esta vista se actualiza al guardar en tu editor. Las líneas verdes señalan la zona del reto.")),
+      vistaArchivo("main",id),el("p",{class:"nota"},"Esta vista se actualiza al guardar en tu editor. Las líneas azules señalan la zona del reto.")),
     bloque("ejemplo","Objetivo","Salida esperada",terminal(salida)),
     bloque("aplicacion","Terminal 2 · origami-python-foundations","Ejecuta y comprueba",p("Ejecuta cada comando por separado. El primero muestra tu salida. El segundo envía el resultado a la guía. Busca la marca ✓ Superado antes de continuar."),comando("python main.py"),check(i+1),
       el("div",{class:"v-res","data-prueba":claves[i],"aria-live":"polite"},"Leyendo resultado…"),
@@ -165,6 +165,8 @@ export function unidadPrint(g,k){
   const ficha="#/cursos/python-foundations";
   const lista=nombres[g];
   const movil=window.matchMedia("(max-width:860px)").matches;
+  const temas=el("button",{class:"pf-temas",type:"button","aria-expanded":"false","aria-controls":"indice-unidad"},"Temas de la unidad 01");
+  temas.onclick=()=>temas.setAttribute("aria-expanded",String(temas.getAttribute("aria-expanded")!=="true"));
   function tema(h,i,t){
     let clave=null, numero=i>0&&i<=8?String(i).padStart(2,"0"):"";
     if(h===1){
@@ -183,13 +185,15 @@ export function unidadPrint(g,k){
         h===1&&i===5?el("li",{class:"pf-etiqueta"},"Laboratorios"):null,
         tema(h,i,nombre)])));
   }
-  const indice=el("div",{class:"u-indice"},
-    el("a",{class:"item-nav pf-volver",href:ficha},"← Python Foundations"),
+  const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
+    el("a",{class:"item-nav pf-volver",href:ficha},
+      el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
+      el("span",null,"← Python Foundations")),
     el("p",{class:"pf-unidad"},"Unidad 01 · print()"),
     grupos.map(seccion),
-    el("a",{class:"item-nav pf-plan",href:"#/foundations/02/1"},"Plan de la unidad 02 →"));
+    el("a",{class:"item-nav pf-plan",href:"#/foundations/02/1"},"Plan de la unidad 02 →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
-    el("p",{class:"antetitulo"},"Unidad 01 · "+(g===1&&k>4&&k<13?"Laboratorio 01."+(k-4):grupos[g]+(k?" · "+k+" de "+(lista.length-1):""))),
+    el("p",{class:"antetitulo"},"Unidad 01   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio 01."+(k-4):"")),
     cabecera("Python Command Center",lista[k]),
     g===1?el("div",{id:"pf-estado","data-unidad":1,"aria-live":"polite"},"Buscando servidor…"):null,
     contenido(g,k),

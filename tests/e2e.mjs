@@ -59,6 +59,8 @@ if (CAPTURAS) mkdirSync(CAPTURAS, { recursive: true });
 const MAPA = JSON.parse(readFileSync(join(WORKSHOP, "tests", "microdesafios.json"), "utf8"));
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
+const taller = CURSOS.cursos.find(c => c.id === "workshop-01");
+const catalogo = [...CURSOS.cursos].sort((a,b)=>a.tarjeta.orden-b.tarjeta.orden);
 
 let fallas = 0;
 let paso = 0;
@@ -337,29 +339,28 @@ try {
   await pag.esperar("document.documentElement.scrollWidth <= document.documentElement.clientWidth",
     "La portada no se desborda hacia los lados");
   await pag.esperar("document.getElementById('error-conexion').hidden", "La portada no muestra el aviso «Sin conexión»: todavía no hay nada que conectar");
-  await pag.esperar("document.querySelectorAll('.catalogo .tarjeta-curso').length === " + CURSOS.cursos.length + " && " + contiene(CURSOS.cursos[0].titulo),
+  await pag.esperar("document.querySelectorAll('.catalogo .tarjeta-curso').length === " + CURSOS.cursos.length + " && " + contiene(taller.tarjeta.titulo),
     "La portada lista los cursos de cursos.json como tarjetas (" + CURSOS.cursos.length + ")");
   await pag.esperar("[...document.querySelectorAll('.catalogo .tarjeta-curso')].map((a) => a.getAttribute('href')).join(' ') === " +
-    JSON.stringify(CURSOS.cursos.map((c) => "#/cursos/" + c.id).join(" ")), "Cada tarjeta lleva a la página de su curso (#/cursos/<id>)");
+    JSON.stringify(catalogo.map((c) => "#/cursos/" + c.id).join(" ")), "Cada tarjeta lleva a la página de su curso (#/cursos/<id>)");
   await pag.esperar("[...document.querySelectorAll('.tarjeta-imagen img')].every((i) => i.complete && i.naturalWidth > 0 && i.alt.length > 40)",
     "La imagen de cada tarjeta carga bajo la política de seguridad y describe lo que muestra", 8000);
   await pag.esperar("document.querySelectorAll('.pasos-como .paso-como').length === " + CURSOS.portada.como.pasos.length +
-    " && " + contiene(LECCION.conceptos[0].titulo) + " && /comprobar\\.py 1\\.1/.test(document.querySelector('.pasos-como').innerText)",
-    "«Cómo funciona»: los tres pasos, con la primera idea de la lección y el comando de la terminal");
-  // El hero (D-147): solo título, subtítulo y acceso, centrados; detrás, el campo de constelaciones, decorativo.
-  await pag.esperar("[...document.querySelector('.hero-centro').children].map((e) => e.tagName).join(' ') === 'H1 P DIV'" +
-    " && getComputedStyle(document.querySelector('.hero-centro h1')).textAlign === 'center' && !document.querySelector('.hero-centrado .portada-kicker')",
-    "El hero tiene solo un título, un subtítulo y el acceso, centrados");
-  await pag.esperar("(() => { const c = document.querySelector('.hero-centrado canvas.constelaciones'); if (!c || c.getAttribute('aria-hidden') !== 'true') return false;" +
-    " const r = c.getBoundingClientRect(), h = c.parentElement.getBoundingClientRect(); return r.width === h.width && r.height === h.height && c.width >= r.width;" +
-    " })()", "El campo de constelaciones cubre el hero, a resolución nítida y oculto para lectores de pantalla");
+    " && document.querySelector('#muestra-metodo').innerText.includes('comprobar.py 1.1')",
+    "Cómo funciona muestra la práctica de Python y su comando");
+  await pag.esperar("document.querySelectorAll('.cumbre').length === 2 && document.querySelector('.hero-centro a').getAttribute('href') === '#/cursos/python-foundations' && getComputedStyle(document.querySelector('.hero-centro h1')).textAlign !== 'center'",
+    "La ruta incluye los dos cursos y permite empezar desde cero");
+  await pag.esperar("(() => { const c = document.querySelector('.mapa-relieve canvas.constelaciones'); if (!c || c.getAttribute('aria-hidden') !== 'true') return false;" +
+    " const r = c.getBoundingClientRect(), h = c.parentElement.getBoundingClientRect(); return Math.abs(r.width-h.width)<1 && Math.abs(r.height-h.height)<1 && c.width >= r.width;" +
+    " })()", "El relieve cubre el hero, a resolución nítida y oculto para lectores de pantalla");
   await pag.esperar("(() => { const c = document.querySelector('canvas.constelaciones'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;" +
-    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "El campo de constelaciones está dibujado");
+    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "El relieve está dibujado");
+  await pag.esperar("document.querySelector('#muestra-metodo samp').textContent === " + JSON.stringify("✓ " + CURSOS.portada.como.pasos[1].salida_ok), "La demostración muestra la salida de Python Foundations");
   // Las transiciones entre secciones (D-149): el título del hero entra palabra por palabra sin que cambie su texto, y lo
   // que está más abajo espera a entrar en pantalla.
   const tituloHero = CURSOS.portada.titulo + " " + CURSOS.portada.titulo_tenue;
   await pag.esperar("document.querySelector('.portada').classList.contains('rv-activo') && document.querySelectorAll('.hero-centro h1 .rv-palabra').length === " +
-    tituloHero.split(" ").length + " && document.querySelector('.hero-centro h1').innerText === " + JSON.stringify(tituloHero),
+    tituloHero.split(" ").length + " && document.querySelector('.hero-centro h1').textContent === " + JSON.stringify(tituloHero),
     "El título del hero entra palabra por palabra y su texto queda idéntico");
   await pag.esperar("document.querySelector('.hero-centro h1').classList.contains('rv-fin') && getComputedStyle(document.querySelector('.hero-centro .acceso-fila')).opacity === '1'",
     "Terminada la entrada, el título, el subtítulo y los botones del hero se ven completos", 4000);
@@ -367,7 +368,12 @@ try {
     "Lo que está más abajo («Cómo funciona») espera a entrar en pantalla");
   const contarCuadros = (ms) => "new Promise((fin) => { const o = window.requestAnimationFrame; let n = 0; window.requestAnimationFrame = (f) => { n++; return o(f); };" +
     " setTimeout(() => { window.requestAnimationFrame = o; fin(n); }, " + ms + "); })";
-  comprobar((await pag.js(contarCuadros(700))) > 5, "En la portada, el campo de constelaciones se anima");
+  comprobar((await pag.js(contarCuadros(700))) > 5, "En la portada, el relieve se anima");
+  await captura(pag, "Relieve");
+  await pag.pulsar(".pausa","Ⅱ");
+  comprobar((await pag.js(contarCuadros(350))) === 0, "El control pausa el relieve");
+  await pag.pulsar(".pausa","▶");
+  comprobar((await pag.js(contarCuadros(400))) > 1, "El control reanuda el relieve");
   await pag.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await pag.abrir(PLATAFORMA + "/");
   await dormir(500);
@@ -379,7 +385,7 @@ try {
     " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "…y sigue dibujado, sin moverse");
   await pag.cdp("Emulation.setEmulatedMedia", { features: [] });
   await pag.abrir(PLATAFORMA + "/");
-  await pag.pulsar(".portada-hero .boton-principal", "Ver los cursos");
+  await pag.pulsar("#nav-portada button", "Cursos");
   await pag.esperar("document.activeElement && document.activeElement.id === 'titulo-cursos' && window.scrollY > 0", "«Ver los cursos» baja al catálogo");
   await pag.esperar("[...document.querySelectorAll('.catalogo > li')].every((li) => li.classList.contains('rv-visible') && getComputedStyle(li).opacity === '1')" +
     " && document.getElementById('titulo-cursos').classList.contains('rv-fin') && document.getElementById('titulo-cursos').innerText === " + JSON.stringify(CURSOS.portada.cursos.titulo),
@@ -389,19 +395,26 @@ try {
       "Del hero al catálogo, el texto del hero se aleja y se desvanece al ritmo del desplazamiento");
   }
   await captura(pag, "A · Portada");
+  await pag.pulsar(".paso-como","Teoría");
+  await pag.esperar("document.querySelector('#muestra-metodo').innerText.includes('Hola')", "Ejemplo de teoría");
+  await pag.pulsar(".paso-como","Preguntas de repaso");
+  await pag.pulsar("#muestra-metodo summary","Ver respuesta");
+  await pag.esperar("document.querySelector('#muestra-metodo details').open", "Se revela la explicación");
+  await pag.pulsar(".paso-como","Práctica");
+  await pag.esperar("document.querySelector('#muestra-metodo samp').innerText.includes('superado')", "Se recupera el ejemplo de práctica");
 
   titulo("A · La página del curso, en su propia dirección");
-  await pag.pulsar(".catalogo .tarjeta-curso", CURSOS.cursos[0].titulo);
-  await pag.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('#contenido h1').innerText === " + JSON.stringify(CURSOS.cursos[0].titulo) +
-    " && document.title.startsWith(" + JSON.stringify(CURSOS.cursos[0].titulo) + ") && window.scrollY === 0",
+  await pag.pulsar(".catalogo .tarjeta-curso", taller.tarjeta.titulo);
+  await pag.esperar("location.hash === '#/cursos/" + taller.id + "' && document.querySelector('#contenido h1').innerText === " + JSON.stringify(taller.titulo) +
+    " && document.title.startsWith(" + JSON.stringify(taller.titulo) + ") && window.scrollY === 0",
     "La tarjeta abre la página del curso arriba de todo, con su título en la pestaña");
   await pag.esperar("getComputedStyle(document.getElementById('lateral')).display === 'none' && document.getElementById('error-conexion').hidden",
     "La página del curso todavía no muestra la barra del curso ni el aviso «Sin conexión»");
   await pag.esperar("document.querySelector('.pagina-curso').classList.contains('rv-activo') && document.querySelector('.pagina-curso .portada-hero h1').classList.contains('rv-fin')" +
-    " && getComputedStyle(document.querySelector('.pagina-curso .ide')).opacity === '1'", "La página del curso entra con las mismas transiciones", 4000);
+    " && document.querySelector('.pagina-curso .pf-portada')?.naturalWidth > 0 && getComputedStyle(document.querySelector('.pagina-curso .ide')).opacity === '1'", "La página del curso entra con las mismas transiciones", 4000);
   await dormir(300);
   comprobar(!(await pag.js("!!document.querySelector('canvas.constelaciones')")) && (await pag.js(contarCuadros(700))) === 0,
-    "Fuera de la portada no queda el campo de constelaciones ni su animación");
+    "Fuera de la portada no queda el relieve ni su animación");
   await pag.esperar("[...document.querySelectorAll('#nav-portada a')].some((a) => a.getAttribute('href') === '#/' && a.innerText.includes(" + JSON.stringify(CURSOS.portada.pagina_curso.volver) + "))",
     "El menú ofrece «" + CURSOS.portada.pagina_curso.volver + "»");
   await pag.esperar("(() => { const v = document.querySelector('.pagina-curso .ide'); return !!v && v.getAttribute('aria-label').length > 40" +
@@ -413,7 +426,7 @@ try {
   await pag.esperar("(() => { const b = document.querySelector('.portada-hero .boton-principal'); return b.getAttribute('href') === '#/preparar' && b.innerText.includes('Empezar'); })()",
     "Sin recorrido previo ofrece «Empezar», que lleva a «Prepara tu entorno»");
   {
-    const ide = CURSOS.cursos[0].ide;
+    const ide = taller.ide;
     const reales = lineasDe(join(WORKSHOP, ide.archivo)).slice(ide.inicio - 1, ide.inicio - 1 + ide.codigo.length);
     comprobar(JSON.stringify(reales) === JSON.stringify(ide.codigo),
       "El editor de la página del curso copia " + ide.archivo + " sin resolver (líneas " + ide.inicio + "–" + (ide.inicio + ide.codigo.length - 1) + ")");
@@ -430,12 +443,12 @@ try {
     const faltanLineas = ide.salida.filter((l) => !lineasReales.includes(l));
     comprobar(sinEmpezar.status === 4 && faltanLineas.length === 0, "La terminal de la página del curso copia la salida real de comprobar.py 1.1 sin empezar (→ 4)", faltanLineas.join(" | "));
   }
-  await pag.esperar("document.querySelectorAll('.curso-etapas .etapa-fila').length === " + CURSOS.cursos[0].etapas.length + " && document.querySelectorAll('.curso-etapas .pieza-fila').length === 3",
+  await pag.esperar("document.querySelectorAll('.curso-etapas .etapa-fila').length === " + taller.etapas.length + " && document.querySelectorAll('.curso-etapas .pieza-fila').length === 3",
     "La tabla del curso muestra sus etapas y los 3 microdesafíos de W01");
-  await pag.esperar("document.querySelectorAll('.portada-metricas li').length === " + CURSOS.cursos[0].metricas.length +
-    " && [...document.querySelectorAll('.metrica-valor')].map((e) => e.textContent).join(' ') === '0 3 " + CURSOS.cursos[0].etapas.length + " $0'",
+  await pag.esperar("document.querySelectorAll('.portada-metricas li').length === " + taller.metricas.length +
+    " && [...document.querySelectorAll('.metrica-valor')].map((e) => e.textContent).join(' ') === '0 3 " + taller.etapas.length + " $0'",
     "Las cifras del curso: dependencias, microdesafíos y etapas calculados de la lección y del catálogo");
-  await pag.esperar(contiene(CURSOS.cursos[0].pregunta) + " && document.querySelectorAll('.curso-ficha dt').length === " + CURSOS.cursos[0].ficha.length,
+  await pag.esperar(contiene(taller.pregunta) + " && document.querySelectorAll('.curso-ficha dt').length === " + taller.ficha.length,
     "«Qué vas a construir»: la pregunta del agente y la ficha del curso");
   await pag.esperar("document.querySelector('.portada-cierre .boton-principal').getAttribute('href') === '#/preparar'", "El cierre de la página del curso también lleva a «Prepara tu entorno»");
   await captura(pag, "A · Página del curso");
@@ -530,13 +543,13 @@ try {
   await pag.esperar(contiene("Cambiaste tu región después de esta comprobación"), "Al cambiar el archivo, avisa que falta volver a comprobar", 6000);
   r = cli("1.1");
   comprobar(r.codigo === 0, "python comprobar.py 1.1 con la solución → 0", r.salida.slice(-300));
-  comprobar(r.salida.split("\n").includes(CURSOS.portada.como.pasos[2].salida_ok), "«Cómo funciona» copia la línea real de W01.1 superado");
+  comprobar(r.salida.split("\n").includes("✓ W01.1 superado."), "El comprobador de W01 confirma el primer reto");
   {
     const codigo = "import json, agent, provider\nprint(json.dumps(provider.construir_payload([agent.mensaje_sistema(), " +
       "{'role': 'user', 'content': agent.PREGUNTA_BASE}]), ensure_ascii=False))";
     const real = spawnSync(PYTHON, ["-c", codigo], { cwd: COPIA, encoding: "utf8", env: entornoPython, timeout: 60000 });
     let igual = false;
-    try { igual = JSON.stringify(JSON.parse(real.stdout)) === JSON.stringify(CURSOS.cursos[0].ide.payload); } catch { /* se informa abajo */ }
+    try { igual = JSON.stringify(JSON.parse(real.stdout)) === JSON.stringify(taller.ide.payload); } catch { /* se informa abajo */ }
     comprobar(igual, "El payload de la página del curso es el que arma construir_payload() con W01.1 resuelto", (real.stderr || real.stdout || "").slice(-300));
   }
   await pag.esperar("!!document.querySelector('.celebracion')", "La página celebra W01.1 superado, sin recargar", 6000);
@@ -625,10 +638,10 @@ try {
   // ==============================================================================================================
   titulo("D · Persistencia, ventana privada y reinicios");
   await pag.abrir(PLATAFORMA + "/");
-  await pag.esperar("location.hash === '#/' && document.querySelector('.catalogo .tarjeta-pie').innerText.includes('3 de 3')",
+  await pag.esperar("location.hash === '#/' && document.querySelector('.catalogo [href$=workshop-01] .tarjeta-pie').innerText.includes('3 de 3')",
     "Al volver a abrir, la tarjeta del curso en la portada muestra el avance que leyó de la terminal: 3 de 3", 8000);
-  await pag.pulsar(".catalogo .tarjeta-curso", CURSOS.cursos[0].titulo);
-  await pag.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('.portada-hero .boton-principal').getAttribute('href') === '#/w01/cierre'",
+  await pag.pulsar(".catalogo .tarjeta-curso", taller.tarjeta.titulo);
+  await pag.esperar("location.hash === '#/cursos/" + taller.id + "' && document.querySelector('.portada-hero .boton-principal').getAttribute('href') === '#/w01/cierre'",
     "La página del curso ofrece «Continuar» en la última pantalla (#/w01/cierre)");
   await pag.esperar("document.querySelector('.pagina-curso .zona-avance').innerText.includes('3 de 3')", "La página del curso también muestra 3 de 3");
   await pag.pulsar(".portada-hero .boton-principal", "Continuar");
@@ -645,8 +658,8 @@ try {
   const { browserContextId } = await cdp("Target.createBrowserContext");
   if (MODO === "publico") await permisoRedLocal("granted", browserContextId);
   const privada = await nuevaPagina("ventana privada", browserContextId);
-  await privada.abrir(PLATAFORMA + "/#/cursos/" + CURSOS.cursos[0].id);
-  await privada.esperar("location.hash === '#/cursos/" + CURSOS.cursos[0].id + "' && document.querySelector('.portada-hero .boton-principal').innerText.includes('Empezar')" +
+  await privada.abrir(PLATAFORMA + "/#/cursos/" + taller.id);
+  await privada.esperar("location.hash === '#/cursos/" + taller.id + "' && document.querySelector('.portada-hero .boton-principal').innerText.includes('Empezar')" +
     " && (!localStorage.getItem('origami-v1') || !JSON.parse(localStorage.getItem('origami-v1')).conexion)",
     "Una ventana privada abre la página del curso con «Empezar», sin recorrido ni conexión guardados");
   await privada.ir("#/preparar");
@@ -691,15 +704,38 @@ try {
   }
 
   // ==============================================================================================================
+  titulo("Python Foundations · Unidad 01");
+  await pag.ir("#/cursos/python-foundations");
+  await pag.esperar("document.querySelector('.ficha-python .pf-portada')?.naturalWidth > 0", "Cargó la portada de Python");
+  await captura(pag, "Python - Curso");
+  await pag.pulsar(".pf-accesos a", "Teoría");
+  await pag.esperar("document.querySelectorAll('.u-print .tarjeta-concepto').length === 8", "Hay ocho microlecciones");
+  await captura(pag, "Python - Mapa");
+  await pag.pulsar(".tarjeta-concepto[href$='/teoria/3']", "");
+  await pag.esperar("!!document.querySelector('.v-codigo')", "Se puede explorar el código");
+  await captura(pag, "Python - Teoria");
+  await pag.ir("#/foundations/01/practica/1");
+  await pag.esperar("!!document.querySelector('#pf-estado')", "La práctica muestra la conexión");
+  await pag.ir("#/foundations/01/repaso/1");
+  await pag.pulsar(".opciones button", "Tres");
+  await pag.esperar("!!document.querySelector('.opciones .correcta') && !!document.querySelector('.explicacion')", "El repaso explica la respuesta");
+  await captura(pag, "Python - Repaso");
+
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/", "#/cursos/" + CURSOS.cursos[0].id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");
-    comprobar(anchos.pagina <= anchos.vista, ruta + " cabe en " + anchos.vista + " px", JSON.stringify(anchos));
+    comprobar(anchos.pagina <= anchos.vista && anchos.vista === 375, ruta + " cabe en " + anchos.vista + " px", JSON.stringify(anchos));
   }
-  await captura(pag, "Celular · Preparar 7");
+  await pag.pulsar(".indice-taller .pf-temas", "Temas del workshop");
+  await pag.pulsar("#practica-w01 summary", "Práctica");
+  await pag.esperar("document.querySelector('#practica-w01 a')?.offsetWidth > 0 && document.documentElement.scrollWidth <= 375", "El menú móvil muestra los retos sin desbordar");
+  await captura(pag, "Celular · Temas del workshop");
+  await pag.pulsar("#practica-w01 a", "W01.1");
+  await pag.esperar("location.hash === '#/w01/1' && document.querySelector('.pf-temas').getAttribute('aria-expanded') === 'false'", "Elegir un reto móvil cierra el índice");
+  await captura(pag, "Celular · Primer reto");
   await pag.tamano(1440, 900);
 
   // ==============================================================================================================

@@ -12,7 +12,7 @@ const TITULOS = [".portada-hero h1", ".seccion-cabecera h2", ".portada-cierre h2
 const BLOQUES = [
   ".hero-centro .portada-lead", ".hero-centro .acceso-fila",
   ".portada-kicker", ".seccion-lead", ".catalogo > li", ".paso-como",
-  ".portada-hero-lado", ".portada-clonar", ".pagina-curso .ide", ".portada-metricas > li",
+  ".pf-hero .portada-lead", ".pf-portada", ".portada-clonar", ".portada-metricas > li",
   ".curso-proyecto > *", ".panel-etapas", ".cierre-texto", ".cierre-accion",
 ].join(", ");
 

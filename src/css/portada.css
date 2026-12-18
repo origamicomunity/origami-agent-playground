@@ -26,19 +26,8 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 .portada-mini { margin: 0 0 .55rem; font: .68rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--t-texto-3); }
 
 /* Hero de la portada (D-147): título y subtítulo centrados sobre el campo de constelaciones (constelaciones.js). */
-.hero-centrado { display: grid; place-items: center; min-height: min(calc(100svh - var(--barra)), 52rem); padding-block: clamp(5rem, 12vh, 8rem);
-  text-align: center; overflow: hidden; isolation: isolate; }
-.constelaciones { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none;
-  /* Más tenue detrás del texto y desvanecido hacia abajo: el hero se funde con la sección siguiente, sin un borde recto. */
-  -webkit-mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%), linear-gradient(#000 55%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(0, 0, 0, .18), #000 82%), linear-gradient(#000 55%, transparent);
-  mask-composite: intersect;
-  animation: rv-aparecer 1.8s ease-out both; }
-.hero-centro { display: flex; flex-direction: column; align-items: center; max-width: 60rem; }
-.hero-centrado h1 { max-width: 15ch; font-size: clamp(2.6rem, 1rem + 5.6vw, 6.2rem); }
-.hero-centrado .portada-lead { max-width: 40rem; margin: 1.7rem auto 2.4rem; font-size: clamp(1.05rem, .95rem + .35vw, 1.22rem); text-wrap: balance; }
-.hero-centrado .acceso-fila { justify-content: center; }
+.constelaciones { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; animation:rv-aparecer 1s ease-out both }
+.hero-centro {display:flex;flex-direction:column}
 
 /* Transiciones entre secciones (D-149). Al entrar en pantalla (revelar.js, adaptado de «Blur Fade» y «Text Reveal (Mask)» de
    21st.dev): los bloques aparecen con opacidad, desenfoque y una subida corta; las palabras de los títulos suben desde una
@@ -56,13 +45,11 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
    (se mueve más lento). Solo en navegadores con «animation-timeline»; en los demás, el hero se desplaza como siempre. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero-centrado { view-timeline: --rv-hero block; }
-    .hero-centro { animation: rv-hero-texto linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 85%; }
-    .hero-centrado .constelaciones { animation: rv-aparecer 1.8s ease-out both, rv-hero-fondo linear both;
-      animation-timeline: auto, --rv-hero; animation-range: normal, exit 0% exit 100%; }
+    .relieve { view-timeline: --rv-hero block; }
+    @media(min-width:761px){.hero-centro { animation: rv-hero-texto linear both; animation-timeline: --rv-hero; animation-range: exit 18% exit 85%; }}
   }
 }
-@keyframes rv-hero-texto { to { opacity: 0; transform: translateY(12vh) scale(.94); filter: blur(6px); } }
+@keyframes rv-hero-texto { to { opacity: 0; transform: translateY(4vh) scale(.98); } }
 @keyframes rv-hero-fondo { to { transform: translateY(30%); } }
 .portada-hero-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 4vw, 4rem); align-items: end; }
 .portada-hero h1 { margin: 0; font-size: clamp(2.6rem, 1.1rem + 4.7vw, 5.4rem); font-weight: 400; line-height: .98; letter-spacing: -.045em; color: var(--t-texto); text-wrap: balance; }

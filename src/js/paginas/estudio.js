@@ -31,9 +31,9 @@ function anatomia(l){
   return [p("Toca cada fragmento o recórrelo con la tecla Tab para ver su función."),codigo,detalle];
 }
 export function mapa(){
-  return [p("Sigue el orden propuesto o elige el tema que necesitas repasar. Aquí encontrarás solo explicaciones y ejemplos. Usa Práctica para escribir código y Repaso para responder preguntas."),
+  return [p("Explora las ocho microlecciones de print(). Para escribir código abre Práctica. Cuando quieras comprobar lo aprendido, entra en Preguntas de repaso."),
     el("ol",{class:"rejilla-conceptos"},lecciones.map((l,i)=>el("li",null,
-      el("a",{href:micro(i+1),class:"tarjeta-concepto"},el("span",{class:"concepto-num"},i+1),
+      el("a",{href:micro(i+1),class:"tarjeta-concepto"},el("span",{class:"concepto-num"},String(i+1).padStart(2,"0")),
         el("span",{class:"tarjeta-texto"},el("strong",null,l.titulo),el("span",{class:"sub"},l.pregunta)))))),
     el("a",{class:"chip-python",href:micro(9)},"Visor de ejecución →")," ",ruta(10,"Glosario y referencias →")];
 }

@@ -2,43 +2,40 @@
   "version": 1,
   "nota": "Catálogo de la portada (#/) y página de cada curso (#/cursos/<id>). La portada solo lleva lo común a todos los cursos; cada curso es una entrada de «cursos» con su tarjeta (titulo, resumen, imagen) y su página. estado: disponible o proximamente. entrada: la primera pantalla del curso. rutas: las direcciones que son de ese curso (para ofrecer «Continuar donde quedaste»). Las etapas del Workshop 01 deben coincidir con leccion_w01.json. Su ventana «ide» copia datos reales del repositorio de ejercicios: las líneas de provider.py sin resolver, los archivos de su raíz, el payload que arma construir_payload() ya resuelta y la salida de comprobar.py 1.1 antes de empezar; su imagen es una captura de esa ventana. La prueba de punta a punta compara todo con el repositorio.",
   "portada": {
-    "antetitulo": "Origami · Python y agentes",
-    "titulo": "Aprende a programar",
-    "titulo_tenue": "construyendo.",
-    "lead": "Cursos prácticos: escribes el código en tu editor y tu terminal lo comprueba.",
-    "boton_cursos": "Ver los cursos",
+    "antetitulo": "Ruta de aprendizaje",
+    "titulo": "De tu primera línea de código",
+    "titulo_tenue": "a tu primer agente.",
+    "lead": "Aprende Python en tu editor. Cada reto que resuelves se convierte en parte de tu proyecto.",
+    "boton_cursos": "Cursos",
     "boton_como": "Cómo funciona",
     "cursos": {
       "antetitulo": "Catálogo",
-      "titulo": "Cursos",
-      "lead": "Empieza desde cero con Python o aplica lo que sabes construyendo un agente. En cada curso mejoras un mismo proyecto."
+      "titulo": "¿Qué quieres construir?",
+      "lead": "Elige un proyecto. Trabajarás en tu editor y comprobarás cada reto desde la terminal."
     },
     "tarjeta_ir": "Ver el curso →",
     "mas_cursos": "Más cursos en preparación",
     "como": {
-      "antetitulo": "Método",
-      "titulo": "Cómo funciona cada curso",
-      "lead": "La página enseña, tú escribes y tu terminal ejecuta.",
+      "antetitulo": "Método Origami",
+      "titulo": "Cómo funciona",
       "pasos": [
         {
-          "etiqueta": "Lees",
-          "titulo": "Lees aquí",
-          "muestra": "pagina",
-          "texto": "Cada etapa explica una idea con ejemplos y te dice qué parte del código vas a escribir."
+          "titulo": "Teoría",
+          "texto": "Entiende una idea con un ejemplo breve.",
+          "muestra": "pagina"
         },
         {
-          "etiqueta": "Escribes",
-          "titulo": "Escribes en tu editor",
+          "titulo": "Práctica",
+          "texto": "Edita el proyecto y comprueba tu solución.",
           "muestra": "editor",
-          "texto": "El código vive en tu computadora, en el repositorio del curso. Esta página no ejecuta ni guarda tu código."
+          "codigo": "print(\"PYTHON COMMAND CENTER\")",
+          "comando": "python comprobar.py 1.1",
+          "salida_ok": "Checkpoint superado."
         },
         {
-          "etiqueta": "Compruebas",
-          "titulo": "Compruebas en tu terminal",
-          "muestra": "terminal",
-          "texto": "Un comando prueba lo que escribiste y esta página muestra el resultado sola.",
-          "comando": "python comprobar.py 1.1",
-          "salida_ok": "✓ W01.1 superado."
+          "titulo": "Preguntas de repaso",
+          "texto": "Explica qué cambió y por qué funciona.",
+          "muestra": "repaso"
         }
       ]
     },
@@ -53,11 +50,21 @@
         "titulo": "Etapas"
       }
     },
-    "pie": "Modo simulado: sin clave de API y sin costo"
+    "pie": "Python Foundations · Agent Workshop"
   },
   "cursos": [
     {
       "id": "workshop-01",
+      "tarjeta": {
+        "orden": 2,
+        "tema": "Agentes",
+        "nivel": "Intermedio",
+        "titulo": "Agentes sin SDK",
+        "resumen": "Programa un agente que elige herramientas, las ejecuta y verifica sus respuestas.",
+        "accion": "Construir mi agente",
+        "src": "/cursos/origami-agentes.webp",
+        "alt": "Zorro de papel cerúleo y blanco sobre un fondo grafito."
+      },
       "estado": "disponible",
       "numero": "Workshop 01",
       "titulo": "Construye un agente sin SDK",
@@ -234,6 +241,16 @@
     },
     {
       "id": "python-foundations",
+      "tarjeta": {
+        "orden": 1,
+        "tema": "Python",
+        "nivel": "Desde cero",
+        "titulo": "Python Foundations",
+        "resumen": "Crea un centro de comandos mientras aprendes a escribir y ejecutar tus primeras líneas de Python.",
+        "accion": "Empezar con Python",
+        "src": "/cursos/origami-python.webp",
+        "alt": "Serpiente de papel azul marino sobre un fondo cerúleo."
+      },
       "estado": "disponible",
       "numero": "Bloque 01 · Piloto",
       "titulo": "Python Foundations",
