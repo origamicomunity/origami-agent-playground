@@ -78,7 +78,7 @@ function proyecto(k){
       comando("python comprobar.py "+id),el("div",{"data-prueba":id,class:"v-res","aria-live":"polite"}),
       abrir("Pista",p(pistas[k-1]),el("a",{href:enlace([5,8,7,4][k-1])},"Repasar el concepto →")),
       p("La comparación se habilita después del primer intento."),ayuda,
-      fin?p("Conserva esta carpeta para la unidad 02. Allí detectarás ID duplicados cuando la agenda crezca."):null)];
+      fin?el("a",{href:"#/estructuras/02/teoria"},"Continuar a la unidad 02 · Colecciones e identidad →"):null)];
 }
 const examen=[
  [2,'t = {"priority":"alta", "title":"A"}\nprint(t["title"])',"¿Qué se obtiene?",["alta","A","0"],1,"title identifica el dato sin depender de la posición."],
@@ -105,4 +105,4 @@ function contenido(g,k){
  return repaso(k,registros,"DS01",enlace);
 }
 export const extra={lab:"Crea dos libros llamados Python con ID 3 y 8. Copia el segundo y marca solo la copia como prestada. Muestra el ID del primero, el del segundo y el estado de la copia.",meta:"3 8 True",orientacion:"Los libros comparten título, no ID.",pista:"Usa copy sobre el segundo libro.",sol:'a = {"id":3,"title":"Python","prestado":False}\nb = {"id":8,"title":"Python","prestado":False}\nc = b.copy()\nc["prestado"] = True\nprint(a["id"], b["id"], c["prestado"])'};
-export const estructuras={lecciones:registros,contenido,retos,mision,claves:["1.1","1.2","1.3"],conectar};
+export const estructuras={titulo:"De una línea a un registro",archivo:"tareas.py",visor:"Visor de registros",siguiente:"#/estructuras/02/teoria",lecciones:registros,contenido,retos,mision,claves:["1.1","1.2","1.3"],conectar};

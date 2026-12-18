@@ -1,5 +1,5 @@
 // Cada ejemplo se ejecuta de forma independiente. Los laboratorios usan la misma fuente que la guía.
-const leccion=(titulo,pregunta,problema,teoria,partes,ejemplo,salida,pasos,cambios,error,puente,
+export const leccion=(titulo,pregunta,problema,teoria,partes,ejemplo,salida,pasos,cambios,error,puente,
   [lab,sol,meta,orientacion,pista],quiz,reflexion,claves)=>({
     titulo,pregunta,problema,teoria,partes,ejemplo,salida,pasos:pasos.map((x,i)=>[String(i+1),x]),
     cambios,error,puente,lab,sol,meta,orientacion,pista,quiz,reflexion,claves

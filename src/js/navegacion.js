@@ -1,7 +1,7 @@
 import { unidadPrint } from "./paginas/unidad-print.js";
 import { estructuras } from "./paginas/unidad-registros.js";
-import { avanceDatos } from "./puente.js";
-import { enlacePF } from "./puente.js";
+import { unidadColecciones } from "./paginas/unidad-colecciones.js";
+import { avanceDatos, enlacePF } from "./puente.js";
 // Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
 
 import { foundations, progresoFoundations } from "./paginas/foundations.js";
@@ -25,10 +25,10 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
-  const ds=hash.match(/^#\/estructuras\/01\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  const ds=hash.match(/^#\/estructuras\/(0[12])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(ds){
-    const g=["teoria","practica","repaso"].indexOf(ds[1]),k=Number(ds[2]||0);
-    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,1,estructuras);
+    const g=["teoria","practica","repaso"].indexOf(ds[2]),k=Number(ds[3]||0);
+    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,Number(ds[1]),ds[1]==="02"?unidadColecciones:estructuras);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){
@@ -94,7 +94,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   guardarPrefs(cambio);
   const pagina = paginaDe(location.hash)();
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
-  if(datos) guardarPrefs({dsRuta:location.hash,dsTitulo:pagina.titulo});
+  if(datos) guardarPrefs({dsRuta:location.hash,dsTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
   else if (cursoPF) {
     const ultimo={ruta:location.hash,titulo:pagina.titulo};
     const historial={...prefs.pfCursos};

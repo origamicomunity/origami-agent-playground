@@ -58,7 +58,7 @@ export function clase(n,temas=lecciones,proyecto="Python Command Center"){
   return [indiceNiveles(items.map((t,i)=>["v"+i,t])),bloque("problema","El problema",l.pregunta,p(l.problema)),secciones.map((s,i)=>conId("v"+i,s))];
 }
 export function practica(n,temas=lecciones,unidad="01",carpeta="origami-python-foundations"){
-  const l=temas[n-1],id=unidad==="extra01"?unidad:unidad+"."+n,archivo="labs/"+id+".py";
+  const l=temas[n-1],id=/^extra[0-9]{2}$/.test(unidad)?unidad:unidad+"."+n,archivo="labs/"+id+".py";
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
       p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),respuestas(l.datos),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),

@@ -225,3 +225,17 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .ds-futuro small {margin-left:auto}
 @media(min-width:1050px){.inicio .catalogo:has(a[href$="python-data-structures"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.unidades-python .ds-futuro{flex-wrap:wrap;gap:.45rem}.ds-futuro small{width:100%;padding-left:1.7rem}}
+
+.ds-lote {display:grid;gap:.45rem;margin:1rem 0;padding:0;list-style:none}
+.ds-lote li {display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.85rem 1rem;background:#161719;border:1px solid #35363a;border-radius:10px}
+.ds-lote li[aria-current=step] {border-color:var(--hielo);box-shadow:inset 3px 0 var(--hielo)}
+.ds-lote li span,.ds-lote li b {font:500 .86rem/1.45 var(--mono)}
+.ds-lote li span,.ds-lote li small,.ds-lote [data-estado=espera] b {color:var(--secundario)}
+.ds-lote li small {display:block;margin-top:.15rem}
+.ds-lote [data-estado=aceptada] b {color:#7ed9b7}
+.ds-lote [data-estado=descarte] b {color:#ffad9a}
+.ds-lote [data-estado=aviso] b {color:#f8d58c}
+@media(max-width:570px){
+  .ds-lote li {grid-template-columns:2.1rem minmax(0,1fr);gap:.4rem}
+  .ds-lote li b {grid-column:2}
+}

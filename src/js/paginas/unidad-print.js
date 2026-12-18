@@ -213,7 +213,7 @@ export function unidadPrint(g,k,u=1,ds=null){
   const enlace=(h,i=0)=>(ds?"#/estructuras/":"#/foundations/")+id+"/"+base[h]+(i?"/"+i:"");
   const titulos=curso?.lecciones.map(l=>l.titulo);
   const secciones=curso?[
-    ["Mapa de teoría",...titulos,ds?"Visor de registros":u===12?"Visor de la entrega":u===11?"Visor de módulos":u===10?"Visor de errores":u===9?"Visor de funciones":u===8?"Visor de bucles":u===7?"Visor de decisiones":u===6?"Visor de entrada":u===5?"Visor de expresiones":u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
+    ["Mapa de teoría",...titulos,ds?ds.visor:u===12?"Visor de la entrega":u===11?"Visor de módulos":u===10?"Visor de errores":u===9?"Visor de funciones":u===8?"Visor de bucles":u===7?"Visor de decisiones":u===6?"Visor de entrada":u===5?"Visor de expresiones":u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
     ["Continuar el proyecto",...curso.retos,ds?ds.mision:u>=4?curso.mision:u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
@@ -237,7 +237,7 @@ export function unidadPrint(g,k,u=1,ds=null){
     return el("details",{class:"pf-grupo"+(g===h?" pf-actual":""),open:g===h&&!movil},
       el("summary",null,t),
       el("ul",null,secciones[h].map((nombre,i)=>[
-        h===1&&i===1?el("li",{class:"pf-etiqueta"},ds?"Proyecto · centro/tareas.py":u===12?"Proyecto · entrega/":"Proyecto · main.py"):null,
+        h===1&&i===1?el("li",{class:"pf-etiqueta"},ds?"Proyecto · centro/"+ds.archivo:u===12?"Proyecto · entrega/":"Proyecto · main.py"):null,
         h===1&&i===5?el("li",{class:"pf-etiqueta"},ds||u>=3?"Laboratorios opcionales":"Laboratorios"):null,
         tema(h,i,nombre)])));
   }
@@ -245,7 +245,7 @@ export function unidadPrint(g,k,u=1,ds=null){
     el("a",{class:"item-nav pf-volver",href:ficha},
       el("img",{src:ds?"/cursos/origami-pez.webp":u<=6?"/cursos/origami-barco.webp":"/cursos/origami-avion.webp",alt:"",width:228,height:104}),
       el("span",null,"← "+nombreCurso)),
-    el("p",{class:"pf-unidad"},ds?"Unidad 01 · De una línea a un registro":u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
+    el("p",{class:"pf-unidad"},ds?"Unidad "+id+" · "+ds.titulo:u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
     ds?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver misión final →"):u===6?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega de Foundations I →"):u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
@@ -254,6 +254,6 @@ export function unidadPrint(g,k,u=1,ds=null){
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,nombreCurso],
-      (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
+      (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,"Unidad 02 · Colecciones e identidad"]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

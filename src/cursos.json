@@ -459,7 +459,8 @@
       "estado": "disponible",
       "entrada": "#/estructuras/01/teoria",
       "rutas": [
-        "#/estructuras/01"
+        "#/estructuras/01",
+        "#/estructuras/02"
       ],
       "tarjeta": {
         "orden": 1.75,
@@ -467,7 +468,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar la agenda",
-        "resumen": "Crea la primera tarea de tu agenda y aprende a reconocerla aunque cambie de posición.",
+        "resumen": "Organiza las tareas de tu agenda y detecta reenvíos sin perder el estado de cada tarea.",
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
@@ -477,7 +478,7 @@
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
-      "resumen": "Convierte tu Python Command Center en una agenda. En la primera unidad representarás tareas con diccionarios y aprenderás a distinguir dos que se llaman igual.",
+      "resumen": "Convierte tu Python Command Center en una agenda. Crea tareas con identidad propia y revisa una colección para distinguir reenvíos de tareas con el mismo título.",
       "etapas": [
         {
           "id": "01",
@@ -487,7 +488,7 @@
         {
           "id": "02",
           "titulo": "Colecciones e identidad",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "03",
