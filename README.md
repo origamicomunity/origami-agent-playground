@@ -1,4 +1,8 @@
-# ORIGAMI · Agent Playground — plataforma web
+# ORIGAMI · Plataforma de cursos
+
+El catálogo incluye Agent Workshop y Python Foundations. Para iniciar los dos cursos desde sus repositorios ejecuta `npm run local`. Consulta [integración local](INTEGRACION.md) para configurar rutas, puertos y pruebas.
+
+## Guía específica de Agent Workshop
 
 La página del taller **W01 · Construye un agente sin SDK**: preparación del entorno, lección, microdesafíos, pistas y la vista que dibuja lo que hizo el agente. Es un **sitio estático** (HTML, CSS y JavaScript sin dependencias) pensado para publicarse en Vercel.
 

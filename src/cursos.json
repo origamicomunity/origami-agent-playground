@@ -2,16 +2,16 @@
   "version": 1,
   "nota": "Catálogo de la portada (#/) y página de cada curso (#/cursos/<id>). La portada solo lleva lo común a todos los cursos; cada curso es una entrada de «cursos» con su tarjeta (titulo, resumen, imagen) y su página. estado: disponible o proximamente. entrada: la primera pantalla del curso. rutas: las direcciones que son de ese curso (para ofrecer «Continuar donde quedaste»). Las etapas del Workshop 01 deben coincidir con leccion_w01.json. Su ventana «ide» copia datos reales del repositorio de ejercicios: las líneas de provider.py sin resolver, los archivos de su raíz, el payload que arma construir_payload() ya resuelta y la salida de comprobar.py 1.1 antes de empezar; su imagen es una captura de esa ventana. La prueba de punta a punta compara todo con el repositorio.",
   "portada": {
-    "antetitulo": "Origami · AI Engineering",
-    "titulo": "Entiende cómo funciona un agente de IA",
-    "titulo_tenue": "construyéndolo.",
+    "antetitulo": "Origami · Python y agentes",
+    "titulo": "Aprende a programar",
+    "titulo_tenue": "construyendo.",
     "lead": "Cursos prácticos: escribes el código en tu editor y tu terminal lo comprueba.",
     "boton_cursos": "Ver los cursos",
     "boton_como": "Cómo funciona",
     "cursos": {
       "antetitulo": "Catálogo",
       "titulo": "Cursos",
-      "lead": "Cada curso es un repositorio que clonas y etapas que completas en orden. Cada etapa agrega una pieza al mismo programa."
+      "lead": "Empieza desde cero con Python o aplica lo que sabes construyendo un agente. En cada curso mejoras un mismo proyecto."
     },
     "tarjeta_ir": "Ver el curso →",
     "mas_cursos": "Más cursos en preparación",
@@ -231,6 +231,135 @@
       "cierre": {
         "titulo": "Empieza por la primera etapa"
       }
+    },
+    {
+      "id": "python-foundations",
+      "estado": "disponible",
+      "numero": "Bloque 01 · Piloto",
+      "titulo": "Python Foundations",
+      "resumen": "Construye Python Command Center desde tu primera línea de código. Empieza con dos prácticas y explora el programa de 13 unidades.",
+      "entrada": "#/foundations/00/1",
+      "rutas": [
+        "#/foundations"
+      ],
+      "imagen": {
+        "src": "/cursos/foundations.webp",
+        "alto": 690,
+        "ancho": 1226,
+        "alt": "Pantalla de bienvenida de Python Command Center en la lección de print()."
+      },
+      "metricas": [
+        {
+          "valor": "13",
+          "texto": "unidades previstas"
+        },
+        {
+          "valor": "2",
+          "texto": "prácticas disponibles"
+        },
+        {
+          "valor": "1",
+          "texto": "proyecto acumulativo"
+        },
+        {
+          "valor": "0",
+          "texto": "dependencias externas de Python"
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Proyecto",
+          "valor": "Python Command Center, una aplicación de terminal con saludo, calculadora, conversor y menú."
+        },
+        {
+          "etiqueta": "Punto de partida",
+          "valor": "Sin experiencia previa. Python 3.11 o posterior."
+        },
+        {
+          "etiqueta": "Práctica local",
+          "valor": "Abre ejercicios en tu editor. En la unidad 01 conecta el servidor desde Práctica y completa las zonas TODO de main.py."
+        }
+      ],
+      "etapas": [
+        {
+          "id": "00",
+          "titulo": "Primera ejecución",
+          "objetivo": "¿Qué ocurre entre guardar un archivo y ver un mensaje en la terminal?",
+          "estado": "disponible"
+        },
+        {
+          "id": "01",
+          "titulo": "Salida con print()",
+          "objetivo": "¿Cómo reconocerías tu aplicación al abrirla por primera vez?",
+          "estado": "disponible"
+        },
+        {
+          "id": "02",
+          "titulo": "Texto y formato",
+          "objetivo": "Genera el separador repitiendo un símbolo y centra el título. Cambia el ancho sin volver a escribir la línea.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "03",
+          "titulo": "Variables",
+          "objetivo": "Guarda nombre, versión y ancho en variables. Comprueba que al cambiar la versión también cambia la cabecera.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "04",
+          "titulo": "Tipos y conversiones",
+          "objetivo": "Convierte el ancho escrito como texto en un entero antes de dibujar el separador. Explica qué pasa con un valor como «ancho».",
+          "estado": "proximamente"
+        },
+        {
+          "id": "05",
+          "titulo": "Operadores",
+          "objetivo": "Calcula suma, resta, producto y cociente con dos números fijos. Cambia los valores y predice el nuevo resultado.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "06",
+          "titulo": "Entrada de datos",
+          "objetivo": "Pide el nombre y dos números. Saluda a la persona y usa sus valores en la calculadora.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "07",
+          "titulo": "Decisiones",
+          "objetivo": "Muestra cinco opciones. Según la elección, saluda, calcula, convierte Celsius a Fahrenheit, muestra información o termina.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "08",
+          "titulo": "Listas y bucles",
+          "objetivo": "Recorre la lista de opciones con for y repite el menú con while. Prueba dos operaciones seguidas y después sal.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "09",
+          "titulo": "Funciones",
+          "objetivo": "Separa los cálculos de la lectura y la impresión. Comprueba que convertir 25 °C devuelve 77 °F sin pedir datos.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "10",
+          "titulo": "Validación y errores",
+          "objetivo": "Prueba una opción desconocida, un número mal escrito y una división por cero. Recupera el menú en cada caso.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "11",
+          "titulo": "Calidad y módulos",
+          "objetivo": "Divide el programa en menú, operaciones y validaciones. Añade anotaciones, docstrings y pruebas. Importar operaciones debe dejar la terminal en silencio.",
+          "estado": "proximamente"
+        },
+        {
+          "id": "12",
+          "titulo": "Entrega final",
+          "objetivo": "Ejecuta el paquete desde la terminal, completa las cinco rutas del menú y demuestra que los errores permiten continuar. Entrega código, pruebas y README.",
+          "estado": "proximamente"
+        }
+      ]
     }
   ]
 }

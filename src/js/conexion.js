@@ -39,16 +39,20 @@ function errorDeConexion(tipo, mensaje, status) {
   return error;
 }
 
-async function pedir(ruta, conToken) {
-  const c = datosConexion();
-  const opciones = { cache: "no-store", credentials: "omit", mode: "cors", headers: {} };
+function pedir(ruta, conToken) {
+  return pedirLocal(puertoActual(), ruta, conToken, datosConexion());
+}
+
+export async function pedirLocal(puerto, ruta, conToken, c, signal) {
+  if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) throw errorDeConexion("puerto", "Puerto inválido.");
+  const opciones = { cache: "no-store", credentials: "omit", mode: "cors", headers: {}, signal };
   if (conToken) {
     if (!c) throw errorDeConexion("sin_codigo", "Falta el código de conexión.");
     opciones.headers["X-Origami-Token"] = c.token;
   }
   let respuesta;
   try {
-    respuesta = await fetch("http://127.0.0.1:" + puertoActual() + ruta, opciones);
+    respuesta = await fetch("http://127.0.0.1:" + puerto + ruta, opciones);
   } catch {
     throw errorDeConexion("red", "No hay respuesta del servidor local.");
   }

@@ -1,0 +1,42 @@
+import {repositorio} from "../scripts/repos.mjs";
+import {existsSync} from "node:fs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdirSync,cpSync, mkdtempSync, writeFileSync, rmSync,readFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {spawnSync} from "node:child_process";
+import {lecciones} from "../src/js/microlecciones.js";
+
+const ejercicios=repositorio("foundations");
+test("Contenido de las ocho microlecciones",()=>{
+ assert.equal(lecciones.length,8);
+ for(const l of lecciones)assert.ok(l.titulo && l.ejemplo && l.sol && l.quiz);
+});
+const run=(cwd,...args)=>spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),["-B",...args],{cwd,encoding:"utf8"});
+test("Ocho prácticas, transferencia y recuperación de errores",{skip:!existsSync(join(ejercicios,"comprobar.py")) && !process.env.ORIGAMI_FOUNDATIONS_DIR ? "Configura origami.foundations para las pruebas entre repositorios" : false},()=>{
+ const dir=mkdtempSync(join(tmpdir(),"unidad-py-"));
+ try{
+  for(const f of ["comprobar.py","tests"])cpSync(join(ejercicios,f),join(dir,f),{recursive:true,filter:r=>!r.includes("__pycache__")});
+  mkdirSync(join(dir,"labs"));
+  assert.equal(lecciones.length,8);
+  [...lecciones,{sol:'print(1,"Saludar",sep=". ",end=" – ")\nprint("disponible")'}].forEach((l,i)=>{
+   const id=i===8?"extra":"01."+(i+1);
+   const comprobar=()=>run(dir,"comprobar.py","lab",id);
+   writeFileSync(join(dir,"labs",id+".py"),'print("intento")');
+   assert.equal(comprobar().status,1,id);
+   writeFileSync(join(dir,"labs",id+".py"),l.sol);
+   const prueba=comprobar();
+   assert.equal(prueba.status,0,id+prueba.stdout+prueba.stderr);
+   if(i<8){
+    assert.equal(run(dir,"-c",l.ejemplo).stdout,l.salida+"\n");
+    assert.equal(run(dir,"-c",l.partes.map(x=>x[0]).join("")).status,0);
+   }
+  });
+  writeFileSync(join(dir,"labs/01.4.py"),'print("10 + 5")\nprint(15)');
+  assert.equal(run(dir,"comprobar.py","lab","01.4").status,1);
+  const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+  assert.equal(datos["lab-01.4"].ok,false);
+  assert.equal(datos["lab-extra"].ok,true);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});

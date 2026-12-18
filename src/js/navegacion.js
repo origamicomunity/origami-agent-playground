@@ -1,5 +1,7 @@
+import { enlacePF } from "./puente.js";
 // Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
 
+import { foundations, progresoFoundations } from "./paginas/foundations.js";
 import { api, cambiarFase, guardarCache, mostrarError, ocultarError, pintarConexion, progresoDeCache, RE_CONECTAR, revisarConexion, tomarConexionDeHash } from "./conexion.js";
 import { el } from "./dom.js";
 import { conexion, estado, guardarPrefs, leerPrefs } from "./estado.js";
@@ -20,6 +22,16 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
+  const seccion=hash.match(/^#\/foundations\/01\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  if(seccion){
+    const grupo=["teoria","practica","repaso"].indexOf(seccion[1]);
+    const paso=Number(seccion[2]||0);
+    if(paso<=[10,13,10][grupo])return ()=>foundations(1,grupo,paso,true);
+  }
+  const detalle = hash.match(/^#\/foundations\/01\/2\/([1-8])$/);
+  if (detalle) return () => foundations(1,1,Number(detalle[1]));
+  const pf = hash.match(/^#\/foundations\/(0[0-9]|1[0-2])\/([1-6])$/);
+  if (pf) return () => foundations(Number(pf[1]), Number(pf[2])-1);
   const fijas = {
     "#/": paginaPortada,
     "#/preparar": paginaPrepararInicio,
@@ -50,7 +62,7 @@ export function paginaDe(hash) {
 let soltarTransiciones = () => {};
 
 export function navegar(primeraVez = false, conservarScroll = false) {
-  if (RE_CONECTAR.test(location.hash)) {
+  if (!enlacePF() && RE_CONECTAR.test(location.hash)) {
     tomarConexionDeHash();
     cambiarFase("conectando");
     reintentarAhora();
@@ -58,15 +70,18 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (location.hash === "#/prep") history.replaceState(null, "", location.pathname + "#/preparar"); // Dirección de la versión anterior.
   // Sin dirección (o una que no existe): la portada. Desde allí, «Continuar» lleva a la última pantalla del curso.
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
-  const enPortada = location.hash === "#/" || location.hash.startsWith("#/cursos/");
+  const unidad = location.hash.startsWith("#/foundations/01/");
+  document.body.classList.toggle("unidad-py", unidad);
+  const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");
   const prefs = leerPrefs();
-  const cambio = enPortada ? {} : { ultima_ruta: location.hash };
+  const cambio = unidad || enPortada ? {} : { ultima_ruta: location.hash };
   if (location.hash.startsWith("#/w01") && !prefs.iniciado) cambio.iniciado = new Date().toISOString();
   const paso = location.hash.match(/^#\/preparar\/(\d)$/);
   if (paso) cambio.preparar = { ...(prefs.preparar || {}), [paso[1]]: true };
   guardarPrefs(cambio);
   const pagina = paginaDe(location.hash)();
-  if (!enPortada) guardarPrefs({ ultima_titulo: pagina.titulo });
+  if (unidad) guardarPrefs({ pfRuta: location.hash, pfTitulo: pagina.titulo });
+  else if (!enPortada) guardarPrefs({ ultima_titulo: pagina.titulo });
   estado.pagina = pagina;
   document.title = pagina.titulo + " · ORIGAMI";
   document.body.classList.toggle("en-portada", enPortada);
@@ -76,8 +91,20 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   principal.replaceChildren(pagina.nodo);
   soltarTransiciones();
   soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
-  pintarNavegacion();
-  pintarConexion();
+  if (unidad) {
+    document.getElementById("marca-sub").textContent = "Python Foundations";
+    const lateral=document.getElementById("lateral");
+    lateral.replaceChildren(pagina.indice);
+    lateral.scrollTop=0;
+    const activo=lateral.querySelector("details[open] [aria-current=page]");
+    if(activo){
+      const exceso=activo.getBoundingClientRect().bottom-lateral.getBoundingClientRect().bottom;
+      if(exceso>0) lateral.scrollTop=exceso+16;
+    }
+  } else {
+    pintarNavegacion();
+    pintarConexion();
+  }
   window.scrollTo(0, conservarScroll ? scroll : 0);
   // Si al navegar seguía un desplazamiento suave (p. ej., «Ver los cursos» y enseguida una tarjeta), Chrome deja la
   // página nueva unos píxeles más abajo de su principio: se corrige en el cuadro siguiente.
@@ -119,7 +146,9 @@ async function leerProgreso(forzar) {
 async function ciclo() {
   clearTimeout(estado.temporizador);
   try {
-    if (conexion.fase !== "conectado") {
+    if (location.hash.startsWith("#/foundations/")) {
+      await progresoFoundations();
+    } else if (conexion.fase !== "conectado") {
       await revisarConexion();
       if (conexion.fase === "conectado") await leerProgreso(true);
       else pintarProgresoGlobal();
@@ -140,7 +169,7 @@ export function reintentarAhora() {
 }
 
 export async function iniciar() {
-  tomarConexionDeHash();
+  if(!enlacePF())tomarConexionDeHash();
   const principal = document.getElementById("contenido");
   try {
     const [config, leccion, cursos] = await Promise.all(["/config.json", "/leccion_w01.json", "/cursos.json"].map(async (ruta) => {

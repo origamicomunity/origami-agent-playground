@@ -15,6 +15,8 @@ function rutaDeCurso(curso, ruta) {
 
 function continuarCurso(curso) {
   const prefs = leerPrefs();
+  if (curso.id === "python-foundations" && rutaDeCurso(curso, prefs.pfRuta) && paginaDe(prefs.pfRuta))
+    return { ruta: prefs.pfRuta, titulo: prefs.pfTitulo };
   return rutaDeCurso(curso, prefs.ultima_ruta) && paginaDe(prefs.ultima_ruta) ? { ruta: prefs.ultima_ruta, titulo: prefs.ultima_titulo } : null;
 }
 
@@ -177,7 +179,7 @@ export function paginaPortada() {
       cabeceraSeccion(P.cursos.antetitulo, tituloCursos, P.cursos.lead),
       el("ul", { class: "catalogo" },
         pies.map(([curso, zona]) => el("li", null, tarjetaCatalogo(curso, zona))),
-        P.mas_cursos ? el("li", { class: "catalogo-proximo" },
+        P.mas_cursos && cursos.length === 1 ? el("li", { class: "catalogo-proximo" },
           el("span", { class: "mas-icono", "aria-hidden": "true" }, "+"), el("p", null, P.mas_cursos)) : null)),
     el("section", { class: "portada-seccion portada-como", "aria-labelledby": "titulo-como" },
       cabeceraSeccion(P.como.antetitulo, tituloComo, P.como.lead),

@@ -132,6 +132,11 @@ function solucion(clave) {
 }
 
 const PUERTO_LOCAL = await puertoLibre();
+// La primera búsqueda también debe apuntar al servidor temporal, aunque W01 ya esté abierto en 8765.
+const archivoConfig = join(DIST, "config.json");
+const configPrueba = JSON.parse(readFileSync(archivoConfig, "utf8"));
+configPrueba.puerto_predeterminado = PUERTO_LOCAL;
+writeFileSync(archivoConfig, JSON.stringify(configPrueba));
 const SERVIDOR = "http://127.0.0.1:" + PUERTO_LOCAL;
 let servidor = null;
 async function iniciarServidor() {

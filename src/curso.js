@@ -1,4 +1,4 @@
-// ORIGAMI · plataforma del workshop W01 (repositorio origami-agent-playground).
+// ORIGAMI · plataforma de Agent Workshop y Python Foundations (repositorio origami-agent-playground).
 // La terminal ejecuta, la página enseña (D-76, D-77): esta página no inicia procesos ni escribe archivos.
 // Vive publicada (HTTPS) y lee, a través del servidor local de cada alumna (http://127.0.0.1:PUERTO), lo que dejó
 // `python comprobar.py`: el resultado de cada comprobación, el código actual de sus regiones y los eventos reales.

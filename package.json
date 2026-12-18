@@ -2,13 +2,14 @@
   "name": "origami-agent-playground",
   "version": "0.1.0",
   "private": true,
-  "description": "ORIGAMI · plataforma web del workshop W01: lección, microdesafíos y visualizador del agente. Lee lo que hace la terminal de cada alumna a través de su servidor local.",
+  "description": "ORIGAMI · plataforma de Python Foundations y Agent Workshop con comprobación local.",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "local": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/servir.mjs",
     "test": "node --test \"tests/*.test.mjs\"",

@@ -94,7 +94,7 @@ function main() {
   mkdirSync(DIST, { recursive: true });
   cpSync(SRC, DIST, { recursive: true, filter: (ruta) => !/(^|[\\/])\.[^\\/]+$/.test(ruta) || ruta === SRC });
   writeFileSync(join(DIST, "config.json"), JSON.stringify(config, null, 2) + "\n");
-  writeFileSync(join(DIST, "index.html"), conPrecargas(readFileSync(join(SRC, "index.html"), "utf8")));
+  writeFileSync(join(DIST, "index.html"), conPrecargas(readFileSync(join(SRC, "index.html"), "utf8").replace("</body>", readFileSync(join(SRC,"foundations.html"),"utf8") + "</body>")));
   console.log("✓ Build listo en " + DIST);
   console.log("  repositorio de ejercicios: " + (config.repo_url || "SIN CONFIGURAR"));
   console.log("  puerto del servidor local por defecto: " + config.puerto_predeterminado + " · API compatible: " + config.api_compatible);
