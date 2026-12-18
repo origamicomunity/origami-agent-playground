@@ -135,7 +135,7 @@ function tarjetaCatalogo(curso, zonaPie) {
       el("span", {class:"esquina"}, curso.id==="python-data-structures"?"PYTHON  /  03":curso.tarjeta ? curso.parte ? "PYTHON  /  " + (curso.parte===1?"I":"II") : String(ficha.orden).padStart(2,"0") + " / " + ficha.tema : curso.numero),
       el("span", {class:"salto", "aria-hidden":"true"}, "↗")),
     el("div", {class:"tarjeta-cuerpo"},
-      el("p", {class:"curso-numero"}, curso.id==="python-data-structures"?"Intermedio · 2 unidades disponibles":curso.estado === "disponible" ? curso.parte ? curso.tarjeta.nivel+" · "+curso.etapas.length+" unidades" : curso.tarjeta?.nivel || curso.numero : "Próximamente"),
+      el("p", {class:"curso-numero"}, curso.id==="python-data-structures"?"Intermedio · 3 unidades disponibles":curso.estado === "disponible" ? curso.parte ? curso.tarjeta.nivel+" · "+curso.etapas.length+" unidades" : curso.tarjeta?.nivel || curso.numero : "Próximamente"),
       el("h3", {id:titulo}, curso.tarjeta?.titulo || curso.titulo),
       el("p", {class:"tarjeta-resumen"}, rico(curso.tarjeta?.resumen || curso.resumen)),
       zonaPie));
@@ -442,9 +442,14 @@ function fichaDatos(curso){
     descripcion:"Recorre cuatro entradas. Conserva la primera versión de cada ID y señala las coincidencias de taller y título.",
     ejemplo:"La 14 sigue hecha. La 31 se acepta y queda para revisión.",
     terminal:"Entrada: [27, 14, 14, 31]\nAceptadas: [27, 14, 31]\nÍndices descartados: [2]\nRevisar: [31]"};
+  const tercera={id:"03",titulo:curso.etapas[2].titulo,base:"#/estructuras/03/",
+    descripcion:"Crea la 42, completa solo la 31 y elimina la 27. Consulta la agenda sin modificar la versión original.",
+    ejemplo:"La consulta distingue una tarea ausente de una tarea pendiente.",
+    terminal:"Alta 42: creada\nCompletar 31: completada\nEliminar 27: eliminada\nConsulta 27: ausente\nConsulta 31: #31 | Leer | media | Hecha | T01\nAgenda: [14, 31, 42]"};
   const ruta=leerPrefs().dsRuta;
-  const practicaActual=(ruta?.startsWith(segunda.base)?segunda.base:base)+"practica";
-  const {lista,proyecto}=recorridoPython([unidad,segunda],curso.etapas,ruta);
+  const unidades=[unidad,segunda,tercera];
+  const practicaActual=(unidades.find(u=>ruta?.startsWith(u.base))?.base||base)+"practica";
+  const {lista,proyecto}=recorridoPython(unidades,curso.etapas,ruta);
   const titulo=el("h2",{id:"titulo-etapas",tabindex:-1},"Tu recorrido");
   navPortada(el("a",{href:"#/"},"← Todos los cursos"),el("button",{type:"button",onclick:irA(titulo)},"Recorrido"),el("a",{href:practicaActual},"Conectar proyecto →"));
   const avance=el("p",{class:"nota-taller"},"Python 3.11+ · Foundations II o experiencia equivalente");
@@ -456,7 +461,7 @@ function fichaDatos(curso){
       el("div",{class:"pf-paso"},el("strong",null,"Proyecto 02 · Smart Task Manager"),el("a",{href:practicaActual},"Traer mi entrega o descargar la base →")),avance),
       el("img",{class:"pf-portada",src:curso.imagen.src,alt:curso.imagen.alt,width:1440,height:655})))),
     el("section",{class:"portada-seccion recorrido-taller"},el("div",{class:"pf-programa"},
-      el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},"2 de 6 unidades disponibles")),
+      el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},"3 de 6 unidades disponibles")),
       el("div",{class:"curso-proyecto"},lista,proyecto))),
     el("section",{class:"portada-seccion recursos-taller"},el("h2",null,"Material del curso"),
       el("details",{class:"recurso-taller"},el("summary",null,"Antes de empezar"),el("div",{class:"detalle-taller"},

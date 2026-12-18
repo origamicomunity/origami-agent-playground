@@ -254,6 +254,6 @@ export function unidadPrint(g,k,u=1,ds=null){
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,nombreCurso],
-      (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,"Unidad 02 · Colecciones e identidad"]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
+      (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,ds.tituloSiguiente]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

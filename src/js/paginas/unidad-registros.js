@@ -105,4 +105,4 @@ function contenido(g,k){
  return repaso(k,registros,"DS01",enlace);
 }
 export const extra={lab:"Crea dos libros llamados Python con ID 3 y 8. Copia el segundo y marca solo la copia como prestada. Muestra el ID del primero, el del segundo y el estado de la copia.",meta:"3 8 True",orientacion:"Los libros comparten título, no ID.",pista:"Usa copy sobre el segundo libro.",sol:'a = {"id":3,"title":"Python","prestado":False}\nb = {"id":8,"title":"Python","prestado":False}\nc = b.copy()\nc["prestado"] = True\nprint(a["id"], b["id"], c["prestado"])'};
-export const estructuras={titulo:"De una línea a un registro",archivo:"tareas.py",visor:"Visor de registros",siguiente:"#/estructuras/02/teoria",lecciones:registros,contenido,retos,mision,claves:["1.1","1.2","1.3"],conectar};
+export const estructuras={titulo:"De una línea a un registro",archivo:"tareas.py",visor:"Visor de registros",siguiente:"#/estructuras/02/teoria",tituloSiguiente:"Unidad 02 · Colecciones e identidad",lecciones:registros,contenido,retos,mision,claves:["1.1","1.2","1.3"],conectar};

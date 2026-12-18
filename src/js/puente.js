@@ -11,7 +11,8 @@ export function enlacePF(){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionDS:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=pedida==="02"||(!pedida&&leerPrefs().dsRuta?.startsWith("#/estructuras/02/"))?"02":"01";
+    const candidata=pedida||leerPrefs().dsRuta?.split("/")[2];
+    const unidad=["01","02","03"].includes(candidata)?candidata:"01";
     history.replaceState(null,"",location.pathname+"#/estructuras/"+unidad+"/practica");
     return true;
   }
@@ -53,7 +54,7 @@ export function panelConexion(unidad=1,ds=false){
   }},"Conectar");
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const origen = local || (ds && location.protocol==="https:") ? " --origen " + location.origin : "";
-  const servidor = "python visualizer/server.py" + (ds&&unidad===2?" --unidad 02":"") + origen;
+  const servidor = "python visualizer/server.py" + (ds&&unidad>1?" --unidad "+String(unidad).padStart(2,"0"):"") + origen;
   const panel = [
     bloque("aplicacion","01 · Preparación","Clona el proyecto una sola vez",
       el("p",null,"Necesitas Git, Python 3.11 o posterior y un editor como VS Code. Si ya tienes la carpeta origami-python-foundations, pasa al paso 2."),
@@ -75,10 +76,10 @@ export function panelConexion(unidad=1,ds=false){
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
-  if(ds&&unidad===2)return [panel[2],
+  if(ds&&unidad>1)return [panel[2],
     bloque("prueba","04 · Terminal 2","Trabaja en la misma carpeta",
-      el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/colecciones.py."),
-      el("a",{href:"#/estructuras/02/practica/1"},"Abrir el reto 2.1 →"))];
+      el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/"+(unidad===3?"agenda":"colecciones")+".py."),
+      el("a",{href:"#/estructuras/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir el reto "+unidad+".1 →"))];
   if(ds)return [
     bloque("ejemplo","Terminal 1 · estructuras-01","Verifica tu punto de partida",comando("python -m centro.pruebas"),comando("python -m centro"),
       el("p",null,"Escribe Ana, 3, 25 y 5, una respuesta por línea. Comprueba la conversión a 77.0 y sal antes de iniciar el servidor.")),
@@ -91,9 +92,9 @@ export async function leerPuente(zona,ds=false){
   const c=leerPrefs()[ds?"conexionDS":"conexionPF"];
   if(!c)throw Error("Sin conectar");
   await verificar(c,ds?"python-data-structures":"python-foundations");
-  if(ds&&zona.dataset.unidad==="2"&&zona.dataset.servidor!==String(c.puerto)){
+  if(ds&&Number(zona.dataset.unidad)>1&&zona.dataset.servidor!==String(c.puerto)){
     const catalogo=await get(c,"curso/retos");
-    if(!catalogo.archivos?.colecciones)throw Error("Este servidor solo tiene la unidad 01. Abre la carpeta actualizada y reinicia el servidor de la 02.");
+    if(!catalogo.archivos?.[zona.dataset.unidad==="3"?"agenda":"colecciones"])throw Error("Este servidor no incluye la unidad "+zona.dataset.unidad.padStart(2,"0")+". Abre la carpeta actualizada y reinicia el servidor.");
     zona.dataset.servidor=String(c.puerto);
   }
   const caja=document.getElementById("pf-archivo");
@@ -152,7 +153,7 @@ export async function avanceDatos(){
     }
     for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
-      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
     }

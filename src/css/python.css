@@ -239,3 +239,7 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .ds-lote li {grid-template-columns:2.1rem minmax(0,1fr);gap:.4rem}
   .ds-lote li b {grid-column:2}
 }
+
+.ds-acciones label {display:inline-flex;align-items:center;gap:.5rem;font:500 .95rem var(--mono);color:var(--hielo)}
+.ds-acciones select {color:inherit;background:#17191c;padding:.55rem;border:1px solid #505960;border-radius:7px;font:inherit}
+.ds-acciones select:focus-visible {outline:2px solid var(--hielo);outline-offset:2px}

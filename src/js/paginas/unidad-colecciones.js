@@ -164,7 +164,7 @@ function proyecto(k){
       el("div",{"data-prueba":id,class:"v-res","aria-live":"polite"}),
       abrir("Pista",p(pistas[k-1]),el("a",{href:enlace([3,4,7,8][k-1])},"Repasar el concepto →")),
       p("La comparación se habilita después del primer intento."),ayuda,
-      fin?p("Conserva tu colección de tareas aceptadas. En la unidad 03 usarás sus ID para consultar y cambiar tareas."):null)];
+      fin?el("a",{href:"#/estructuras/03/teoria"},"Continuar a la unidad 03 · Operaciones sobre tareas →"):null)];
 }
 export const examen=[
  [2,'for i, n in enumerate([9, 4, 4]):\n    if n == 9:\n        print(i)',"¿Qué posición señala?",["9","1","0"],2,"El primer elemento tiene índice cero."],
@@ -218,4 +218,4 @@ function contenido(g,k){
   return repaso(k,colecciones,"DS02",enlace);
 }
 export const unidadColecciones={lecciones:colecciones,contenido,retos,mision,claves:["2.1","2.2","2.3"],conectar,
-  titulo:"Colecciones e identidad",visor:"Visor de colecciones",archivo:"colecciones.py"};
+  titulo:"Colecciones e identidad",siguiente:"#/estructuras/03/teoria",tituloSiguiente:"Unidad 03 · Operaciones sobre tareas",visor:"Visor de colecciones",archivo:"colecciones.py"};
