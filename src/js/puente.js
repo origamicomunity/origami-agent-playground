@@ -5,7 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
-const modulosDS=["tareas","colecciones","agenda","busqueda"];
+const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones"];
 export function enlacePF(){
   const nombre=new URLSearchParams(location.search).get("curso");
   if(nombre==="estructuras"){
@@ -13,7 +13,7 @@ export function enlacePF(){
     if(c)guardarPrefs({conexionDS:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
     const candidata=pedida||leerPrefs().dsRuta?.split("/")[2];
-    const unidad=["01","02","03","04"].includes(candidata)?candidata:"01";
+    const unidad=["01","02","03","04","05"].includes(candidata)?candidata:"01";
     history.replaceState(null,"",location.pathname+"#/estructuras/"+unidad+"/practica");
     return true;
   }
@@ -154,7 +154,7 @@ export async function avanceDatos(){
     }
     for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
-      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="5"?"✓ Misión superada. Relacionaste las lecturas con el catálogo sin perder ninguna tarea.":id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
     }

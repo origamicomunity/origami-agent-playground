@@ -63,12 +63,12 @@ test("Unidad 02 · navegación, ejemplos, variantes, diagnósticos y repaso",()=
     validar(l.quiz[0],l.quiz[2][l.quiz[3]]);
   }
   for(const [,c,,op,i] of examen)validar(c,op[i]);
-  for(const u of ["01","02","03","04"])for(const [s,max] of [["teoria",10],["practica",13],["repaso",10]]){
+  for(const u of ["01","02","03","04","05"])for(const [s,max] of [["teoria",10],["practica",13],["repaso",10]]){
     const base="#/estructuras/"+u+"/"+s;
     for(let n=0;n<=max;n++)assert.equal(typeof paginaDe(base+(n?"/"+n:"")),"function");
     assert.equal(paginaDe(base+"/"+(max+1)),null);
   }
-  assert.equal(paginaDe("#/estructuras/05/teoria"),null);
+  assert.equal(paginaDe("#/estructuras/06/teoria"),null);
 });
 
 test("Unidad 02 · ZIP, progreso por unidad, tres retos, reenvíos y nueve laboratorios",()=>{
@@ -263,5 +263,91 @@ test("Unidad 04 · filtros, desempates, consultas sobre la agenda completa y nue
     writeFileSync(anterior,readFileSync(anterior,"utf8")+"\n");
     const nuevo=progreso();
     assert.ok(nuevo["4"].cambio&&nuevo["3"].cambio&&!nuevo["2"].cambio&&!nuevo["lab-extra04"].cambio);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+import {relaciones} from "../src/js/relaciones.js";
+import {soluciones as soluciones05,extra as extra05,examen as examen05,informe as informe05} from "../src/js/paginas/unidad-relaciones.js";
+
+test("Unidad 05 · ocho microlecciones, ejemplos, variaciones y repaso",()=>{
+  assert.equal(relaciones.length,8);
+  function verificar(codigo,salida){
+    const r=python(undefined,"-c",codigo);
+    assert.equal(r.status,0,r.stderr);
+    assert.equal(r.stdout.trimEnd(),salida,codigo);
+  }
+  for(const l of relaciones){
+    assert.ok(l.ejemplo.includes(l.partes.map(([parte])=>parte).join("")),l.titulo);
+    verificar(l.ejemplo,l.salida);
+    for(const [,codigo,salida] of l.cambios)verificar(codigo,salida);
+    assert.ok(python(undefined,"-c",l.error[0]).stderr.includes(l.error[1].split(".")[0]),l.titulo);
+    verificar(l.quiz[0],l.quiz[2][l.quiz[3]]);
+  }
+  for(const [,codigo,,opciones,i] of examen05)verificar(codigo,opciones[i]);
+});
+
+test("Unidad 05 · vínculos, referencias desconocidas, informe de lecturas y nueve laboratorios",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"relaciones-"));
+  try{
+    const archivo=fileURLToPath(new URL("../src/estructuras-05.zip",import.meta.url));
+    assert.equal(python(dir,"-m","zipfile","-e",archivo,dir).status,0);
+    const cwd=join(dir,"estructuras-05"),ruta=join(cwd,"centro","relaciones.py");
+    const check=(ok,...args)=>{
+      const r=python(cwd,"comprobar.py",...args);
+      assert.equal(r.status,ok?0:1,r.stdout+r.stderr);
+    };
+    for(const u of ["1","2","3","4"])check(true,u);
+    let base=readFileSync(ruta,"utf8");
+    for(const [i,sol] of soluciones05.entries()){
+      const id=i===3?"5":"5."+(i+1);
+      check(false,id);
+      base=base.replace(/    raise NotImplementedError.*/,sol.split("\n").slice(1).join("\n"));
+      writeFileSync(ruta,base);
+      check(true,id);
+    }
+    assert.equal(python(cwd,"-m","centro.relaciones").stdout.trimEnd(),informe05);
+    const comprobarAgenda=python(cwd,"-c",`from centro.relaciones import tareas_de_prueba, talleres_de_prueba, informe
+from centro.busqueda import agenda_de_prueba
+tareas = tareas_de_prueba()
+talleres = talleres_de_prueba()
+assert tareas[:-1] == agenda_de_prueba()
+assert tareas[-1]["id"] == 71 and tareas[-1]["taller_id"] == "T99"
+hecha = informe(tareas, talleres, 31, "T03")
+ausente = informe(tareas, talleres, 27, "T03")
+assert hecha[0] == "Cambio #31: vinculada" and ausente[0] == "Cambio #27: ausente"
+assert hecha[1:] == ausente[1:]
+assert "#47 | Leer guía | Sin taller" in hecha
+`);
+    assert.equal(comprobarAgenda.status,0,comprobarAgenda.stderr);
+    for(const [a,b,k] of [
+      ["taller.copy()", "taller", "5.1"],
+      ['return "desconocida", None','return "sin taller", None',"5.1"],
+      ['copia = tarea.copy()','copia = tarea',"5.2"],
+      ['return copia, "desconocida"','copia["taller_id"] = codigo\n        return copia, "desconocida"',"5.2"],
+      ['f"Revisar {codigo}"','"Sin taller"',"5.3"],
+      ['f"{codigo} · ', 'f"X · ',"5.3"],
+      ["actual = tareas.copy()","actual = tareas","5"],
+      ['enumerate(tareas)', 'enumerate(pendientes(tareas, "leer"))',"5"],
+      ['pendientes(actual, "leer")', 'pendientes(actual)',"5"],
+      ["return lineas","return "+JSON.stringify(informe05.split("\n")),"5"]
+    ]){
+      assert.ok(base.includes(a));writeFileSync(ruta,base.replace(a,b));check(false,k);
+    }
+    writeFileSync(ruta,base);check(true,"5");
+    for(const [i,l] of [...relaciones,extra05].entries()){
+      const id=i===8?"extra05":"05."+(i+1);
+      check(false,"lab",id);
+      writeFileSync(join(cwd,"labs",id+".py"),l.sol);check(true,"lab",id);
+    }
+    const progreso=()=>JSON.parse(python(cwd,"-c","import json;from visualizer.server import progreso;print(json.dumps(progreso()))").stdout);
+    const r=progreso();
+    for(const id of ["1","2","3","4","5","5.1","5.2","5.3","lab-05.1","lab-extra05"])assert.ok(r[id].ok&&!r[id].cambio,id);
+    writeFileSync(ruta,base+"\n");
+    assert.ok(progreso()["5"].cambio&&!progreso()["4"].cambio);
+    writeFileSync(ruta,base);
+    const anterior=join(cwd,"centro","busqueda.py");
+    writeFileSync(anterior,readFileSync(anterior,"utf8")+"\n");
+    const nuevo=progreso();
+    assert.ok(nuevo["5"].cambio&&nuevo["4"].cambio&&!nuevo["3"].cambio&&!nuevo["lab-extra05"].cambio);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

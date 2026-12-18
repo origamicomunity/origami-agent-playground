@@ -450,8 +450,12 @@ function fichaDatos(curso){
     descripcion:"Busca lecturas pendientes, ordena por prioridad y consulta la agenda completa mediante un índice por ID.",
     ejemplo:"La 31 ya está hecha. La 27 fue eliminada. La 49 encabeza las lecturas pendientes.",
     terminal:"Pendientes: [63, 58, 49, 47]\nPor prioridad: [49, 63, 47, 58]\nID 31: #31 | Leer | media | Hecha | T01\nID 27: ausente\nID 49: #49 | Leer notas | alta | Pendiente | T01"};
+  const quinta={id:"05",titulo:curso.etapas[4].titulo,base:"#/estructuras/05/",
+    descripcion:"Vincula tareas con talleres por su código y distingue una lectura libre de una referencia desconocida.",
+    ejemplo:"La 47 pasa al taller de Datos. La 58 sigue libre y la 71 conserva un código que tienes que revisar.",
+    terminal:"Cambio #47: vinculada\n#49 | Leer notas | T01 · Python\n#63 | Leer notas | T02 · Agentes\n#47 | Leer guía | T03 · Datos\n#58 | Leer | Sin taller\n#71 | Leer temario | Revisar T99"};
   const ruta=leerPrefs().dsRuta;
-  const unidades=[unidad,segunda,tercera,cuarta];
+  const unidades=[unidad,segunda,tercera,cuarta,quinta];
   const practicaActual=(unidades.find(u=>ruta?.startsWith(u.base))?.base||base)+"practica";
   const {lista,proyecto}=recorridoPython(unidades,curso.etapas,ruta);
   const titulo=el("h2",{id:"titulo-etapas",tabindex:-1},"Tu recorrido");

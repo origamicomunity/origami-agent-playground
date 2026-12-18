@@ -462,7 +462,8 @@
         "#/estructuras/01",
         "#/estructuras/02",
         "#/estructuras/03",
-        "#/estructuras/04"
+        "#/estructuras/04",
+        "#/estructuras/05"
       ],
       "tarjeta": {
         "orden": 1.75,
@@ -470,7 +471,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar la agenda",
-        "resumen": "Organiza tu agenda, busca tareas por ID y ordena las pendientes por prioridad.",
+        "resumen": "Ordena tus tareas por prioridad y conecta cada lectura con su taller.",
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
@@ -480,7 +481,7 @@
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
-      "resumen": "Convierte tu Python Command Center en una agenda. Organiza tus tareas, detecta duplicados y trabaja por ID. Filtra las pendientes y ordénalas por prioridad sin perder el orden original.",
+      "resumen": "Convierte tu Python Command Center en una agenda. Organiza tus tareas, detecta duplicados y trabaja por ID. Filtra las pendientes, ordénalas por prioridad y relaciona las lecturas con un catálogo de talleres.",
       "etapas": [
         {
           "id": "01",
@@ -505,7 +506,7 @@
         {
           "id": "05",
           "titulo": "Datos relacionados",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "06",

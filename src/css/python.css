@@ -249,3 +249,8 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .ds-filtros :is(input,select) {width:100%;min-width:0;border:1px solid #515962;border-radius:.5rem;color:#f5f6f8;background:#15171a;padding:.75rem;font:400 1rem/1.4 var(--sans, sans-serif)}
 .ds-filtros :is(input,select):focus-visible {outline:2px solid var(--hielo);outline-offset:3px}
 .ds-compara span {font:400 .9rem/1.6 var(--mono);overflow-wrap:anywhere}
+.ds-catalogo {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ds-catalogo span {font:400 .9rem/1.6 var(--mono);overflow-wrap:anywhere}
+@media (max-width:540px) {
+  .ds-catalogo {grid-template-columns:1fr}
+}

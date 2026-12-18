@@ -154,7 +154,7 @@ function proyecto(k){
       el("div",{"data-prueba":id,class:"v-res","aria-live":"polite"}),
       abrir("Pista",p(pistas[k-1]),el("a",{href:enlace([3,6,7,8][k-1])},"Repasar el concepto →")),
       p("La comparación se habilita después del primer intento."),ayuda,
-      fin?p("Conserva busqueda.py. En la unidad 05 conectarás las tareas con un catálogo de talleres mediante taller_id."):null)];
+      fin?el("a",{href:"#/estructuras/05/teoria"},"Continuar a la unidad 05 · Datos relacionados →"):null)];
 }
 export const examen=[
  [2,'parte = "  LEER ".strip().casefold()\nprint(parte in "Leer notas".casefold())',"¿Pasa el filtro de texto?",["True","False","None"],0,"Se quitan los espacios exteriores y se comparan ambos textos con casefold."],
@@ -208,4 +208,4 @@ function contenido(g,k){
   return repaso(k,busqueda,"DS04",enlace);
 }
 export const unidadBusqueda={lecciones:busqueda,contenido,retos,mision,claves:["4.1","4.2","4.3"],conectar,
-  titulo:"Buscar y ordenar",visor:"Visor de búsqueda",archivo:"busqueda.py"};
+  titulo:"Buscar y ordenar",siguiente:"#/estructuras/05/teoria",tituloSiguiente:"Unidad 05 · Datos relacionados",visor:"Visor de búsqueda",archivo:"busqueda.py"};
