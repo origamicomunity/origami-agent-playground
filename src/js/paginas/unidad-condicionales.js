@@ -1,3 +1,4 @@
+import { baseTerminal } from "../base-terminal.js";
 import { el, poner, rico } from "../dom.js";
 import { bloqueCodigo, comando } from "../codigo.js";
 import { bloque, prediccion, preguntaAbierta, listaDefiniciones } from "../piezas.js";
@@ -67,7 +68,11 @@ function inicio(){
     p("Conserva la sesión de la unidad 06. Ahora cada persona podrá saludar, calcular, convertir una temperatura, consultar información o salir. Solo la herramienta elegida pedirá sus datos."),
     el("ol",{class:"arranque-ruta"},[...retos,mision].map((t,i)=>el("li",null,el("a",{href:conectar+"/"+(i+1)},t+" →")))),
     abrir("Comprobar mi punto de partida",p("Ejecuta la misión 06 con Ana Sol, 17 y 4. Busca el informe de cuatro grupos y una pieza sobrante. Guarda una copia de tu calculadora para moverla al menú."),comando("python main.py"),
-      el("a",{href:"#/foundations/06/practica/4"},"Volver a la misión 06 →")),
+      el("a",{href:"#/foundations/06/practica/4"},"Volver a la entrega de Foundations I →")),
+    abrir("Empiezo directamente en Foundations II",
+      p("Usa una copia nueva del repositorio de ejercicios. Si ya tienes tu propia entrega, conserva ese archivo. Esta base reproduce la terminal de la 06 y no registra aprobaciones."),
+      p("Copia el ejemplo en el main.py de la carpeta nueva. Guarda y prueba con Ana Sol, 17 y 4 antes de cambiar el menú."),
+      codigo(baseTerminal().trimEnd())) ,
     abrir("Ver el menú terminado",salida(pantallaMenu(3,casosMenu(3)[5],true,false)))),
     abrir("Conectar o cambiar de servidor",panelConexion(7)),
     bloque("teoria","Opcional","Ocho laboratorios",p("Prueba las condiciones en archivos separados sin modificar main.py."),el("a",{href:conectar+"/5"},"Ir al primer laboratorio →"))];

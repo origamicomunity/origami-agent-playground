@@ -244,20 +244,26 @@
       "tarjeta": {
         "orden": 1,
         "tema": "Python",
-        "nivel": "Desde cero",
-        "titulo": "Python Foundations",
-        "resumen": "Crea un centro de comandos mientras aprendes a escribir y ejecutar tus primeras líneas de Python.",
-        "accion": "Empezar con Python",
+        "nivel": "Principiante",
+        "titulo": "Python Foundations I",
+        "resumen": "De tu primera línea a una terminal que recibe datos y prepara informes personalizados.",
+        "accion": "Empezar desde cero",
         "src": "/cursos/origami-python.webp",
         "alt": "Serpiente de papel azul marino sobre un fondo cerúleo."
       },
       "estado": "disponible",
-      "numero": "Bloque 01 · Piloto",
-      "titulo": "Python Foundations",
-      "resumen": "Aprende a programar desde cero. Empieza con un mensaje en la terminal y termina con una aplicación de Python que otra persona pueda ejecutar y probar.",
+      "numero": "Curso 01",
+      "titulo": "Python Foundations I",
+      "resumen": "Aprende desde cero a escribir programas que reciben datos y hacen cálculos. Entrega una terminal que genera un informe de reparto para cada persona.",
       "entrada": "#/foundations/00/1",
       "rutas": [
-        "#/foundations"
+        "#/foundations/00",
+        "#/foundations/01",
+        "#/foundations/02",
+        "#/foundations/03",
+        "#/foundations/04",
+        "#/foundations/05",
+        "#/foundations/06"
       ],
       "imagen": {
         "src": "/cursos/foundations.webp",
@@ -267,11 +273,11 @@
       },
       "metricas": [
         {
-          "valor": "13",
+          "valor": "7",
           "texto": "unidades"
         },
         {
-          "valor": "13",
+          "valor": "7",
           "texto": "prácticas disponibles"
         },
         {
@@ -286,7 +292,7 @@
       "ficha": [
         {
           "etiqueta": "Proyecto",
-          "valor": "Python Command Center. Construye una terminal con menú, calculadora, conversor e historial. Entrega el programa con sus pruebas y una guía de uso."
+          "valor": "Terminal interactiva. Entrega tu programa y una guía de uso en un ZIP al terminar la unidad 06."
         },
         {
           "etiqueta": "Punto de partida",
@@ -336,10 +342,77 @@
         },
         {
           "id": "06",
-          "titulo": "Entrada de datos",
+          "titulo": "Entrada de datos y entrega final",
           "objetivo": "Pide el nombre y dos números. Saluda a la persona y usa sus valores en la calculadora.",
           "estado": "disponible"
+        }
+      ],
+      "parte": 1
+    },
+    {
+      "id": "python-foundations-ii",
+      "tarjeta": {
+        "orden": 1.5,
+        "tema": "Python",
+        "nivel": "Principiante",
+        "titulo": "Python Foundations II",
+        "resumen": "Convierte tu terminal en una aplicación con menú, historial, pruebas y módulos.",
+        "accion": "Construir la aplicación",
+        "src": "/cursos/origami-python.webp",
+        "alt": "Serpiente de papel azul marino sobre un fondo cerúleo."
+      },
+      "estado": "disponible",
+      "numero": "Curso 02",
+      "titulo": "Python Foundations II",
+      "resumen": "Retoma la terminal de Foundations I. Añade un menú, historial y validaciones, y entrega Python Command Center con sus módulos, pruebas e instrucciones.",
+      "entrada": "#/foundations/07/teoria",
+      "rutas": [
+        "#/foundations/07",
+        "#/foundations/08",
+        "#/foundations/09",
+        "#/foundations/10",
+        "#/foundations/11",
+        "#/foundations/12"
+      ],
+      "imagen": {
+        "src": "/cursos/foundations.webp",
+        "alto": 690,
+        "ancho": 1226,
+        "alt": "Pantalla de bienvenida de Python Command Center en la lección de print()."
+      },
+      "metricas": [
+        {
+          "valor": "6",
+          "texto": "unidades"
         },
+        {
+          "valor": "6",
+          "texto": "prácticas disponibles"
+        },
+        {
+          "valor": "1",
+          "texto": "proyecto acumulativo"
+        },
+        {
+          "valor": "0",
+          "texto": "dependencias externas de Python"
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Proyecto",
+          "valor": "Python Command Center. Construye una terminal con menú, calculadora, conversor e historial. Entrega el programa con sus pruebas y una guía de uso."
+        },
+        {
+          "etiqueta": "Punto de partida",
+          "valor": "Foundations I o conocimientos equivalentes de variables, cálculos e input(). Necesitas Python 3.11+, Git y un editor."
+        },
+        {
+          "etiqueta": "Práctica local",
+          "valor": "Continúa en la misma carpeta del primer curso. En la práctica 07 puedes conectar el servidor y comprobar tu punto de partida."
+        }
+      ],
+      "etapas": [
         {
           "id": "07",
           "titulo": "Condicionales",
@@ -376,7 +449,8 @@
           "objetivo": "Ejecuta el paquete desde la terminal, completa las cinco rutas del menú y demuestra que los errores permiten continuar. Entrega código, pruebas y README.",
           "estado": "disponible"
         }
-      ]
+      ],
+      "parte": 2
     }
   ]
 }

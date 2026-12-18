@@ -201,3 +201,18 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .entrada-literal {white-space:pre-wrap}
 .u-terminal strong {color:var(--hielo)}
 .u-terminal.guia-final {white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Python Foundations I y II */
+.pf-paso {margin:1.25rem 0;display:grid;gap:.4rem;border-left:2px solid var(--hielo);padding-left:1rem;font-size:.98rem}
+.pf-paso a {color:var(--hielo);width:fit-content}
+.pf-entrega {padding:clamp(1rem,3vw,1.8rem);border:1px solid var(--linea);border-radius:14px;background:linear-gradient(125deg,#202124,#111214);margin-bottom:1.5rem}
+.pf-entrega > span,.pf-entrega li {color:var(--hielo);font:500 .83rem/1.6 var(--mono)}
+.u-print .pf-entrega h2 {margin:.65rem 0;font:700 clamp(1.6rem,3vw,2.35rem)/1.1 var(--sans);letter-spacing:-.04em}
+.pf-entrega ol {display:flex;flex-wrap:wrap;gap:.75rem 1.7rem;list-style:none;padding:1rem 0 0;border-top:1px solid var(--linea);margin:1rem 0 0}
+.tarjeta-curso[href$="python-foundations-ii"] img,.ficha-python-ii .pf-portada {transform:scaleX(-1);filter:grayscale(.8) brightness(.75)}
+.tarjeta-curso[href$="python-foundations-ii"]:hover img {transform:scaleX(-1.025) scaleY(1.025)}
+.tarjeta-curso[href$="python-foundations-ii"] .esquina {background:#121315cf;padding:.25rem .45rem;border-radius:4px}
+@media(min-width:1050px){
+ .inicio .catalogo:has(a[href$="python-foundations-ii"]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .inicio .catalogo:has(a[href$="python-foundations-ii"]) h3 {font-size:clamp(1.52rem,2.15vw,2.35rem)}
+}

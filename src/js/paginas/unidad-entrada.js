@@ -14,7 +14,7 @@ const codigo=t=>bloqueCodigo(t.split("\n"));
 const salida=t=>el("pre",{class:"u-terminal",tabindex:0},t);
 const abrir=(t,...h)=>el("details",{class:"revelar"},el("summary",null,t),h);
 const retos=["Pregunta el nombre","Lee los dos números","Entrega un informe"];
-const mision="Misión final · Tres sesiones";
+const mision="Entrega final · Terminal interactiva";
 const claves=["6.1","6.2","6.3"];
 const objetivos=["Lecturas en orden","Nombre en la ficha y el saludo","Dos conversiones a entero",
   "Calculadora con datos recibidos","Informe personalizado","Reparto con sobrante","Reparto exacto","Menos piezas que un grupo"];
@@ -116,7 +116,12 @@ function proyecto(k){
   const detalle=abrir("Comparar solo las líneas de este reto",codigo(fragmentos[k-1]||""));
   detalle.hidden=true;
   detalle.dataset.solucion="";
-  return [bloque("turno",final?"Misión final · main.py":"Reto 6."+k+" · main.py",titulo,
+  return [final?el("div",{class:"pf-entrega"},
+    el("span",null,"CIERRE DEL CURSO   /   06"),
+    el("h2",null,"Tu primera entrega"),
+    p("Tu programa ya puede preparar un informe para otra persona. Comprueba tres repartos y entrega una copia que funcione fuera del proyecto."),
+    el("ol",null,["Probar","Empaquetar","Verificar"].map((t,i)=>el("li",null,"0"+(i+1)+"  "+t)))):null,
+    bloque("turno",final?"01 · Probar el mismo programa":"Reto 6."+k+" · main.py",titulo,
     final?el("a",{href:conectar+"/3"},"← Revisar el reto 6.3"):null,
     el("ol",{class:"arranque-pasos"},pasos.map(t=>el("li",null,rico(t)))),
     abrir("Consultar mi archivo guardado",vistaArchivo("main"))),
@@ -125,13 +130,21 @@ function proyecto(k){
       final?sesiones.map(d=>abrir("Ver sesión de "+d[0],salida(conversacion(k,d)))):
         [salida(k===1?"Usuario    : Nora\nBienvenido, Nora.":k===2?"Valores: 10 5\nGrupos completos: 2\nResto: 0":informe(datosReto(k))),
         abrir("Ver la conversación completa",salida(conversacion(k)))]),
-    bloque("aplicacion","Comprobación automática","Comprueba tu programa",
+    bloque("aplicacion",final?"02 · Empaquetar":"Comprobación automática",final?"Genera tu entrega":"Comprueba tu programa",
       p("Aquí el comprobador responde por ti. En la comparación verás solo lo que emite Python, sin el eco del teclado."),
       comando("python comprobar.py "+(final?"6":"6."+k)),
       final?el("div",{id:"u-informe","aria-live":"polite"},"Consultando el servidor…"):
       el("div",{class:"v-res","data-prueba":claves[k-1],"aria-live":"polite"},"Consultando el servidor…"),
       abrir("Pista",p(pista),el("a",{href:micro(tema)},"Repasar el concepto →")),
-      final?null:[p("La solución aparece después del primer intento."),detalle])];
+      final?null:[p("La solución aparece después del primer intento."),detalle]),
+    final?bloque("aplicacion","03 · Verificar","Prueba el ZIP fuera del proyecto",
+      p("Si las tres sesiones pasan, busca Terminal-Interactiva.zip junto a comprobar.py. Si ya tenías una entrega, usa el nombre numerado que aparece en la terminal."),
+      p("Extrae el ZIP en una carpeta nueva. Abre una terminal allí, junto a main.py y README.md. Ejecuta el programa sin el comprobador."),
+      comando("python main.py"),
+      p("Prueba con Luz, 20 piezas y 4 por grupo. Usa enteros positivos. Antes de mirar el resultado, explica cuántos grupos completos esperas."),
+      abrir("Contrastar mi informe",salida(informe(["Luz",20,4])),p("20 se reparte en 5 grupos de 4. No sobra ninguna pieza.")),
+      p("Guarda el ZIP. Vuelve a la carpeta original para continuar con el menú en Foundations II."),
+      el("a",{href:raiz+"repaso"},"Repasar antes de cerrar el curso →")):null];
 }
 
 const examen=[
@@ -179,7 +192,11 @@ function contenido(g,k){
       lecciones[n-1].cambios.map(([t,c,s,d,datos])=>[p(t),codigo(c),p("Respuestas en orden · "+datos.map(v=>v?JSON.stringify(v):"Solo Enter").join(" → ")),abrir("Comprobar",salida(s),p(d))])))];
   if(k===10)return [evaluacion(examen,lecciones,micro,"final-06-"),preguntaAbierta("pf06-cierre",{
     pregunta:"¿Cómo evitarías que una respuesta de cero rompa la calculadora?",
-    puntos:["La lectura y la conversión de cero son válidas.","Hay que comprobar el divisor antes de dividir.","En la unidad 07 podrás elegir qué hacer según la respuesta."]})];
+    puntos:["La lectura y la conversión de cero son válidas.","Hay que comprobar el divisor antes de dividir.","En la unidad 07 podrás elegir qué hacer según la respuesta."]}),
+    bloque("aplicacion","Fin de Python Foundations I","Del informe al menú",
+      p("Conserva tu entrega y continúa en el mismo main.py. En la unidad 07 elegirás cuándo pedir las cantidades según la opción del menú."),
+      el("a",{href:conectar+"/4"},"Revisar mi entrega final →"),
+      el("p",null,el("a",{href:"#/cursos/python-foundations-ii"},"Abrir Python Foundations II →")))];
   return repaso(k,lecciones,"06",micro);
 }
 export const entrada={lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};

@@ -17,8 +17,8 @@ export async function progresoFoundations() {
     if(!zona.isConnected)return;
     if (conProyecto(Number(zona.dataset.unidad))) return mostrarResultados(zona, datos);
     const d = datos[zona.dataset.unidad];
-    const total = [0,1,2,3].filter(i=>datos[i]?.ok).length;
-    mensaje = total + "/4 prácticas aprobadas · " + (d ? (d.ok ? "Superada" : d.pendientes.join(" ")) + " · Intentos " + d.intentos : "Sin intentos en esta unidad");
+    const total = [0,1,2,3,4,5,6].filter(i=>datos[i]?.ok).length;
+    mensaje = total + "/7 prácticas aprobadas · " + (d ? (d.ok ? "Superada" : d.pendientes.join(" ")) + " · Intentos " + d.intentos : "Sin intentos en esta unidad");
   } catch(e) {
     return desconectado(zona,e);
   }
@@ -30,9 +30,9 @@ export function foundations(i,j,n,actual=false) {
   const curso = estado.cursos.cursos.find(c=>c.id==="python-foundations");
   const u = curso.etapas[i], activa = u.estado === "disponible";
   const ficha = "#/cursos/" + curso.id;
-  poner(document.getElementById("nav-portada"),link(ficha,"← Python Foundations"),link("#/","Todos los cursos"));
+  poner(document.getElementById("nav-portada"),link(ficha,"← Python Foundations I"),link("#/","Todos los cursos"));
   const indice = el("nav",{"aria-label":"Unidades",class:"pf-indice"},
-    link(ficha,"← Python Foundations"),
+    link(ficha,"← Python Foundations I"),
     curso.etapas.map((e,n)=>[link(ruta(n), e.id+"   "+e.titulo,n===i)]));
   const contenido = el("section",{class:"pf-leccion"},
     el("small",null,"PYTHON COMMAND CENTER  /  UNIDAD "+u.id),
@@ -45,5 +45,5 @@ export function foundations(i,j,n,actual=false) {
       activa && j<5 ? link(ruta(i,j+1),fases[j+1]+" →") :
       i<12 ? link(ruta(i+1),"Unidad "+curso.etapas[i+1].id+" →") : link(ficha,"Ver el curso")));
   queueMicrotask(progresoFoundations);
-  return {titulo:u.titulo+" · Python Foundations",nodo:el("div",{class:"pf"},indice,contenido)};
+  return {titulo:u.titulo+" · Python Foundations I",nodo:el("div",{class:"pf"},indice,contenido)};
 }

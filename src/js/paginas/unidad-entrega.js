@@ -176,7 +176,7 @@ function contenido(g,k){
     puntos:["Arrancaría la copia extraída siguiendo el README.","Mostraría una acción válida y la recuperación después de un error.","Ejecutaría las pruebas y explicaría qué comprueban."]}),
     bloque("aplicacion","Cierre de Python Foundations","De un mensaje a una aplicación",
       p("Vuelve al recorrido y compara la primera salida con tu entrega. Elige una decisión de diseño que puedas explicar y una mejora que te gustaría probar."),
-      el("a",{href:conectar+"/4"},"Revisar mi entrega →"),el("p",null,el("a",{href:"#/cursos/python-foundations"},"Volver al recorrido →")))];
+      el("a",{href:conectar+"/4"},"Revisar mi entrega →"),el("p",null,el("a",{href:"#/cursos/python-foundations-ii"},"Volver al recorrido →")))];
   return repaso(k,lecciones,"12",micro);
 }
 export const entrega={lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};

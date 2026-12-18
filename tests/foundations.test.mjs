@@ -264,6 +264,7 @@ test("Unidad 05 · expresiones, laboratorios, calculadora y misión desde la ent
 });
 
 import {lecciones as entrada} from "../src/js/entrada.js";
+import {baseTerminal} from "../src/js/base-terminal.js";
 import {fragmentos, sesiones, conversacion, datosReto} from "../src/js/sesion.js";
 test("Unidad 06 · stdin, errores, laboratorios y tres sesiones sin tocar main.py", {
   skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
@@ -315,6 +316,14 @@ test("Unidad 06 · stdin, errores, laboratorios y tres sesiones sin tocar main.p
     const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
     for(const clave of ["5","6.1","6.2","6.3","6","lab-extra06"])assert.equal(datos[clave].ok,true);
     assert.equal(datos["6"].criterios.length,9);
+    assert.equal(datos["6"].archivo_zip,"Terminal-Interactiva.zip");
+    assert.equal(baseTerminal().trimEnd(),tres.trimEnd());
+    const limpia=join(dir,"extraida");
+    assert.equal(run(dir,"-m","zipfile","-e",datos["6"].archivo_zip,limpia).status,0);
+    const prueba=spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),["main.py"],
+      {cwd:limpia,input:"Luz\n20\n4\n",encoding:"utf8",timeout:3000});
+    assert.equal(prueba.status,0,prueba.stderr);
+    assert.match(prueba.stdout,/Informe de Luz [|] Grupos: 5 [|] Resto: 0/);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
@@ -656,4 +665,14 @@ test("Unidad 12 · entrega y ejecución independiente", {
     const sesion=spawnSync(process.env.PYTHON || (process.platform==="win32"?"python":"python3"),["-B","-m","centro"],{cwd:copia,input:"Sol\n5\n",encoding:"utf8",timeout:3000});
     assert.match(sesion.stdout,/Acciones: 0\nÚltima: Ninguna/);
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test("Foundations I y II · 13 unidades sin solapamiento y con entradas propias",()=>{
+  const partes=JSON.parse(readFileSync(new URL("../src/cursos.json",import.meta.url))).cursos.filter(c=>c.parte);
+  assert.deepEqual(partes.map(c=>c.etapas.length),[7,6]);
+  assert.deepEqual(partes.flatMap(c=>c.etapas.map(e=>e.id)),Array.from({length:13},(_,i)=>String(i).padStart(2,"0")));
+  for(const curso of partes){
+    assert.ok(curso.entrada.startsWith(curso.rutas[0]+"/"));
+    assert.deepEqual(curso.rutas,curso.etapas.map(e=>"#/foundations/"+e.id));
+  }
 });

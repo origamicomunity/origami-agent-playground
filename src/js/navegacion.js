@@ -72,7 +72,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
   const unidad = /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
   document.body.classList.toggle("unidad-py", unidad);
-  document.body.classList.toggle("curso-python", location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations");
+  document.body.classList.toggle("curso-python", location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");
   const taller = !enPortada && !unidad;
   document.body.classList.toggle("taller", taller);
@@ -84,7 +84,14 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   if (paso) cambio.preparar = { ...(prefs.preparar || {}), [paso[1]]: true };
   guardarPrefs(cambio);
   const pagina = paginaDe(location.hash)();
-  if (unidad) guardarPrefs({ pfRuta: location.hash, pfTitulo: pagina.titulo });
+  const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
+  if (cursoPF) {
+    const ultimo={ruta:location.hash,titulo:pagina.titulo};
+    const historial={...prefs.pfCursos};
+    const previo=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>prefs.pfRuta?.startsWith(r+"/")));
+    if(previo && !historial[previo.id]) historial[previo.id]={ruta:prefs.pfRuta,titulo:prefs.pfTitulo};
+    guardarPrefs({pfCursos:{...historial,[cursoPF.id]:ultimo},pfRuta:ultimo.ruta,pfTitulo:ultimo.titulo});
+  }
   else if (!enPortada) guardarPrefs({ ultima_titulo: pagina.titulo });
   estado.pagina = pagina;
   document.title = pagina.titulo + " · ORIGAMI";
@@ -96,7 +103,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   soltarTransiciones();
   soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
   if (unidad) {
-    document.getElementById("marca-sub").textContent = "Python Foundations";
+    document.getElementById("marca-sub").textContent = cursoPF?.titulo || "Python Foundations";
     const lateral=document.getElementById("lateral");
     lateral.replaceChildren(pagina.indice);
     lateral.scrollTop=0;

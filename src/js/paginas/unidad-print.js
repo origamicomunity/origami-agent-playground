@@ -90,11 +90,11 @@ export function mostrarResultados(zona, datos){
   const cfg=cursos[u]??{claves,retos,conectar,lecciones,micro};
   const aprobados=cfg.claves.filter(k=>datos[k]?.ok&&(!datos[k].cambio||datos[k].anterior)).length;
   const final=datos[u];
-  const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega 01 aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
+  const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
   const labs=cfg.lecciones.filter((_,i)=>datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.ok&&!datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.cambio).length;
   if(u<3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
   if(u>=3){
-    const completa=final?.ok&&!final.cambio;
+    const completa=final?.ok&&(!final.cambio||final.anterior);
     poner(zona,el("a",{href:cfg.conectar},"● Conectado"),
       el("progress",{max:4,value:aprobados+Number(Boolean(completa)),"aria-label":"Avance del proyecto"}),
       aprobados+"/3 retos · "+(completa?"Misión superada":final?.cambio?"Misión por actualizar":final?"Revisa la misión":"Misión pendiente")+" · "+labs+"/8 laboratorios opcionales");
@@ -114,7 +114,7 @@ export function mostrarResultados(zona, datos){
   if(u>=3){
     const criterios=final?.criterios?.slice(1,9)||[];
     const objetivos=cfg.objetivos??["Configuración centralizada","Cabecera dinámica","Información del sistema","Estado inicial","Contador de módulos","Cambio de estado","Saludo personalizado","Cambio de configuración"];
-    const vigentes=final&&!final.cambio;
+    const vigentes=final&&(!final.cambio||final.anterior);
     const total=vigentes?criterios.filter(([ok])=>ok).length:0;
     poner(informe,el("h3",null,"Objetivos de la misión · "+total+"/8"),
       el("progress",{max:8,value:total,"aria-label":"Objetivos de la misión"}),
@@ -123,7 +123,12 @@ export function mostrarResultados(zona, datos){
         return el("li",{class:dato?(dato[0]?"u-ok":"u-fallo"):""},dato?(dato[0]?"✓ ":"Revisa · "):"○ ",t);
       })),
       resultado(final,null,cfg,u),
-      u===12&&vigentes&&final.ok&&final.archivo_zip?bloque("aplicacion","Python Foundations","Entrega final aprobada",
+      u===6&&vigentes&&final.ok?bloque("aplicacion","Python Foundations I",
+        final.archivo_zip?"Terminal interactiva entregada":"Tres sesiones superadas",
+        final.archivo_zip?p("Tu copia está en "+final.archivo_zip+", junto a comprobar.py. El archivo contiene main.py y README.md."):p(final.anterior?"Conserva tu versión actual. La entrega se aprobó antes de incorporar el ZIP.":"Actualiza el comprobador del proyecto y ejecuta de nuevo la comprobación 6 para generar el ZIP."),
+        p("Para Foundations II trabaja en el repositorio original. Tu informe se convertirá en la opción Calcular del menú."),
+        el("a",{href:"#/cursos/python-foundations-ii"},"Explorar Python Foundations II →")):null,
+      u===12&&vigentes&&final.ok&&final.archivo_zip?bloque("aplicacion","Python Foundations II","Entrega final aprobada",
         p("Tu archivo "+final.archivo_zip+" se generó junto a comprobar.py. Extráelo en otra carpeta y sigue tu README antes de compartirlo. El ZIP se guarda solo en tu equipo.")):null,
       vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/"+String(u).padStart(2,"0")+"/repaso"},"Continuar al repaso →")):null);
     return;
@@ -202,8 +207,8 @@ function contenido(g,k){
 
 export function unidadPrint(g,k,u=1){
   const curso=cursos[u]??null;
-  const siguiente=["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Unidad 10 · Validación y errores","Unidad 11 · Calidad y módulos","Unidad 12 · Entrega final","Volver al curso"][u];
-  const destino=u===12?"#/cursos/python-foundations":"#/foundations/"+String(u+1).padStart(2,"0")+"/teoria";
+  const siguiente=u===6?"Python Foundations II":["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Unidad 10 · Validación y errores","Unidad 11 · Calidad y módulos","Unidad 12 · Entrega final","Volver al curso"][u];
+  const destino=u===6||u===12?"#/cursos/python-foundations-ii":"#/foundations/"+String(u+1).padStart(2,"0")+"/teoria";
   const id=String(u).padStart(2,"0");
   const enlace=(h,i=0)=>"#/foundations/"+id+"/"+base[h]+(i?"/"+i:"");
   const titulos=curso?.lecciones.map(l=>l.titulo);
@@ -212,7 +217,8 @@ export function unidadPrint(g,k,u=1){
     ["Continuar el proyecto",...curso.retos,u>=4?curso.mision:u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
-  const ficha="#/cursos/python-foundations";
+  const ficha=u<=6?"#/cursos/python-foundations":"#/cursos/python-foundations-ii";
+  const nombreCurso=u<=6?"Python Foundations I":"Python Foundations II";
   const lista=secciones[g];
   const movil=window.matchMedia("(max-width:860px)").matches;
   const temas=el("button",{class:"pf-temas",type:"button","aria-expanded":"false","aria-controls":"indice-unidad"},"Temas de la unidad "+id);
@@ -238,16 +244,16 @@ export function unidadPrint(g,k,u=1){
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
     el("a",{class:"item-nav pf-volver",href:ficha},
       el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
-      el("span",null,"← Python Foundations")),
+      el("span",null,"← "+nombreCurso)),
     el("p",{class:"pf-unidad"},u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
-    u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
+    u===6?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega de Foundations I →"):u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
     el("p",{class:"antetitulo"}, "Unidad "+id+"   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio "+id+"."+(k-4):"")),
     cabecera("Python Command Center",lista[k]),
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
-    pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
+    pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,nombreCurso],
       u>=3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

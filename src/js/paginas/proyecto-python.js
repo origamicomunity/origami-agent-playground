@@ -99,8 +99,9 @@ export function proyectoPython(unidades,etapas,ruta,alSeleccionar){
   const atras=el("button",{type:"button","aria-label":"Unidad anterior",onclick:()=>mostrar(actual-1)},"←");
   const adelante=el("button",{type:"button","aria-label":"Unidad siguiente",onclick:()=>mostrar(actual+1)},"→");
   const selector=abanico(etapas,unidades,mostrar);
-  const proyecto=el("aside",{class:"proyecto-python","aria-label":"Tu proyecto · Python Command Center"},
-    el("div",{class:"pp-marca"},el("img",{src:"/origami.png",alt:"Origami"}),el("div",null,el("small",null,"Tu proyecto"),"Python Command Center")),
+  const nombre=unidades[0].id==="00"?"Terminal interactiva":"Python Command Center";
+  const proyecto=el("aside",{class:"proyecto-python","aria-label":"Tu proyecto · "+nombre},
+    el("div",{class:"pp-marca"},el("img",{src:"/origami.png",alt:"Origami"}),el("div",null,el("small",null,"Tu proyecto"),nombre)),
     el("div",{class:"fan"},selector.dibujo,el("span",{class:"note"},"Elegí un pliegue")),
     el("div",{class:"row"},el("label",null,etiqueta," ⌄",select),el("div",{class:"controls"},atras,adelante)),
     el("div",{"aria-live":"polite"},titulo,descripcion,objetivo),terminal,accion);

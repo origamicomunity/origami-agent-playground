@@ -65,7 +65,7 @@ export function panelConexion(unidad=1){
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
-  if(unidad>=2)return [panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
+  if(unidad>=2)return [unidad===7?panel[0]:null,panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
   return panel;
 }
 
