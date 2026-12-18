@@ -5,6 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
+const modulosDS=["tareas","colecciones","agenda","busqueda"];
 export function enlacePF(){
   const nombre=new URLSearchParams(location.search).get("curso");
   if(nombre==="estructuras"){
@@ -12,7 +13,7 @@ export function enlacePF(){
     if(c)guardarPrefs({conexionDS:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
     const candidata=pedida||leerPrefs().dsRuta?.split("/")[2];
-    const unidad=["01","02","03"].includes(candidata)?candidata:"01";
+    const unidad=["01","02","03","04"].includes(candidata)?candidata:"01";
     history.replaceState(null,"",location.pathname+"#/estructuras/"+unidad+"/practica");
     return true;
   }
@@ -78,7 +79,7 @@ export function panelConexion(unidad=1,ds=false){
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
   if(ds&&unidad>1)return [panel[2],
     bloque("prueba","04 · Terminal 2","Trabaja en la misma carpeta",
-      el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/"+(unidad===3?"agenda":"colecciones")+".py."),
+      el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/"+modulosDS[unidad-1]+".py."),
       el("a",{href:"#/estructuras/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir el reto "+unidad+".1 →"))];
   if(ds)return [
     bloque("ejemplo","Terminal 1 · estructuras-01","Verifica tu punto de partida",comando("python -m centro.pruebas"),comando("python -m centro"),
@@ -94,7 +95,7 @@ export async function leerPuente(zona,ds=false){
   await verificar(c,ds?"python-data-structures":"python-foundations");
   if(ds&&Number(zona.dataset.unidad)>1&&zona.dataset.servidor!==String(c.puerto)){
     const catalogo=await get(c,"curso/retos");
-    if(!catalogo.archivos?.[zona.dataset.unidad==="3"?"agenda":"colecciones"])throw Error("Este servidor no incluye la unidad "+zona.dataset.unidad.padStart(2,"0")+". Abre la carpeta actualizada y reinicia el servidor.");
+    if(!catalogo.archivos?.[modulosDS[Number(zona.dataset.unidad)-1]])throw Error("Este servidor no incluye la unidad "+zona.dataset.unidad.padStart(2,"0")+". Abre la carpeta actualizada y reinicia el servidor.");
     zona.dataset.servidor=String(c.puerto);
   }
   const caja=document.getElementById("pf-archivo");
@@ -153,7 +154,7 @@ export async function avanceDatos(){
     }
     for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
-      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
     }

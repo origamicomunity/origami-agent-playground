@@ -1,5 +1,6 @@
 import { unidadPrint } from "./paginas/unidad-print.js";
 import { estructuras } from "./paginas/unidad-registros.js";
+import { unidadBusqueda } from "./paginas/unidad-busqueda.js";
 import { unidadAgenda } from "./paginas/unidad-agenda.js";
 import { unidadColecciones } from "./paginas/unidad-colecciones.js";
 import { avanceDatos, enlacePF } from "./puente.js";
@@ -26,10 +27,10 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
-  const ds=hash.match(/^#\/estructuras\/(0[123])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  const ds=hash.match(/^#\/estructuras\/(0[1-4])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(ds){
     const g=["teoria","practica","repaso"].indexOf(ds[2]),k=Number(ds[3]||0);
-    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,Number(ds[1]),[estructuras,unidadColecciones,unidadAgenda][Number(ds[1])-1]);
+    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,Number(ds[1]),[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda][Number(ds[1])-1]);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){

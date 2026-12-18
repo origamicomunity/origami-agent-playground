@@ -63,12 +63,12 @@ test("Unidad 02 · navegación, ejemplos, variantes, diagnósticos y repaso",()=
     validar(l.quiz[0],l.quiz[2][l.quiz[3]]);
   }
   for(const [,c,,op,i] of examen)validar(c,op[i]);
-  for(const u of ["01","02","03"])for(const [s,max] of [["teoria",10],["practica",13],["repaso",10]]){
+  for(const u of ["01","02","03","04"])for(const [s,max] of [["teoria",10],["practica",13],["repaso",10]]){
     const base="#/estructuras/"+u+"/"+s;
     for(let n=0;n<=max;n++)assert.equal(typeof paginaDe(base+(n?"/"+n:"")),"function");
     assert.equal(paginaDe(base+"/"+(max+1)),null);
   }
-  assert.equal(paginaDe("#/estructuras/04/teoria"),null);
+  assert.equal(paginaDe("#/estructuras/05/teoria"),null);
 });
 
 test("Unidad 02 · ZIP, progreso por unidad, tres retos, reenvíos y nueve laboratorios",()=>{
@@ -193,5 +193,75 @@ test("Unidad 03 · sesión, cambios por ID, reintentos, ausencias y continuidad"
     writeFileSync(colecciones,readFileSync(colecciones,"utf8")+"\n");
     const nuevo=progreso();
     assert.ok(nuevo["3"].cambio&&nuevo["2"].cambio&&!nuevo["1"].cambio&&!nuevo["lab-extra03"].cambio);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+import {busqueda} from "../src/js/busqueda.js";
+import {soluciones as soluciones04,extra as extra04,examen as examen04,informe as informe04} from "../src/js/paginas/unidad-busqueda.js";
+
+test("Unidad 04 · ocho microlecciones, ejemplos, variaciones y repaso",()=>{
+  assert.equal(busqueda.length,8);
+  function verificar(codigo,salida){
+    const r=python(undefined,"-c",codigo);
+    assert.equal(r.status,0,r.stderr);
+    assert.equal(r.stdout.trimEnd(),salida,codigo);
+  }
+  for(const l of busqueda){
+    verificar(l.ejemplo,l.salida);
+    for(const [,codigo,salida] of l.cambios)verificar(codigo,salida);
+    assert.ok(python(undefined,"-c",l.error[0]).stderr.includes(l.error[1].split(".")[0]),l.titulo);
+    verificar(l.quiz[0],l.quiz[2][l.quiz[3]]);
+  }
+  for(const [,codigo,,opciones,i] of examen04)verificar(codigo,opciones[i]);
+});
+
+test("Unidad 04 · filtros, desempates, consultas sobre la agenda completa y nueve laboratorios",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"busqueda-"));
+  try{
+    const archivo=fileURLToPath(new URL("../src/estructuras-04.zip",import.meta.url));
+    assert.equal(python(dir,"-m","zipfile","-e",archivo,dir).status,0);
+    const cwd=join(dir,"estructuras-04"),ruta=join(cwd,"centro","busqueda.py");
+    const check=(ok,...args)=>{
+      const r=python(cwd,"comprobar.py",...args);
+      assert.equal(r.status,ok?0:1,r.stdout+r.stderr);
+    };
+    for(const u of ["1","2","3"])check(true,u);
+    let base=readFileSync(ruta,"utf8");
+    for(const [i,sol] of soluciones04.entries()){
+      const id=i===3?"4":"4."+(i+1);
+      check(false,id);
+      base=base.replace(/    raise NotImplementedError.*/,sol.split("\n").slice(1).join("\n"));
+      writeFileSync(ruta,base);
+      check(true,id);
+    }
+    assert.equal(python(cwd,"-m","centro.busqueda").stdout.trimEnd(),informe04);
+    for(const [a,b,k] of [
+      ["texto.strip().casefold()","texto.casefold()","4.1"],
+      ["and parte in","or parte in","4.1"],
+      ['t["title"].casefold(), t["id"]','t["title"].casefold()',"4.2"],
+      ['"media": 1, "baja": 2','"media": 2, "baja": 1',"4.2"],
+      ['t["id"]: t.copy()', 't["id"]: t',"4.3"],
+      ["indice = indexar(tareas)","indice = indexar(visibles)","4"],
+      ["if registro != directo:","if False:","4"],
+      ["return lineas","return "+JSON.stringify(informe04.split("\n")),"4"]
+    ]){
+      assert.ok(base.includes(a));writeFileSync(ruta,base.replace(a,b));check(false,k);
+    }
+    writeFileSync(ruta,base);check(true,"4");
+    for(const [i,l] of [...busqueda,extra04].entries()){
+      const id=i===8?"extra04":"04."+(i+1);
+      check(false,"lab",id);
+      writeFileSync(join(cwd,"labs",id+".py"),l.sol);check(true,"lab",id);
+    }
+    const progreso=()=>JSON.parse(python(cwd,"-c","import json;from visualizer.server import progreso;print(json.dumps(progreso()))").stdout);
+    const r=progreso();
+    for(const id of ["1","2","3","4","4.1","4.2","4.3","lab-04.1","lab-extra04"])assert.ok(r[id].ok&&!r[id].cambio,id);
+    writeFileSync(ruta,base+"\n");
+    assert.ok(progreso()["4"].cambio&&!progreso()["3"].cambio);
+    writeFileSync(ruta,base);
+    const anterior=join(cwd,"centro","agenda.py");
+    writeFileSync(anterior,readFileSync(anterior,"utf8")+"\n");
+    const nuevo=progreso();
+    assert.ok(nuevo["4"].cambio&&nuevo["3"].cambio&&!nuevo["2"].cambio&&!nuevo["lab-extra04"].cambio);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

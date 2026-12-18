@@ -172,7 +172,7 @@ function proyecto(k){
       el("div",{"data-prueba":id,class:"v-res","aria-live":"polite"}),
       abrir("Pista",p(pistas[k-1]),el("a",{href:enlace([2,4,5,8][k-1])},"Repasar el concepto →")),
       p("La comparación se habilita después del primer intento."),ayuda,
-      fin?p("Vuelve a ejecutar el módulo. El lote se reconstruye desde el principio. Guarda agenda.py para la unidad 04, donde buscarás y ordenarás tareas."):null)];
+      fin?el("a",{href:"#/estructuras/04/teoria"},"Continuar a la unidad 04 · Buscar y ordenar →"):null)];
 }
 export const examen=[
  [2,'def buscar(ids, n):\n    for x in ids:\n        if x == n:\n            return x\n    return None\nprint(buscar([27, 14], 14))',"¿Qué devuelve la segunda vuelta?",["27","14","None"],1,"El retorno de ausencia se alcanza solo si el recorrido termina sin éxito."],
@@ -231,4 +231,4 @@ function contenido(g,k){
   return repaso(k,agenda,"DS03",enlace);
 }
 export const unidadAgenda={lecciones:agenda,contenido,retos,mision,claves:["3.1","3.2","3.3"],conectar,
-  titulo:"Operaciones sobre tareas",visor:"Visor de operaciones",archivo:"agenda.py"};
+  titulo:"Operaciones sobre tareas",siguiente:"#/estructuras/04/teoria",tituloSiguiente:"Unidad 04 · Buscar y ordenar",visor:"Visor de operaciones",archivo:"agenda.py"};

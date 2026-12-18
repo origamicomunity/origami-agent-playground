@@ -243,3 +243,9 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .ds-acciones label {display:inline-flex;align-items:center;gap:.5rem;font:500 .95rem var(--mono);color:var(--hielo)}
 .ds-acciones select {color:inherit;background:#17191c;padding:.55rem;border:1px solid #505960;border-radius:7px;font:inherit}
 .ds-acciones select:focus-visible {outline:2px solid var(--hielo);outline-offset:2px}
+
+.ds-filtros {display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+.ds-filtros label {display:grid;flex:1 1 13rem;min-width:0;gap:.5rem;color:var(--hielo);font:500 .9rem/1.5 var(--mono)}
+.ds-filtros :is(input,select) {width:100%;min-width:0;border:1px solid #515962;border-radius:.5rem;color:#f5f6f8;background:#15171a;padding:.75rem;font:400 1rem/1.4 var(--sans, sans-serif)}
+.ds-filtros :is(input,select):focus-visible {outline:2px solid var(--hielo);outline-offset:3px}
+.ds-compara span {font:400 .9rem/1.6 var(--mono);overflow-wrap:anywhere}
