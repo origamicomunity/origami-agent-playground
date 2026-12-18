@@ -7,8 +7,8 @@ export const configuracion = [
   ["ancho", 48, 56]
 ];
 
-export function pantalla(k) {
-  const [nombre, version, usuario, entorno, ancho] = configuracion.map(fila => fila[k === 4 ? 2 : 1]);
+export function pantalla(k, ajustes = {}) {
+  const [nombre, version, usuario, entorno, ancho] = configuracion.map(fila => ajustes[fila[0]] ?? fila[k === 4 ? 2 : 1]);
   const barra = "=".repeat(ancho);
   const separador = "-".repeat(ancho);
   const titulo = nombre + " v" + version;

@@ -161,3 +161,55 @@ test("Unidad 03 · ocho ejemplos, dieciséis variaciones, laboratorios y proyect
     for(const clave of ["2","3.1","3.2","3.3","3","lab-extra03"])assert.equal(datos[clave].ok,true);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+import {lecciones as tipos} from "../src/js/tipos.js";
+import {ejemploPerfil,salidaPerfil} from "../src/js/perfil.js";
+
+test("Unidad 04 · conversiones, laboratorios y cambio de perfil tras la misión 03", {
+  skip: !existsSync(join(ejercicios,"comprobar.py")) ? "Configura origami.foundations" : false
+}, () => {
+  const dir=mkdtempSync(join(tmpdir(),"tipos-"));
+  try {
+    for(const f of ["comprobar.py","tests","labs"]) cpSync(join(ejercicios,f),join(dir,f),{recursive:true});
+    const comprobar=(estado,...args)=>{
+      const r=run(dir,"comprobar.py",...args);
+      assert.equal(r.status,estado,args.join(" ")+r.stdout+r.stderr);
+      assert.equal(r.stderr,"");
+    };
+    assert.equal(tipos.length,8);
+    for(const [i,l] of tipos.entries()){
+      for(const [codigo,salida] of [[l.ejemplo,l.salida],...l.cambios.map(c=>[c[1],c[2]]),[l.sol,l.meta]]){
+        assert.equal(run(dir,"-c",codigo).stdout,salida+"\n",codigo);
+      }
+      assert.match(run(dir,"-c",l.error[0]).stderr,new RegExp(l.error[1].split(/[. ]/)[0]));
+      const id="04."+(i+1);
+      comprobar(1,"lab",id);
+      writeFileSync(join(dir,"labs",id+".py"),l.sol);
+      comprobar(0,"lab",id);
+    }
+    comprobar(1,"lab","extra04");
+    writeFileSync(join(dir,"labs/extra04.py"),'peso = float("2.50")\nprint(str(peso) + " kg")');
+    comprobar(0,"lab","extra04");
+    const guardar=codigo=>writeFileSync(join(dir,"main.py"),codigo);
+    guardar(ejemplo(3)); comprobar(0,"3.3");
+    guardar(ejemplo(4)); comprobar(0,"3"); comprobar(1,"4.1");
+    assert.equal(salidaPerfil(1),pantalla(4));
+    guardar(ejemploPerfil(4)); comprobar(1,"4");
+    for(const k of [1,2,3,4]){
+      const clave=k===4?"4":"4."+k;
+      const errores=[['int(ancho_texto)','56'],['float(pausa_texto)','1.5'],['ultimo = None','ultimo = "None"'],['"064"','"ancho"']];
+      guardar(ejemploPerfil(k).replace(...errores[k-1]));
+      comprobar(1,clave);
+      if(k===4){
+        guardar(ejemploPerfil(k)+'\nx = 1');
+        comprobar(1,clave);
+      }
+      guardar(ejemploPerfil(k));
+      assert.equal(run(dir,"main.py").stdout,salidaPerfil(k)+"\n");
+      comprobar(0,clave);
+    }
+    const datos=JSON.parse(readFileSync(join(dir,".curso/resultados.json")));
+    for(const clave of ["3","4.1","4.2","4.3","4","lab-extra04"])assert.equal(datos[clave].ok,true);
+    assert.equal(datos["4"].criterios.length,9);
+  } finally {rmSync(dir,{recursive:true,force:true});}
+});

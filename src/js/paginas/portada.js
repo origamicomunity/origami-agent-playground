@@ -1,3 +1,4 @@
+import { salidaPerfil } from "../perfil.js";
 import { pantalla as arranque } from "../arranque.js";
 // La portada (#/): lo primero que se ve, antes de cualquier curso. Y la página de cada curso (#/cursos/<id>).
 
@@ -238,7 +239,7 @@ const unidadPython = "#/foundations/01/";
 function materialPython(curso, recurso) {
   const programa = curso.etapas.map(e => {
     const activa = e.estado === "disponible";
-    const href = ["01","02","03"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
+    const href = ["01","02","03","04"].includes(e.id) ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
     return el("a",{class:"pf-fila",href},
       el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),
       el("span",{class:"pf-ir"},activa ? "Abrir →" : "Ver plan →"));
@@ -253,7 +254,7 @@ function materialPython(curso, recurso) {
         el("pre",{tabindex:"0"},'print("Python Command Center")')),
       el("a",{href:unidadPython+"practica"},"Conectar el proyecto →")),
     recurso("Programa completo · "+curso.etapas.length+" unidades",
-      el("p",null,"Las unidades 00 a 03 están disponibles. En las siguientes puedes consultar el plan de estudio."),
+      el("p",null,"Las unidades 00 a 04 están disponibles. En las siguientes puedes consultar el plan de estudio."),
       el("div",{class:"pf-modulo"},programa))
   ];
 }
@@ -267,6 +268,8 @@ function unidadesPython(curso) {
       "Con varias llamadas a print() dibujas un marco de 36 signos y añades un saludo."],
     "02": ["Texto y formato", "Mejora la misma pantalla. Genera las barras y centra el título sin contar espacios a mano.",
       "El marco pasa de 36 a 44 columnas. El método center() reparte los espacios a ambos lados del título."],
+    "04": ["Tipos y conversiones","Convierte los ajustes de Sofia en cantidades y distingue el estado de la terminal del historial vacío.",
+      "La versión 2.10 conserva su cero. El marco usa 64 columnas y la sesión permite 8 operaciones con una pausa configurada de 0.75 segundos."],
     "03": ["Variables","Configura la terminal, simula el arranque y adapta el programa para otro equipo.",
       "Tras cargar tres módulos, la terminal saluda al usuario. En la misión final cambias cinco datos para preparar otra versión."]
   };
@@ -301,7 +304,7 @@ function proyectoPython(unidades) {
     const ancho=u.id==="02"?44:36;
     const barra="=".repeat(ancho);
     const titulo="PYTHON COMMAND CENTER";
-    terminal.textContent=u.id==="03"?arranque(3):u.id==="00"?"Python Command Center":
+    terminal.textContent=u.id==="04"?salidaPerfil(4):u.id==="03"?arranque(3):u.id==="00"?"Python Command Center":
       [barra," ".repeat(Math.floor((ancho-titulo.length)/2))+titulo,barra,"","Bienvenido a tu centro de comandos."].join("\n");
     accion.href=u.id==="00"?u.href:u.base+"practica";
     accion.textContent=u.id==="00"?"Abrir la primera ejecución →":"Ir a la práctica de la unidad "+u.id+" →";

@@ -1,3 +1,4 @@
+import { tipos } from "./unidad-tipos.js";
 import { variables } from "./unidad-variables.js";
 import { formato } from "./unidad-formato.js";
 import { panelConexion, conectar } from "../puente.js";
@@ -77,13 +78,13 @@ export function mostrarResultados(zona, datos){
   if(zona.dataset.firma===firma) return;
   zona.dataset.firma=firma;
   const u=Number(zona.dataset.unidad);
-  const cfg=u===3?variables:u===2?formato:{claves,retos,conectar,lecciones,micro};
+  const cfg=u===4?tipos:u===3?variables:u===2?formato:{claves,retos,conectar,lecciones,micro};
   const aprobados=cfg.claves.filter(k=>datos[k]?.ok&&(!datos[k].cambio||datos[k].anterior)).length;
   const final=datos[u];
   const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega 01 aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
   const labs=cfg.lecciones.filter((_,i)=>datos["lab-0"+u+"."+(i+1)]?.ok&&!datos["lab-0"+u+"."+(i+1)]?.cambio).length;
-  if(u!==3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
-  if(u===3){
+  if(u<3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
+  if(u>=3){
     const completa=final?.ok&&!final.cambio;
     poner(zona,el("a",{href:cfg.conectar},"● Conectado"),
       el("progress",{max:4,value:aprobados+Number(Boolean(completa)),"aria-label":"Avance del proyecto"}),
@@ -101,9 +102,9 @@ export function mostrarResultados(zona, datos){
   }
   const informe=document.getElementById("u-informe");
   if(!informe)return;
-  if(u===3){
+  if(u>=3){
     const criterios=final?.criterios?.slice(1,9)||[];
-    const objetivos=["Configuración centralizada","Cabecera dinámica","Información del sistema","Estado inicial","Contador de módulos","Cambio de estado","Saludo personalizado","Cambio de configuración"];
+    const objetivos=cfg.objetivos??["Configuración centralizada","Cabecera dinámica","Información del sistema","Estado inicial","Contador de módulos","Cambio de estado","Saludo personalizado","Cambio de configuración"];
     const vigentes=final&&!final.cambio;
     const total=vigentes?criterios.filter(([ok])=>ok).length:0;
     poner(informe,el("h3",null,"Objetivos de la misión · "+total+"/8"),
@@ -113,7 +114,7 @@ export function mostrarResultados(zona, datos){
         return el("li",{class:dato?(dato[0]?"u-ok":"u-fallo"):""},dato?(dato[0]?"✓ ":"Revisa · "):"○ ",t);
       })),
       resultado(final,null,cfg,u),
-      vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/03/repaso"},"Continuar al repaso →")):null);
+      vigentes&&final.ok?el("p",null,el("a",{href:"#/foundations/0"+u+"/repaso"},"Continuar al repaso →")):null);
     return;
   }
   poner(informe,el("h2",null,"Resultados de la terminal"),
@@ -132,7 +133,7 @@ function resultado(d,lab,cfg,u){
   if(d.cambio)return "Guardaste cambios desde el último intento. Vuelve a comprobar el archivo.";
   if(d.ok)return "✓ Superado · Intentos "+d.intentos;
   const aviso=d.pendientes.join(" ");
-  const tema=u===3?(lab?.startsWith("03.")?Number(lab.at(-1)):/NameError/.test(aviso)?4:/ancho/.test(aviso)?1:8):u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
+  const tema=u===4?(lab?.startsWith("04.")?Number(lab.at(-1)):/ValueError|TypeError|perfil/.test(aviso)?8:/pausa|float/.test(aviso)?4:/historial|ultimo/.test(aviso)?7:/estado|marcha/i.test(aviso)?6:/resumen/i.test(aviso)?5:3):u===3?(lab?.startsWith("03.")?Number(lab.at(-1)):/NameError/.test(aviso)?4:/ancho/.test(aviso)?1:8):u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
   return [el("strong",{class:"u-fallo"},"Por corregir · Intentos "+d.intentos),p(aviso),
     d.esperado?el("div",{class:"v-compara"},el("div",null,"Ejemplo válido",terminal(d.esperado)),el("div",null,"Tu salida",terminal(d.obtenido||"Sin texto"))):null,
     el("a",{href:cfg.micro(tema)},"Repasar 0"+u+"."+tema+" · "+cfg.lecciones[tema-1].titulo+" →")];
@@ -189,15 +190,15 @@ function contenido(g,k){
 }
 
 export function unidadPrint(g,k,u=1){
-  const curso=u===3?variables:u===2?formato:null;
-  const siguiente=["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Plan de la unidad 04"][u];
-  const destino=u===3?"#/foundations/04/1":"#/foundations/0"+(u+1)+"/teoria";
+  const curso=u===4?tipos:u===3?variables:u===2?formato:null;
+  const siguiente=["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Plan de la unidad 05"][u];
+  const destino=u===4?"#/foundations/05/1":"#/foundations/0"+(u+1)+"/teoria";
   const id="0"+u;
   const enlace=(h,i=0)=>"#/foundations/"+id+"/"+base[h]+(i?"/"+i:"");
   const titulos=curso?.lecciones.map(l=>l.titulo);
   const secciones=curso?[
-    ["Mapa de teoría",...titulos,u===3?"Visor de variables":"Visor de formato","Glosario"],
-    ["Continuar el proyecto",...curso.retos,u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
+    ["Mapa de teoría",...titulos,u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
+    ["Continuar el proyecto",...curso.retos,u===4?curso.mision:u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
   const ficha="#/cursos/python-foundations";
@@ -220,14 +221,14 @@ export function unidadPrint(g,k,u=1){
       el("summary",null,t),
       el("ul",null,secciones[h].map((nombre,i)=>[
         h===1&&i===1?el("li",{class:"pf-etiqueta"},"Proyecto · main.py"):null,
-        h===1&&i===5?el("li",{class:"pf-etiqueta"},u===3?"Laboratorios opcionales":"Laboratorios"):null,
+        h===1&&i===5?el("li",{class:"pf-etiqueta"},u>=3?"Laboratorios opcionales":"Laboratorios"):null,
         tema(h,i,nombre)])));
   }
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
     el("a",{class:"item-nav pf-volver",href:ficha},
       el("img",{src:"/cursos/origami-python.webp",alt:"",width:228,height:104}),
       el("span",null,"← Python Foundations")),
-    el("p",{class:"pf-unidad"},u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
+    el("p",{class:"pf-unidad"},u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
     el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
@@ -236,6 +237,6 @@ export function unidadPrint(g,k,u=1){
     g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,"Python Foundations"],
-      u===3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===3?[ficha,"Volver al curso"]:[destino,siguiente]));
+      u>=3&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:u===4?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

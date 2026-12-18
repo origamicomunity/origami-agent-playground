@@ -719,10 +719,10 @@ try {
   await pag.esperar("document.querySelector('.ficha-python h1.rv-fin') && document.querySelector('.portada-hero .boton-principal').hash === '#/foundations/00/1'", "La ficha nueva empieza en la unidad 00");
   await captura(pag, "Python - Curso");
   await pag.pulsar(".ver-ruta", "Ver recorrido");
-  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.unidades-python li').length === 4 && document.querySelectorAll('.unidades-python nav a').length === 9", "Cuatro unidades y tres accesos dentro de cada unidad de estudio");
-  for (const id of ["01","02","03"]) {
+  await pag.esperar("document.activeElement.id === 'titulo-etapas' && document.querySelectorAll('.unidades-python li').length === 5 && document.querySelectorAll('.unidades-python nav a').length === 12", "Cinco unidades y tres accesos dentro de cada unidad de estudio");
+  for (const id of ["01","02","03","04"]) {
     await pag.pulsar(".selector-unidad button", "Unidad "+id);
-    const ancho=id==="01"?36:id==="02"?44:48;
+    const ancho=id==="01"?36:id==="02"?44:id==="03"?48:64;
     await pag.esperar("document.querySelector('.proyecto-python pre').textContent.split(String.fromCharCode(10))[0].length === "+ancho+" && document.querySelector('.proyecto-python a').hash === '#/foundations/"+id+"/practica'", "Marco y enlace de práctica para la unidad "+id);
   }
   await dormir(900);
@@ -781,9 +781,19 @@ try {
   await pag.pulsar(".opciones button","8");
   await pag.esperar("document.querySelector('.v-res')?.innerText.includes('1/5')","Evaluación de variables independiente");
 
+  titulo("Python Foundations · Unidad 04");
+  await pag.ir("#/foundations/04/teoria");
+  await pag.esperar("document.querySelectorAll('.tarjeta-concepto').length === 8","Mapa de tipos");
+  await pag.ir("#/foundations/04/teoria/9");
+  await pag.pulsar(".u-tools button","ancho");
+  await pag.pulsar(".u-tools button","Siguiente línea");
+  await pag.pulsar(".u-tools button","Siguiente línea");
+  await pag.esperar("document.querySelector('.u-terminal')?.innerText.includes('ValueError')","Conversión inválida");
+  await pag.ir("#/foundations/04/practica/4");
+  await pag.esperar("document.querySelector('.u-terminal')?.innerText.includes('0.75')","Perfil final de Sofia");
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/foundations/03/teoria", "#/foundations/03/teoria/9", "#/foundations/03/practica", "#/foundations/03/practica/3", "#/foundations/03/repaso/10", "#/foundations/02/teoria", "#/foundations/02/teoria/9", "#/foundations/02/practica", "#/foundations/02/practica/3", "#/foundations/02/repaso/10", "#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/foundations/04/teoria", "#/foundations/04/teoria/9", "#/foundations/04/practica/4", "#/foundations/04/repaso/10", "#/foundations/03/teoria", "#/foundations/03/teoria/9", "#/foundations/03/practica", "#/foundations/03/practica/3", "#/foundations/03/repaso/10", "#/foundations/02/teoria", "#/foundations/02/teoria/9", "#/foundations/02/practica", "#/foundations/02/practica/3", "#/foundations/02/repaso/10", "#/cursos/python-foundations", "#/foundations/00/1", "#/foundations/01/teoria", "#/foundations/01/teoria/3", "#/foundations/01/practica", "#/foundations/01/practica/1", "#/foundations/01/repaso/1", "#/", "#/cursos/" + taller.id, "#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");

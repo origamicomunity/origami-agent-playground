@@ -271,7 +271,7 @@
           "texto": "unidades previstas"
         },
         {
-          "valor": "4",
+          "valor": "5",
           "texto": "prácticas disponibles"
         },
         {
@@ -326,7 +326,7 @@
           "id": "04",
           "titulo": "Tipos y conversiones",
           "objetivo": "Convierte el ancho escrito como texto en un entero antes de dibujar el separador. Explica qué pasa con un valor como «ancho».",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "05",
