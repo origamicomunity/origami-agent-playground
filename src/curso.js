@@ -237,7 +237,7 @@ function icono(tipo) {
 // mostrarlo sin conexión, rotulado como tal; con conexión manda siempre el servidor).
 function basePrefs() {
   return { version: 1, iniciado: null, ultima_ruta: null, rutas: {}, pistas: {}, soluciones: {}, predicciones: {}, conceptos: {},
-    python: {}, explicaciones: {}, escala: "100", sistema: null, conexion: null, cache: null };
+    python: {}, explicaciones: {}, actividades: {}, escala: "100", sistema: null, conexion: null, cache: null };
 }
 
 function leerPrefs() {
@@ -499,8 +499,14 @@ const ESTADOS = {
   al_dia_por_checkpoint: "Al día por checkpoint",
 };
 
+const RE_EXTRA = /^extra-([1-9])$/;
+
 function guardadoDe(clave) {
-  return (estado.progreso && estado.progreso.retos && estado.progreso.retos[clave]) || {};
+  const p = estado.progreso;
+  if (!p) return {};
+  const extra = RE_EXTRA.exec(clave);
+  if (extra) return (p.extras && p.extras[extra[1]]) || {};
+  return (p.retos && p.retos[clave]) || {};
 }
 
 function estadoDe(clave) {
@@ -512,6 +518,8 @@ function cumplido(clave) {
 }
 
 function nombreReto(clave) {
+  const extra = RE_EXTRA.exec(clave);
+  if (extra) return "Extra " + extra[1];
   const [etapa, n] = clave.split(".");
   return "W0" + etapa + "." + n;
 }
@@ -519,6 +527,12 @@ function nombreReto(clave) {
 function insignia(clave) {
   const valor = estadoDe(clave);
   return el("span", { class: "insignia insignia-" + valor }, icono(valor), ESTADOS[valor]);
+}
+
+// El paso 7 de un microdesafío pide dos explicaciones: la decisión y el recorrido del dato. Quedan en este navegador.
+function explicacionCompleta(clave) {
+  const e = leerPrefs().explicaciones || {};
+  return [clave, clave + "_flujo"].every((k) => ((e[k] || {}).texto || "").trim());
 }
 
 function retosW01() {
@@ -620,6 +634,7 @@ function pintarNavegacion() {
     el("p", { class: "grupo-nav" }, "W01 · El proveedor"),
     el("ol", null,
       itemNav("#/w01", "leccion", "Introducción", "Qué vas a construir"),
+      itemNav("#/w01/mapa", "leccion", "El recorrido del dato", "provider.py de principio a fin"),
       itemNav("#/w01/aprende/1", vistos === conceptos().length ? "superado" : vistos ? "en_curso" : "concepto", "Aprende",
         vistos + " de " + conceptos().length + " ideas")),
     el("ol", { class: "sub-lista", "aria-label": "Ideas de W01" }, conceptos().map((c, i) =>
@@ -677,7 +692,7 @@ function abrirReinicio() {
 // --- Piezas compartidas -----------------------------------------------------------------------------
 // Una pregunta de opción múltiple, sin puntaje. etiqueta: qué tipo de pregunta es. alAcertar / alFallar: lo que se muestra
 // después de responder (un nodo). La respuesta elegida se guarda en este navegador para no volver a preguntarla.
-function prediccion(clave, datos, { etiqueta = "Predice antes de seguir", alAcertar = null, alFallar = null, nota = null } = {}) {
+function prediccion(clave, datos, { etiqueta = "Predice antes de seguir", alAcertar = null, alFallar = null, nota = null, alResponder = null } = {}) {
   const caja = el("section", { class: "prediccion", "aria-label": etiqueta });
   function pintar() {
     const elegida = leerPrefs().predicciones[clave];
@@ -691,6 +706,7 @@ function prediccion(clave, datos, { etiqueta = "Predice antes de seguir", alAcer
         guardarPrefs({ predicciones: { ...prefs.predicciones, [clave]: i } });
         pintar();
         anunciar(i === datos.correcta ? "Coincide con lo que pasa." : "Mira la explicación.");
+        if (alResponder) alResponder(i);
       },
     }, el("span", { class: "letra", "aria-hidden": "true" }, "ABC"[i]), el("span", null, rico(texto))));
     poner(caja,
@@ -719,6 +735,155 @@ function cabecera(antetitulo, titulo, lead, extra) {
     el("p", { class: "antetitulo" }, antetitulo),
     el("div", { class: "cabecera-fila" }, el("h1", null, rico(titulo)), extra || null),
     lead ? el("p", { class: "lead" }, rico(lead)) : null);
+}
+
+// --- Piezas de estudio: los 7 niveles de cada tema (D-127) y las actividades (D-135) ------------------------
+// Definiciones formales: término y significado.
+function listaDefiniciones(defs) {
+  if (!defs || !defs.length) return null;
+  return el("dl", { class: "definiciones" }, defs.map((x) => el("div", { class: "definicion" }, el("dt", null, rico(x.termino)), el("dd", null, rico(x.texto)))));
+}
+
+// Ejecución paso a paso: qué había antes, qué operación ocurre y qué valor (y tipo) queda después.
+function tablaTrazado(t, { resaltar = null, clase = "tabla-trazado" } = {}) {
+  if (!t) return null;
+  const columnas = t.columnas || ["Instrucción", "Antes", "Operación", "Después: valor y tipo"];
+  const tabla = el("div", { class: "tabla-envoltura" }, el("table", { class: "tabla " + clase },
+    t.titulo ? el("caption", null, rico(t.titulo)) : null,
+    el("thead", null, el("tr", null, columnas.map((c) => el("th", { scope: "col" }, rico(c))))),
+    el("tbody", null, t.filas.map((fila) => el("tr", { class: resaltar && resaltar(fila) ? "fila-tuya" : null },
+      fila.map((celda, i) => i === 0 ? el("th", { scope: "row" }, rico(celda)) : el("td", null, rico(celda))))))));
+  return t.nota ? [tabla, el("p", { class: "nota" }, rico(t.nota))] : tabla;
+}
+
+// Dónde aparece en provider.py: por qué está, qué recibe, qué produce, qué depende de eso y qué pasa si cambia (condición A).
+function fichaProvider(x) {
+  const filas = [["Por qué está ahí", x.por_que], ["Qué recibe", x.entra], ["Qué produce", x.sale],
+    ["Qué depende de esto", x.depende], ["Si lo cambias o lo quitas", x.si_cambia]].filter(([, texto]) => texto);
+  if (!filas.length) return null;
+  return el("dl", { class: "ficha" }, filas.map(([t, texto]) => el("div", { class: "ficha-fila" }, el("dt", null, t), el("dd", null, rico(texto)))));
+}
+
+// Líneas para escribir en Python y lo que muestra el intérprete (siempre salida real: lo comprueba test_curso.py).
+function lineasYSalida(lineas, veras, { revelar = false } = {}) {
+  const salida = [el("p", { class: "codigo-titulo" }, "Verás"), bloqueCodigo(veras.split("\n"), { numeros: false, etiqueta: "Lo que muestra Python" })];
+  return [
+    el("p", { class: "codigo-titulo" }, "Escribe"),
+    el("div", { class: "con-copiar" }, bloqueCodigo(lineas.split("\n"), { numeros: false, etiqueta: "Líneas para escribir en Python" }),
+      botonCopiarTexto(lineas, "Copiar")),
+    revelar ? el("details", { class: "revelar" }, el("summary", null, "Predice y después mira qué muestra Python"), salida) : salida,
+  ];
+}
+
+function pruebaEnTerminal(prueba, etiqueta, titulo) {
+  return bloque("prueba", etiqueta, titulo,
+    prueba.intro ? el("p", null, rico(prueba.intro)) : null,
+    comando("{python}"),
+    lineasYSalida(prueba.lineas, prueba.veras),
+    el("p", { class: "nota" }, "Para salir de Python: ", el("code", null, "exit()"), "."));
+}
+
+function listaVariaciones(lista) {
+  if (!lista || !lista.length) return null;
+  return el("div", { class: "variaciones" }, lista.map((v) => el("article", { class: "variacion" },
+    el("h3", null, rico(v.titulo)),
+    lineasYSalida(v.lineas, v.veras, { revelar: true }),
+    el("p", { class: "variacion-explica" }, rico(v.explicacion)))));
+}
+
+function listaOjo(lista, titulo = "Ojo: no confundir") {
+  if (!lista || !lista.length) return null;
+  return el("div", { class: "ojo" }, el("p", { class: "ojo-titulo" }, titulo), el("ul", null, lista.map((x) => el("li", null, rico(x)))));
+}
+
+// Clasificar: una lista desplegable por fila; al elegir, la respuesta y su explicación aparecen enseguida. Sin puntaje.
+function actividadClasificar(clave, c) {
+  const filas = c.filas.map((fila, i) => {
+    const resultado = el("td", { class: "clasificar-resultado", "aria-live": "polite" });
+    const correctas = fila.correctas || [fila.correcta];
+    const pintar = () => {
+      const elegida = ((leerPrefs().actividades || {})[clave] || {})[i];
+      if (elegida === undefined) { poner(resultado, el("span", { class: "nota" }, "—")); return; }
+      const coincide = correctas.includes(elegida);
+      poner(resultado, el("span", { class: coincide ? "coincide" : "otra" }, coincide ? "Coincide. " : "La respuesta es: ",
+        coincide ? null : rico(correctas.map((j) => c.opciones[j]).join(" o ")), coincide ? null : ". "), rico(fila.explicacion));
+    };
+    const id = "clasificar-" + clave.replace(/[^\w-]/g, "-") + "-" + i;
+    const guardada = ((leerPrefs().actividades || {})[clave] || {})[i];
+    const select = el("select", { id, onchange: (ev) => {
+      const valor = ev.target.value === "" ? undefined : Number(ev.target.value);
+      const todas = leerPrefs().actividades || {};
+      const propias = { ...(todas[clave] || {}) };
+      if (valor === undefined) delete propias[i]; else propias[i] = valor;
+      guardarPrefs({ actividades: { ...todas, [clave]: propias } });
+      pintar();
+    } }, el("option", { value: "" }, "Elige…"), c.opciones.map((o, j) => el("option", { value: String(j), selected: guardada === j }, sinMarcas(o).replace(/\*\*/g, ""))));
+    pintar();
+    return el("tr", null, el("th", { scope: "row" }, el("label", { for: id }, rico(fila.texto))), el("td", null, select), resultado);
+  });
+  return el("div", { class: "tabla-envoltura clasificar" }, el("table", { class: "tabla tabla-clasificar" },
+    el("thead", null, el("tr", null, el("th", { scope: "col" }, c.columna || "Situación"), el("th", { scope: "col" }, c.columna_respuesta || "Tu respuesta"),
+      el("th", { scope: "col" }, "Respuesta y por qué"))),
+    el("tbody", null, filas)));
+}
+
+// Una pregunta para responder con tus palabras. El texto queda solo en este navegador; «Comparar» muestra qué menciona una buena respuesta.
+function preguntaAbierta(clave, datos, { etiqueta = "Explícalo con tus palabras", numero = null } = {}) {
+  const id = "abierta-" + clave.replace(/[^\w-]/g, "-");
+  const area = el("textarea", { id, rows: "3", maxlength: "800", placeholder: "Una o dos frases, con tus palabras." });
+  const guardada = leerPrefs().explicaciones[clave] || {};
+  area.value = guardada.texto || "";
+  const actualizar = (cambio) => guardarPrefs({ explicaciones: { ...leerPrefs().explicaciones, [clave]: { ...(leerPrefs().explicaciones[clave] || {}), ...cambio } } });
+  area.addEventListener("input", () => actualizar({ texto: area.value.slice(0, 800) }));
+  const zona = el("div");
+  function pintarComparacion() {
+    const comparada = (leerPrefs().explicaciones[clave] || {}).comparada;
+    poner(zona, comparada
+      ? el("div", { class: "comparacion" },
+        el("p", null, el("strong", null, datos.titulo_puntos || "Una buena respuesta menciona:")),
+        el("ul", null, datos.puntos.map((x) => el("li", null, rico(x)))),
+        el("p", { class: "nota" }, "Compárala con la tuya. Si te faltó algo, vuelve a mirar el código: no hay puntaje."))
+      : el("button", { type: "button", class: "boton-suave", onclick: () => { actualizar({ comparada: true }); pintarComparacion(); } },
+        "Comparar con una respuesta posible"));
+  }
+  pintarComparacion();
+  return el("section", { class: "explica", "aria-label": etiqueta },
+    el("p", { class: "etiqueta etiqueta-prediccion" }, numero ? numero + " · " + etiqueta : etiqueta),
+    el("label", { for: id }, el("strong", null, rico(datos.pregunta))),
+    area,
+    el("p", { class: "nota" }, "Lo que escribes queda solo en este navegador: no se envía a ninguna parte."),
+    zona);
+}
+
+// Actividad para comprobar la comprensión: código, preguntas con respuesta inmediata, clasificación y una explicación propia.
+function bloqueActividad(clave, act, etiqueta = "Comprueba tu comprensión") {
+  if (!act) return null;
+  const preguntas = act.preguntas || [];
+  return bloque("actividad", etiqueta, act.titulo,
+    act.intro ? el("p", null, rico(act.intro)) : null,
+    act.codigo ? bloqueCodigo(act.codigo.split("\n"), { numeros: false, etiqueta: "Código de la actividad" }) : null,
+    act.codigo_doble ? ejemploConcepto({ tipo: "codigo_doble", ...act.codigo_doble }) : null,
+    act.clasificar ? [].concat(act.clasificar).map((c, i) => actividadClasificar(clave + "_clasificar" + (i ? "_" + (i + 1) : ""), c)) : null,
+    preguntas.map((q, i) => prediccion(clave + "_p" + (i + 1), q, {
+      etiqueta: preguntas.length > 1 ? "Pregunta " + (i + 1) + " de " + preguntas.length : "Pregunta",
+      nota: "Elige una opción: la respuesta y su explicación aparecen enseguida. No hay puntaje." })),
+    act.prueba ? el("details", { class: "revelar" }, el("summary", null, "Compruébalo en Python · opcional"), comando("{python}"), lineasYSalida(act.prueba.lineas, act.prueba.veras)) : null,
+    act.explica ? preguntaAbierta(clave + "_explica", act.explica) : null);
+}
+
+// Índice de los niveles de una página: botones que llevan a cada sección (no cambian la dirección de la página).
+function indiceNiveles(niveles) {
+  return el("nav", { class: "niveles", "aria-label": "En esta página" }, el("span", { class: "niveles-titulo" }, "En esta página"),
+    el("ol", null, niveles.filter(Boolean).map(([id, texto]) => el("li", null, el("button", { type: "button", class: "boton-enlace",
+      onclick: () => { const destino = document.getElementById(id); if (destino) { destino.scrollIntoView({ behavior: "smooth", block: "start" }); destino.focus({ preventScroll: true }); } },
+    }, texto)))));
+}
+
+function conId(id, nodo) {
+  if (!nodo) return null;
+  nodo.id = id;
+  nodo.tabIndex = -1;
+  return nodo;
 }
 
 // --- Prepara tu entorno: 7 pasos antes de W01 --------------------------------------------------------------
@@ -871,6 +1036,14 @@ function paginaPreparar(n) {
     const partes = [];
     if (paso.comandos) partes.push(bloque("turno", "En tu terminal", null, listaComandos(paso.comandos),
       paso.espera ? el("p", { class: "espera" }, el("strong", null, "Lo que deberías ver: "), rico(adaptar(paso.espera))) : null));
+    if (paso.prerrequisitos) {
+      const pr = paso.prerrequisitos;
+      partes.push(bloque("teoria", "Requisito del taller", pr.titulo,
+        el("p", null, rico(pr.intro)),
+        el("ol", { class: "lista-requisitos" }, pr.lista.map((x) => el("li", null, rico(x)))),
+        el("p", null, rico(pr.no_supone)),
+        el("p", { class: "nota" }, rico(pr.diagnostico), " ", el("a", { href: "#/python" }, "Ir al diagnóstico de entrada →"))));
+    }
     if (paso.alternativa) partes.push(el("p", { class: "nota" }, rico(paso.alternativa), " ",
       estado.config.repo_url ? el("a", { href: estado.config.repo_url, rel: "noopener noreferrer", target: "_blank" }, "Abrir el repositorio ↗") : null));
     if (n === 2 && !estado.config.repo_url) partes.push(el("p", { class: "aviso aviso-error" },
@@ -951,13 +1124,21 @@ function paginaIntro() {
       el("h2", null, "Cómo se recorre esta lección"),
       el("ol", { class: "recorrido" }, E.recorrido.map(([t, x], i) => el("li", null, el("span", { class: "recorrido-num" }, String(i + 1)),
         el("strong", null, t), el("span", null, x))))),
-    E.tiempo ? el("p", { class: "aviso" }, rico(E.tiempo)) : null,
+    E.tiempo ? el("p", { class: "aviso aviso-ambar" }, el("strong", null, "Sobre el tiempo. "), rico(E.tiempo)) : null,
+    E.cadena ? bloque("teoria", "La idea de todo W01", E.cadena.titulo,
+      el("p", null, rico(E.cadena.texto)),
+      el("ol", { class: "cadena" }, E.cadena.pasos.map((x) => el("li", null, rico(x)))),
+      el("p", { class: "nota" }, rico(E.cadena.nota), " ", el("a", { href: "#/w01/mapa" }, "Míralo en el código: El recorrido del dato →"))) : null,
     partesPython().length ? el("section", { class: "seccion" },
       el("h2", null, "Antes del taller · El Python de W01"),
-      el("p", null, "Cada línea que escribes en W01 junta varias piezas de Python. Míralas una por una antes: cinco partes cortas, cada una con una pregunta para saltarla si ya la sabes."),
+      el("p", null, "Cada línea que escribes en W01 junta varias piezas de Python. Empieza por el diagnóstico de entrada, sin nota: te dice qué partes conviene reforzar."),
       tarjetasPython()) : null,
     el("section", { class: "seccion" },
-      el("h2", null, "Aprende · 6 ideas cortas"),
+      el("h2", null, "El recorrido del dato"),
+      el("p", null, rico("`provider.py` completo, en el orden en que se ejecuta: qué hace cada función, qué tipo de dato pasa de una a otra y dónde están tus tres regiones.")),
+      el("p", null, el("a", { class: "boton-suave", href: "#/w01/mapa" }, "Abrir El recorrido del dato →"))),
+    el("section", { class: "seccion" },
+      el("h2", null, "Aprende · 6 ideas"),
       el("p", null, "No hace falta saber de APIs, HTTP ni JSON: cada idea parte de un problema y termina en el lugar del código donde la usas."),
       el("ol", { class: "rejilla-conceptos" }, conceptos().map((c, i) => el("li", null,
         el("a", { class: "tarjeta-concepto" + (conceptoVisto(c.id) ? " vista" : ""), href: "#/w01/aprende/" + (i + 1) },
@@ -970,11 +1151,58 @@ function paginaIntro() {
       el("p", null, "Los tres están en ", el("code", null, E.archivo), ". Hazlos en orden: siguen el camino del dato, de armar el pedido a leer la respuesta. Cada uno se comprueba solo en tu terminal, sin esperar a los otros."),
       retos.lista),
     el("div", { class: "rejilla-2" },
-      el("div", { class: "tarjeta" }, el("h3", null, "Al terminar vas a poder"), el("ul", null, E.objetivos.map((o) => el("li", null, rico(o))))),
-      el("div", { class: "tarjeta" }, el("h3", null, "Ya viene preparado"), el("p", null, rico(E.preparado)), el("p", { class: "nota" }, rico(E.fuera)))),
-    el("p", { class: "acciones" }, el("a", { class: "boton-principal", href: "#/w01/aprende/1" }, "Empezar: Aprende 1 →")),
-    pieNavegacion(partesPython().length ? ["#/python", "El Python de W01"] : ["#/preparar", "Prepara tu entorno"], ["#/w01/aprende/1", "Aprende 1 · " + conceptos()[0].titulo]));
+      el("div", { class: "tarjeta" }, el("h3", null, "Al terminar W01"), el("p", null, rico(E.resultado.intro)),
+        el("ul", null, E.resultado.lista.map((o) => el("li", null, rico(o)))), el("p", { class: "nota" }, rico(E.resultado.nota))),
+      el("div", { class: "tarjeta" }, el("h3", null, "Ya viene preparado"), el("p", null, rico(E.preparado)),
+        el("h3", null, "Lo que W01 no cubre"), el("p", { class: "nota" }, rico(E.fuera)))),
+    el("p", { class: "acciones" }, el("a", { class: "boton-principal", href: "#/w01/mapa" }, "Siguiente: El recorrido del dato →")),
+    pieNavegacion(partesPython().length ? ["#/python", "El Python de W01"] : ["#/preparar", "Prepara tu entorno"], ["#/w01/mapa", "El recorrido del dato"]));
   return { titulo: "W01 · " + E.titulo, nodo, refrescar: (cambio) => { if (cambio) retos.pintar(); } };
+}
+
+// --- Página: El recorrido del dato (D-129) ------------------------------------------------------------------
+// provider.py de principio a fin, en orden de ejecución. Con #/w01/mapa/1.x resalta los pasos de ese microdesafío.
+function paginaMapa(resaltado = null) {
+  const M = estado.leccion.mapa;
+  const etiquetaReto = (clave) => "W01." + clave.split(".")[1];
+  const esTuyo = (texto) => resaltado ? String(texto).includes(etiquetaReto(resaltado)) : /W01\.\d/.test(String(texto));
+  const tramos = el("ol", { class: "tramos" }, M.tramos.map((t, i) => {
+    const tuyo = t.quien !== "preparado";
+    const enfocado = resaltado && t.quien === resaltado;
+    return el("li", { class: "tramo" + (tuyo ? " tramo-tuyo" : "") + (enfocado ? " tramo-enfocado" : ""), id: enfocado ? "tramo-enfocado" : null, tabindex: enfocado ? "-1" : null },
+      el("div", { class: "tramo-cabecera" }, el("span", { class: "tramo-num" }, String(i + 1)), el("h3", null, rico(t.donde)),
+        tuyo ? el("a", { class: "insignia-tuya", href: RUTA_DE_RETO[t.quien] }, "Tu " + etiquetaReto(t.quien) + " →") : el("span", { class: "insignia-preparado" }, "Preparado")),
+      el("p", null, rico(t.que)),
+      el("p", { class: "tramo-tipos" }, el("span", null, el("strong", null, "Entra: "), rico(t.entra)), el("span", { "aria-hidden": "true" }, "→"),
+        el("span", null, el("strong", null, "Sale: "), rico(t.sale))),
+      bloqueCodigo(t.codigo.split("\n"), { numeros: false, etiqueta: "Fragmento real de provider.py" }));
+  }));
+  const nodo = el("div", { class: "pagina-lectura pagina-mapa" },
+    cabecera("W01 · antes de Aprende", M.titulo, M.lead),
+    resaltado ? el("p", { class: "aviso" }, "Resaltados: los pasos de tu ", el("strong", null, etiquetaReto(resaltado)), ". ",
+      el("a", { href: RUTA_DE_RETO[resaltado] }, "Volver al microdesafío →"), " · ", el("a", { href: "#/w01/mapa" }, "Ver sin resaltar")) : null,
+    indiceNiveles([["mapa-adaptador", "El adaptador"], ["mapa-tramos", "El camino, función por función"], ["mapa-responsables", "Quién hace qué"],
+      ["mapa-pasos", "Los 13 pasos"], ["mapa-comprueba", "Comprueba"]]),
+    conId("mapa-adaptador", bloque("teoria", "La pieza que construyes", "Un adaptador entre dos sistemas",
+      el("p", null, rico(M.adaptador.texto)),
+      el("ol", { class: "capas" }, M.adaptador.capas.map(([n, x]) => el("li", null, el("strong", null, rico(n)), el("span", null, rico(x))))))),
+    conId("mapa-tramos", el("section", { class: "seccion" },
+      el("h2", null, "El camino, función por función"),
+      el("p", null, "En el orden en que se ejecuta. Tus tres regiones están marcadas; el resto ya viene escrito y puedes leerlo en tu editor."),
+      tramos)),
+    conId("mapa-responsables", bloque("relacion", "Responsabilidades", M.responsabilidades.titulo,
+      tablaTrazado(M.responsabilidades, { resaltar: (fila) => esTuyo(fila[1]), clase: "tabla-mapa" }))),
+    conId("mapa-pasos", bloque("partes", "Paso a paso", M.pasos.titulo,
+      el("p", null, "Cada fila es una expresión del camino: qué tipo de valor había antes, qué operación ocurre y qué tipo queda después."),
+      tablaTrazado(M.pasos, { resaltar: (fila) => esTuyo(fila[4]), clase: "tabla-mapa" }),
+      el("h3", { class: "subtitulo" }, "Una línea, de adentro hacia afuera"),
+      bloqueCodigo([M.adentro_afuera.codigo], { numeros: false, etiqueta: "Línea de enviar()" }),
+      el("p", null, rico(M.adentro_afuera.texto)))),
+    prediccion("mapa_loads", M.prediccion),
+    conId("mapa-comprueba", bloqueActividad("mapa_act", M.actividad)));
+  nodo.append(pieNavegacion(["#/w01", "Introducción de W01"], ["#/w01/aprende/1", "Aprende 1 · " + conceptos()[0].titulo]));
+  if (resaltado) requestAnimationFrame(() => { const t = document.getElementById("tramo-enfocado"); if (t) t.scrollIntoView({ block: "start" }); });
+  return { titulo: M.titulo + (resaltado ? " · " + etiquetaReto(resaltado) : ""), nodo, refrescar: () => {} };
 }
 
 // --- Página: un concepto ---------------------------------------------------------------------------------
@@ -1027,24 +1255,40 @@ function paginaConcepto(n) {
       "aria-current": i + 1 === n ? "step" : null, "aria-label": "Aprende " + (i + 1) + ": " + x.titulo }, String(i + 1)))));
   const retosQueLoUsan = c.aplicacion.retos.map((clave) => el("a", { class: "chip-reto", href: RUTA_DE_RETO[clave] },
     nombreReto(clave) + " · " + estado.mapa.retos[clave].titulo + " →"));
+  const hayVariaciones = (c.variaciones && c.variaciones.length) || (c.ojo && c.ojo.length);
+  const niveles = [["nivel-1", "1 · Problema"], ["nivel-2", "2 · Concepto"], ["nivel-3", "3 · Ejemplo"], c.trazado ? ["nivel-4", "4 · Paso a paso"] : null,
+    ["nivel-5", "5 · En provider.py"], hayVariaciones ? ["nivel-6", "6 · Variaciones y errores"] : null, c.actividad ? ["nivel-7", "7 · Comprueba"] : null];
   const nodo = el("div", { class: "pagina-lectura pagina-concepto" },
     el("div", { class: "cabecera-concepto" }, el("p", { class: "antetitulo" }, "W01 · Aprende " + n + " de " + lista.length), puntos),
     el("h1", null, rico(c.titulo)),
-    bloque("problema", "El problema", null, el("p", { class: "lead" }, rico(c.problema))),
-    bloque("teoria", "La idea", null, c.concepto.map((p) => el("p", null, rico(p)))),
-    bloque("ejemplo", "Un ejemplo", null, ejemploConcepto(c.ejemplo)),
-    bloque("partes", "Parte por parte", null,
+    indiceNiveles(niveles),
+    conId("nivel-1", bloque("problema", "1 · El problema", null, el("p", { class: "lead" }, rico(c.problema)))),
+    conId("nivel-2", bloque("teoria", "2 · El concepto", null, c.concepto.map((p) => el("p", null, rico(p))),
+      c.definiciones ? [el("h3", { class: "subtitulo" }, "Definiciones"), listaDefiniciones(c.definiciones)] : null,
+      c.tabla_tipos ? tablaTrazado(c.tabla_tipos, { clase: "tabla-tipos" }) : null)),
+    conId("nivel-3", bloque("ejemplo", "3 · Ejemplo", null, ejemploConcepto(c.ejemplo),
+      el("h3", { class: "subtitulo" }, "Parte por parte"),
       el("ol", { class: "partes" }, c.partes.map((p) => el("li", { "data-parte": p.marca || null, tabindex: p.marca ? "0" : null },
         p.marca ? marca(p.marca) : el("span", { class: "marca-vacia", "aria-hidden": "true" }),
         el("span", null, el("strong", null, rico(p.termino)), " — ", rico(p.texto))))),
-      c.partes.some((p) => p.marca) ? el("p", { class: "nota" }, "Pasa el puntero (o el foco del teclado) por una parte para verla marcada en el ejemplo.") : null),
-    bloque("relacion", "Cómo se conecta", null, el("p", null, rico(c.relacion))),
-    bloque("aplicacion", "Dónde lo usas", null,
+      c.partes.some((p) => p.marca) ? el("p", { class: "nota" }, "Pasa el puntero (o el foco del teclado) por una parte para verla marcada en el ejemplo.") : null)),
+    c.trazado ? conId("nivel-4", bloque("partes", "4 · Paso a paso", null, tablaTrazado(c.trazado))) : null,
+    conId("nivel-5", bloque("aplicacion", "5 · En tu provider.py", null,
       el("p", null, rico(c.aplicacion.texto)),
-      bloqueCodigo(c.aplicacion.codigo.split("\n"), { numeros: false, etiqueta: "Dónde aparece en provider.py" }),
-      retosQueLoUsan.length ? el("p", { class: "chips" }, retosQueLoUsan) : null),
+      bloqueCodigo(c.aplicacion.codigo.split("\n"), { numeros: false, etiqueta: "Fragmento real de provider.py" }),
+      retosQueLoUsan.length ? el("p", { class: "chips" }, retosQueLoUsan) : null,
+      el("h3", { class: "subtitulo" }, "Cómo se conecta"),
+      el("p", null, rico(c.relacion)))),
+    hayVariaciones ? conId("nivel-6", el("section", { class: "nivel" },
+      el("p", { class: "etiqueta etiqueta-problema" }, "6 · Variaciones y errores"),
+      c.variaciones && c.variaciones.length ? el("section", { class: "bloque bloque-variaciones" },
+        el("h2", null, "¿Qué pasa si…?"),
+        el("p", { class: "nota" }, "Predice qué muestra Python y después ábrelo. Puedes probarlo en tu terminal con ", el("code", null, adaptar("{python}")), "."),
+        listaVariaciones(c.variaciones)) : null,
+      listaOjo(c.ojo))) : null,
+    c.actividad ? conId("nivel-7", bloqueActividad("aprende_" + c.id, c.actividad, "7 · Comprueba tu comprensión")) : null,
     pieNavegacion(
-      n > 1 ? ["#/w01/aprende/" + (n - 1), "Aprende " + (n - 1) + " · " + lista[n - 2].titulo] : ["#/w01", "Introducción de W01"],
+      n > 1 ? ["#/w01/aprende/" + (n - 1), "Aprende " + (n - 1) + " · " + lista[n - 2].titulo] : ["#/w01/mapa", "El recorrido del dato"],
       n < lista.length ? ["#/w01/aprende/" + (n + 1), "Aprende " + (n + 1) + " · " + lista[n].titulo]
         : [RUTA_DE_RETO["1.1"], "Construye · W01.1 · " + estado.mapa.retos["1.1"].titulo]));
   enlazarMarcas(nodo);
@@ -1061,27 +1305,73 @@ function tarjetasPython() {
       pythonVisto(i + 1) ? el("span", { class: "visto" }, icono("visto"), el("span", { class: "solo-lector" }, "vista")) : null))));
 }
 
+// Diagnóstico de entrada (05 §10): tareas, sin nota. Orienta hacia las partes que conviene reforzar (D-126).
+function bloqueDiagnostico() {
+  const D = estado.leccion.diagnostico;
+  if (!D) return null;
+  const zonaOrienta = el("div", { class: "orienta", "aria-live": "polite" });
+  const zonaEjecutar = el("div", { class: "tarea-ejecutar" });
+  const enlaceDe = (r) => r.python ? chipPython(r.python) : r.aprende ? enlaceConcepto(r.aprende) : null;
+  function pintar() {
+    const resp = leerPrefs().predicciones;
+    const respondidas = D.tareas.filter((t) => resp["diag_" + t.id] !== undefined);
+    const falladas = D.tareas.filter((t) => resp["diag_" + t.id] !== undefined && resp["diag_" + t.id] !== t.correcta);
+    poner(zonaEjecutar, el("p", { class: entornoOk() ? "aviso aviso-exito" : "aviso" },
+      el("strong", null, "Tarea 5 de 5 · ejecutar un archivo. "),
+      entornoOk() ? "Hecha: tu terminal ejecutó python comprobar.py entorno y el entorno está listo." : rico(adaptar(D.ejecutar)), " ",
+      entornoOk() ? null : el("a", { href: "#/preparar/5" }, "Ir al paso 5 →")));
+    if (respondidas.length < D.tareas.length) {
+      poner(zonaOrienta, el("p", { class: "nota" }, "Responde las " + D.tareas.length + " tareas de arriba para ver por dónde conviene empezar."));
+      return;
+    }
+    if (!falladas.length) {
+      poner(zonaOrienta, el("p", { class: "aviso aviso-exito" }, "Las " + D.tareas.length + " coincidieron. Puedes recorrer las cinco partes en orden, " +
+        "o usar la pregunta «¿Ya lo sabes?» de cada una para decidir cuáles leer."));
+      return;
+    }
+    const vistos = new Set();
+    const enlaces = falladas.map((t) => t.refuerza).filter((r) => { const k = JSON.stringify(r); if (vistos.has(k)) return false; vistos.add(k); return true; });
+    poner(zonaOrienta, el("div", { class: "aviso aviso-ambar" },
+      el("p", null, el("strong", null, "Por dónde empezar: ")),
+      el("p", { class: "chips" }, enlaces.map(enlaceDe)),
+      el("p", null, rico(D.si_falta))));
+  }
+  const tareas = D.tareas.map((t, i) => prediccion("diag_" + t.id, t, {
+    etiqueta: "Tarea " + (i + 1) + " de " + (D.tareas.length + 1),
+    nota: "Elige una opción. No hay nota: solo sirve para orientarte.",
+    alResponder: pintar,
+  }));
+  pintar();
+  const nodo = bloque("diagnostico", "Antes de empezar · sin nota", D.titulo, el("p", null, rico(D.intro)), tareas, zonaEjecutar, zonaOrienta);
+  return { nodo, pintar };
+}
+
 function paginaPythonInicio() {
   const partes = partesPython();
+  const diagnostico = bloqueDiagnostico();
   const nodo = el("div", { class: "pagina-lectura" },
     cabecera("Antes del taller · a tu ritmo", "El Python de W01",
       "Las piezas de Python que usa `provider.py`, una por una, antes de juntarlas en los microdesafíos."),
     bloque("problema", "Por qué esta parte", null,
       el("p", { class: "lead" }, rico("En W01 escribes pocas líneas, pero cada una junta varias piezas: la función de un módulo, un argumento con nombre, un `with`, bytes. Si las ves todas por primera vez dentro del microdesafío, son demasiadas a la vez."))),
+    diagnostico ? diagnostico.nodo : null,
     el("section", { class: "seccion" },
       el("h2", null, "Cómo se recorre cada parte"),
+      el("p", null, "Empieza con una pregunta, «¿Ya lo sabes?», por si ya dominas esa pieza. Después, siempre en el mismo orden:"),
       el("ol", { class: "recorrido" }, [
-        ["¿Ya lo sabes?", "Una pregunta al principio. Si aciertas, puedes saltar la parte."],
-        ["La idea y un ejemplo resuelto", "con cada paso del ejemplo rotulado."],
-        ["Predice", "qué hace un código parecido, antes de ver la respuesta."],
-        ["Pruébalo", "en tu terminal, si quieres. Es opcional."],
-        ["Código real", "dónde aparece la pieza en tu provider.py."],
+        ["El problema", "qué falla en provider.py si no conoces la pieza."],
+        ["El concepto", "la idea y sus definiciones formales."],
+        ["Ejemplo resuelto", "un ejemplo independiente, con cada paso rotulado."],
+        ["Paso a paso", "qué valor y qué tipo hay antes y después de cada instrucción."],
+        ["En tu provider.py", "dónde aparece, qué recibe, qué produce y qué pasa si cambia."],
+        ["Variaciones y errores", "predice, prueba en tu terminal y mira qué falla."],
+        ["Comprueba tu comprensión", "una actividad con respuesta inmediata y una explicación con tus palabras."],
       ].map(([t, x], i) => el("li", null, el("span", { class: "recorrido-num" }, String(i + 1)), el("strong", null, t), el("span", null, x))))),
     el("section", { class: "seccion" }, el("h2", null, "Las " + partes.length + " partes"), tarjetasPython()),
-    el("p", { class: "nota" }, "Se supone que ya sabes ejecutar Python, editar una función y reconocer listas, diccionarios y JSON: es lo que pide el taller. Esta parte no es un curso de Python: cubre solo lo que usa W01."),
+    el("p", { class: "nota" }, "Esta parte no es un curso de Python: cubre solo lo que usa W01. Sus actividades no tienen nota y lo que respondes queda en este navegador."),
     el("p", { class: "acciones" }, el("a", { class: "boton-principal", href: rutaPython(1) }, "Empezar: Python 1 →")),
     pieNavegacion(["#/preparar", "Prepara tu entorno"], [rutaPython(1), "Python 1 · " + sinMarcas(partes[0].titulo)]));
-  return { titulo: "El Python de W01", nodo, refrescar: () => {} };
+  return { titulo: "El Python de W01", nodo, alConectar: () => diagnostico && diagnostico.pintar(), refrescar: () => diagnostico && diagnostico.pintar() };
 }
 
 function paginaPython(n) {
@@ -1092,6 +1382,8 @@ function paginaPython(n) {
     el("li", null, el("a", { href: rutaPython(i + 1), class: i + 1 === n ? "actual" : pythonVisto(i + 1) ? "vista" : "",
       "aria-current": i + 1 === n ? "step" : null, "aria-label": "Python " + (i + 1) + ": " + sinMarcas(x.titulo) }, String(i + 1)))));
   const siguiente = n < partes.length ? [rutaPython(n + 1), "Python " + (n + 1) + " · " + sinMarcas(partes[n].titulo)] : ["#/w01", "W01 · Introducción"];
+  const niveles = [["nivel-1", "1 · Problema"], ["nivel-2", "2 · Concepto"], ["nivel-3", "3 · Ejemplo"], p.trazado ? ["nivel-4", "4 · Paso a paso"] : null,
+    ["nivel-5", "5 · En provider.py"], ["nivel-6", "6 · Variaciones y errores"], p.actividad ? ["nivel-7", "7 · Comprueba"] : null];
   const nodo = el("div", { class: "pagina-lectura pagina-concepto pagina-python" },
     el("div", { class: "cabecera-concepto" }, el("p", { class: "antetitulo" }, "El Python de W01 · parte " + n + " de " + partes.length), puntos),
     el("h1", null, rico(p.titulo)),
@@ -1100,59 +1392,37 @@ function paginaPython(n) {
     prediccion("py" + n + "_sabes", p.sabes, {
       etiqueta: "¿Ya lo sabes?",
       nota: "Una pregunta para saber si necesitas esta parte. No hay puntaje.",
-      alAcertar: el("p", { class: "aviso aviso-exito" }, "Lo sabes: puedes ", el("a", { href: siguiente[0] }, "saltar a " + siguiente[1] + " →"), " o leer la parte igual."),
+      alAcertar: el("p", { class: "aviso aviso-exito" }, "Lo sabes: puedes ", el("a", { href: siguiente[0] }, "saltar a " + siguiente[1] + " →"),
+        " o seguir: la actividad del final (nivel 7) te dice si de verdad la dominas."),
       alFallar: el("p", { class: "aviso" }, "Esta parte es para ti: sigue leyendo."),
     }),
-    bloque("python", "Python · la idea", null, p.idea.map((x) => el("p", null, rico(x)))),
-    bloque("ejemplo", "Ejemplo resuelto", p.ejemplo.titulo,
+    indiceNiveles(niveles),
+    conId("nivel-1", bloque("problema", "1 · El problema", null, el("p", { class: "lead" }, rico(p.problema || p.resumen)))),
+    conId("nivel-2", bloque("python", "2 · El concepto", null, p.idea.map((x) => el("p", null, rico(x))),
+      p.definiciones ? [el("h3", { class: "subtitulo" }, "Definiciones"), listaDefiniciones(p.definiciones)] : null)),
+    conId("nivel-3", bloque("ejemplo", "3 · Ejemplo resuelto", p.ejemplo.titulo,
       bloqueCodigo(p.ejemplo.codigo.split("\n"), { numeros: false, etiqueta: sinMarcas(p.ejemplo.titulo) }),
       el("ol", { class: "partes pasos-ejemplo" }, p.ejemplo.pasos.map((x) => el("li", { "data-parte": x.marca, tabindex: "0" }, marca(x.marca),
         el("span", null, el("strong", null, x.etiqueta), " — ", rico(x.texto))))),
-      el("p", { class: "nota" }, "Cada número une un paso con su línea. Pasa el puntero (o el foco del teclado) por un paso para verla marcada.")),
-    prediccion("py" + n + "_predice", p.predice),
-    bloque("prueba", "Pruébalo · opcional", "En tu terminal",
-      el("p", null, rico(p.prueba.intro)),
-      comando("{python}"),
-      el("p", { class: "codigo-titulo" }, "Escribe"),
-      el("div", { class: "con-copiar" }, bloqueCodigo(p.prueba.lineas.split("\n"), { numeros: false, etiqueta: "Líneas para escribir en Python" }),
-        botonCopiarTexto(p.prueba.lineas, "Copiar")),
-      el("p", { class: "codigo-titulo" }, "Verás"),
-      bloqueCodigo(p.prueba.veras.split("\n"), { numeros: false, etiqueta: "Lo que muestra Python" }),
-      el("p", { class: "nota" }, "Para salir de Python: ", el("code", null, "exit()"), ".")),
-    bloque("aplicacion", "Código real · provider.py", p.en_provider.titulo,
+      el("p", { class: "nota" }, "Cada número une un paso con su línea. Pasa el puntero (o el foco del teclado) por un paso para verla marcada."))),
+    p.trazado ? conId("nivel-4", bloque("partes", "4 · Paso a paso", null, tablaTrazado(p.trazado))) : null,
+    conId("nivel-5", bloque("aplicacion", "5 · En tu provider.py", p.en_provider.titulo,
       bloqueCodigo(p.en_provider.codigo.split("\n"), { numeros: false, etiqueta: "Fragmento de provider.py" }),
-      el("p", null, rico(p.en_provider.texto))),
+      el("p", null, rico(p.en_provider.texto)),
+      fichaProvider(p.en_provider))),
+    conId("nivel-6", el("section", { class: "nivel" },
+      el("p", { class: "etiqueta etiqueta-problema" }, "6 · Variaciones y errores"),
+      prediccion("py" + n + "_predice", p.predice),
+      pruebaEnTerminal(p.prueba, "Pruébalo · opcional", "En tu terminal"),
+      p.variaciones ? el("section", { class: "bloque bloque-variaciones" },
+        el("h2", null, "¿Qué pasa si…?"),
+        el("p", { class: "nota" }, "Lee cada caso, predice qué muestra Python y después ábrelo. Todas las salidas son las reales del intérprete."),
+        listaVariaciones(p.variaciones)) : null,
+      listaOjo(p.ojo))),
+    p.actividad ? conId("nivel-7", bloqueActividad("py" + n + "_act", p.actividad, "7 · Comprueba tu comprensión")) : null,
     pieNavegacion(n > 1 ? [rutaPython(n - 1), "Python " + (n - 1) + " · " + sinMarcas(partes[n - 2].titulo)] : ["#/python", "El Python de W01"], siguiente));
   enlazarMarcas(nodo);
   return { titulo: "Python " + n + " · " + sinMarcas(p.titulo), nodo, refrescar: () => {} };
-}
-
-// «Explica tu código»: una pregunta sobre lo que escribiste, después de superarlo. El texto queda solo en este navegador.
-function explicaTuCodigo(clave, datos) {
-  const id = "explica-" + clave.replace(".", "-");
-  const area = el("textarea", { id, rows: "3", maxlength: "600", placeholder: "Una o dos frases, con tus palabras." });
-  const guardada = leerPrefs().explicaciones[clave] || {};
-  area.value = guardada.texto || "";
-  const actualizar = (cambio) => guardarPrefs({ explicaciones: { ...leerPrefs().explicaciones, [clave]: { ...(leerPrefs().explicaciones[clave] || {}), ...cambio } } });
-  area.addEventListener("input", () => actualizar({ texto: area.value.slice(0, 600) }));
-  const zona = el("div");
-  function pintarComparacion() {
-    const comparada = (leerPrefs().explicaciones[clave] || {}).comparada;
-    poner(zona, comparada
-      ? el("div", { class: "comparacion" },
-        el("p", null, el("strong", null, "Una buena explicación menciona:")),
-        el("ul", null, datos.puntos.map((x) => el("li", null, rico(x)))),
-        el("p", { class: "nota" }, "Compárala con la tuya. Si te faltó algo, vuelve a mirar tu código: no hay puntaje."))
-      : el("button", { type: "button", class: "boton-suave", onclick: () => { actualizar({ comparada: true }); pintarComparacion(); } },
-        "Comparar con una explicación posible"));
-  }
-  pintarComparacion();
-  return el("section", { class: "explica", "aria-label": "Explica tu código" },
-    el("p", { class: "etiqueta etiqueta-prediccion" }, "6 · Explica tu código"),
-    el("label", { for: id }, el("strong", null, rico(datos.pregunta))),
-    area,
-    el("p", { class: "nota" }, "Lo que escribes queda solo en este navegador: no se envía a ninguna parte."),
-    zona);
 }
 
 // --- Página: microdesafío --------------------------------------------------------------------------------
@@ -1363,7 +1633,10 @@ function paginaReto(clave) {
   let firmaCodigo = "";
   let solucion = null;
   let ultimaFecha = (guardadoDe(clave).ultimo || {}).fecha;
-  const cajaExplica = L.explica ? explicaTuCodigo(clave, L.explica) : null; // Se crea una vez: lo escrito no se pierde al refrescar.
+  // Paso 7 (D-132): visible desde el comienzo. Se crea una vez: lo escrito no se pierde al refrescar.
+  const cajaExplica = L.explica ? preguntaAbierta(clave, L.explica, { etiqueta: "La decisión" }) : null;
+  const cajaFlujo = L.explica_flujo ? preguntaAbierta(clave + "_flujo", L.explica_flujo, { etiqueta: "El recorrido del dato" }) : null;
+  const explicado = () => explicacionCompleta(clave);
 
   function pintarRuta() {
     const prefs = leerPrefs();
@@ -1445,7 +1718,9 @@ function paginaReto(clave) {
       el("p", { class: "celebracion-titulo" }, "✓ " + nombreReto(clave) + (valor === "superado" ? " superado" : " al día por checkpoint")),
       valor === "al_dia_por_checkpoint" ? el("p", null, "Tu región es la del checkpoint que recuperaste.") : null,
       el("p", { class: "llevate" }, el("strong", null, "Llévate: "), rico(L.llevate)),
-      cajaExplica,
+      explicado() ? null : el("p", { class: "aviso" }, el("strong", null, "Falta el paso 7. "),
+        "La comprobación dice que tu código hace lo esperado; explicarlo dice que lo entiendes. ",
+        el("button", { type: "button", class: "boton-enlace", onclick: () => { const d = document.getElementById("paso-7"); if (d) { d.scrollIntoView({ behavior: "smooth" }); d.focus({ preventScroll: true }); } } }, "Ir a «Explica tu código»"), "."),
       el("p", null, siguiente
         ? el("a", { class: "boton-principal", href: RUTA_DE_RETO[siguiente] }, "Siguiente: " + nombreReto(siguiente) + " →")
         : el("a", { class: "boton-principal", href: "#/w01/ver" }, "Observa al agente con tu código →"))));
@@ -1493,28 +1768,40 @@ function paginaReto(clave) {
       zonaLogro,
       bloque("teoria", "1 · Lee", "La función que vas a tocar: `" + R.funcion + "()` en `" + R.archivo + "`",
         el("ol", { class: "lectura" }, (L.lectura || []).map((x) => el("li", { class: x.tuya ? "tuya" : "" },
-          el("code", null, x.codigo), el("span", null, x.tuya ? el("strong", null, "Tu parte. ") : null, rico(x.que)))))),
+          el("code", null, x.codigo), el("span", null, x.tuya ? el("strong", null, "Tu parte. ") : null, rico(x.que))))),
+        L.preguntas_lectura ? [el("h3", { class: "subtitulo" }, "Antes de seguir, respóndete"),
+          el("div", { class: "preguntas-lectura" }, L.preguntas_lectura.map((q) => el("details", { class: "revelar" },
+            el("summary", null, rico(q.pregunta)), el("p", null, rico(q.respuesta)))))] : null,
+        el("p", { class: "nota" }, "¿Dónde queda esta función en el camino completo? ",
+          el("a", { href: "#/w01/mapa/" + clave }, "Míralo en El recorrido del dato →"))),
       L.predice ? prediccion("reto_" + clave + "_predice", L.predice, { etiqueta: "2 · Predice antes de escribir" }) : null,
-      L.plan ? bloque("python", "3 · El Python de tu región", "El plan, paso a paso",
+      L.tabla_python ? bloque("python", "3 · Repasa el Python", "Las piezas de Python de esta región",
+        tablaTrazado(L.tabla_python, { clase: "tabla-python" }),
+        L.python && L.python.length ? el("p", { class: "chips" }, el("span", { class: "chips-titulo" }, "Si una pieza no te suena:"), L.python.map((n) => chipPython(n))) : null) : null,
+      L.plan ? bloque("relacion", "4 · Planifica", "El plan, paso a paso",
         el("ol", { class: "plan" }, L.plan.map((x) => el("li", null, el("span", null, rico(x.paso)),
           el("span", { class: "plan-partes" }, x.partes.map((n) => chipPython(n, true)))))),
         el("p", { class: "nota" }, "Son los pasos, sin el código. Si una pieza no te suena, su parte de «El Python de W01» la explica.")) : null,
-      bloque("turno", "4 · Escribe", "Escribe tu parte en tu editor",
+      bloque("turno", "5 · Escribe", "Escribe tu parte en tu editor",
         el("ol", { class: "pasos pasos-compactos" },
           el("li", null, "Abre ", el("code", null, R.archivo), " en VS Code (o tu editor)."),
           el("li", null, "Busca la función ", el("code", null, R.funcion + "()"), " y la marca ", el("code", null, "# >>> TODO " + R.region), " · ", zonaLineas, "."),
           el("li", { class: "paso-clave" }, el("strong", null, "Borra la línea "), el("code", null, "raise NotImplementedError(...)"),
             el("strong", null, " y escribe tu código en su lugar"), ", entre las dos marcas. Si la dejas debajo de tu código, Python se detiene ahí. No borres las marcas. Guarda."),
-          el("li", null, "Comprueba en tu terminal (paso 5):", comando(comandoReto))),
+          el("li", null, "Comprueba en tu terminal (paso 6):", comando(comandoReto))),
         el("h3", { class: "subtitulo" }, "Cómo lo resuelves"),
         zonaRuta),
       el("section", { class: "seccion" }, el("h2", null, "Tu código ahora"), zonaVisor),
+      conId("paso-7", bloque("actividad", "7 · Explica tu código", "Explica tus decisiones y el recorrido del dato",
+        el("p", null, "Pasar la comprobación dice que tu código hace lo esperado; no dice que lo entiendes. Escribe tu explicación ",
+          el("strong", null, "cuando quieras: antes, durante o después de escribir el código"), ". Después compárala con una respuesta posible."),
+        cajaExplica, cajaFlujo)),
       el("section", { class: "seccion" }, el("h2", null, "Si te atoras"),
         el("p", { class: "nota" }, "Primero la pista 1, después la 2. La solución se habilita tras tu primer intento."), zonaPistas),
       pieNavegacion(anterior, siguiente)),
     el("aside", { class: "panel-lateral", "aria-label": "Resultado de la comprobación" },
       el("div", { class: "panel-terminal" },
-        el("div", { class: "panel-cabecera" }, el("span", { class: "puntos", "aria-hidden": "true" }), el("strong", null, "5 · Comprueba · lo que dijo tu terminal")),
+        el("div", { class: "panel-cabecera" }, el("span", { class: "puntos", "aria-hidden": "true" }), el("strong", null, "6 · Comprueba · lo que dijo tu terminal")),
         el("div", { class: "panel-cuerpo" }, comando(comandoReto), zonaResultado))));
 
   return {
@@ -1919,6 +2206,7 @@ function paginaObservar() {
     pintarDetalle();
     pintarControles();
     pintarCorridas();
+    pintarFallos();
   }
 
   async function refrescarCorrida(forzar = false) {
@@ -1953,7 +2241,32 @@ function paginaObservar() {
     }
   }
 
-  const experimentos = O.experimentos.map((x) => el("li", { class: "tarjeta experimento" }, el("p", null, rico(x.que)), comando(x.comando)));
+  // Provoca un fallo por capa (D-133): predice → ejecuta en tu terminal → analiza la corrida real. Las tarjetas se crean una vez;
+  // solo su línea de estado cambia cuando llega una corrida con ese escenario.
+  const estadosFallo = {};
+  const verCorrida = (run) => { estado.corridaElegida = run; estado.corrida = { run: null, meta: null, eventos: [] }; estado.seguir = true;
+    refrescarCorrida(true); const v = document.querySelector(".visualizacion"); if (v) v.scrollIntoView({ behavior: "smooth" }); };
+  function pintarFallos() {
+    for (const f of O.fallos) {
+      const zona = estadosFallo[f.escenario];
+      const hecha = corridasW01().find((c) => c.escenario === f.escenario && !["en_curso", "en_pausa"].includes(c.estado));
+      poner(zona, hecha
+        ? el("p", { class: "fallo-estado hecho" }, icono("visto"), " Ya lo ejecutaste (" + hora(hecha.inicio) + "). ",
+          el("button", { type: "button", class: "boton-enlace", onclick: () => verCorrida(hecha.run) }, "Ver esa corrida en el diagrama"))
+        : el("p", { class: "fallo-estado" }, "Todavía no hay una corrida con este escenario."));
+    }
+  }
+  const tarjetasFallo = O.fallos.map((f) => {
+    estadosFallo[f.escenario] = el("div", { "aria-live": "polite" });
+    return el("li", { class: "tarjeta fallo" },
+      el("p", { class: "fallo-capa" }, "Capa · " + f.capa),
+      el("h3", null, rico(f.titulo)),
+      prediccion("fallo_" + f.escenario + "_predice", f.predice, { etiqueta: "1 · Predice", nota: "Antes de ejecutar. No hay puntaje." }),
+      el("p", { class: "fallo-paso" }, el("strong", null, "2 · Ejecuta"), " en tu terminal:"), comando(f.comando),
+      estadosFallo[f.escenario],
+      prediccion("fallo_" + f.escenario + "_analiza", f.analiza, { etiqueta: "3 · Analiza la corrida", nota: "Mira el detalle del evento en el diagrama y responde." }));
+  });
+  pintarFallos();
   const nodo = el("div", { class: "pagina-ancha" },
     cabecera("W01 · Observa", O.titulo, O.intro),
     bloque("turno", "Tu turno", "Ejecuta al agente desde tu terminal",
@@ -1970,9 +2283,10 @@ function paginaObservar() {
       el("div", { class: "observar" },
         el("div", { class: "columna-linea" }, el("p", { class: "mini-titulo" }, "Eventos, en orden"), zonaLinea, zonaCorridas),
         zonaDetalle)),
-    bloque("ejemplo", "Experimenta", "Provoca un fallo y compara",
-      el("p", null, "Mismo agente, otra respuesta simulada del proveedor. Antes de ejecutar, predice qué vas a ver en el diagrama."),
-      el("ul", { class: "experimentos" }, experimentos)),
+    bloque("ejemplo", "Experimenta", "Provoca un fallo por capa",
+      el("p", null, rico(O.fallos_intro), " ", enlaceConcepto("fallos")),
+      el("p", { class: "nota" }, "Si Enter no funciona en tu terminal, agrega ", el("code", null, "--continuo"), " al final del comando."),
+      el("ol", { class: "fallos" }, tarjetasFallo)),
     pieNavegacion([RUTA_DE_RETO["1.3"], "W01.3 · " + estado.mapa.retos["1.3"].titulo], ["#/w01/cierre", "Cierre de W01"]));
   estado.cursor = -1;
   estado.seguir = true;
@@ -1993,8 +2307,19 @@ function paginaObservar() {
 // --- Página: cierre ---------------------------------------------------------------------------------------
 function paginaCierre() {
   const C = estado.leccion.cierre;
+  const F = C.actividad_f;
   const retos = retosW01();
+  const EXTRA = "extra-1";
   const zonaResumen = el("div");
+  const zonaExtraResultado = el("div", { class: "panel-resultado", "aria-live": "polite" });
+  const zonaExtraVisor = el("div");
+  const zonaExtraSolucion = el("div");
+  let solucionExtra = null;
+  let firmaCodigoExtra = "";
+  const hayExtra = () => Boolean(estado.mapa && estado.mapa.extras && estado.mapa.extras["1"]);
+
+  // Lo que respalda una ejecución real (terminal o corrida) cuenta para completar W01. Las explicaciones son tuyas:
+  // se muestran aparte, para tu revisión, porque la página no puede saber si entendiste (condición D).
   function pintar() {
     const entorno = estado.progreso && estado.progreso.entorno;
     const vistas = conceptos().filter((c) => conceptoVisto(c.id)).length;
@@ -2003,29 +2328,117 @@ function paginaCierre() {
       [vistas === conceptos().length, "Leíste las " + conceptos().length + " ideas de Aprende (" + vistas + " de " + conceptos().length + ")", "#/w01/aprende/1"],
       ...retos.map((clave) => [cumplido(clave), nombreReto(clave) + " · " + estado.mapa.retos[clave].titulo, RUTA_DE_RETO[clave]]),
       [corridaNormalTerminada(), "Ejecutaste al agente con tu código y llegó a una respuesta final", "#/w01/ver"],
-      [experimentoProbado(), "Provocaste un fallo con un experimento", "#/w01/ver"],
+      [experimentoProbado(), "Provocaste un fallo con un escenario de Observa", "#/w01/ver"],
     ];
     const hechos = items.filter(([ok]) => ok).length;
+    const explicaciones = retos.map((clave) => [explicacionCompleta(clave), nombreReto(clave) + " · la decisión y el recorrido del dato", RUTA_DE_RETO[clave]]);
+    const faltan = explicaciones.filter(([ok]) => !ok).length;
+    const extra = guardadoDe(EXTRA);
     poner(zonaResumen,
       conexion.fase !== "conectado" ? el("p", { class: "aviso" }, "Sin conexión con tu servidor: esta lista usa lo último que leyó esta página. ",
         el("a", { href: "#/preparar/7" }, "Ver la conexión →")) : null,
       el("p", { class: hechos === items.length ? "aviso aviso-exito" : "aviso" }, hechos === items.length
-        ? "W01 completo: hiciste todo el recorrido."
+        ? "W01 completo: hiciste todo el recorrido." + (faltan ? " Te " + plural(faltan, "falta una explicación", "faltan " + faltan + " explicaciones") + ": están abajo." : "")
         : "Llevas " + hechos + " de " + items.length + ". Puedes volver a cualquier paso: ninguno se bloquea."),
       el("ul", { class: "checklist" }, items.map(([ok, texto, href]) => el("li", { class: ok ? "ok" : "" },
-        icono(ok ? "superado" : "prep"), el("a", { href }, texto), el("span", { class: "solo-lector" }, ok ? " (hecho)" : " (pendiente)")))));
+        icono(ok ? "superado" : "prep"), el("a", { href }, texto), el("span", { class: "solo-lector" }, ok ? " (hecho)" : " (pendiente)")))),
+      el("p", { class: "titulo-grupo" }, "Explica tu código · para tu revisión, no es nota"),
+      el("ul", { class: "checklist" }, explicaciones.map(([ok, texto, href]) => el("li", { class: ok ? "ok" : "" },
+        icono(ok ? "visto" : "prep"), el("a", { href: href }, texto), el("span", { class: "solo-lector" }, ok ? " (escrita)" : " (pendiente)")))),
+      el("p", { class: "nota" }, "Las comprobaciones dicen que tu código hace lo esperado; tus explicaciones, si lo entiendes. Quedan solo en este navegador."),
+      hayExtra() ? el("p", { class: "nota" }, "Ejercicio extra (opcional, no cuenta): ",
+        el("strong", null, extra.estado === "superado" ? "superado" : extra.intentos ? "en curso" : "sin empezar"), ".") : null);
   }
+
+  function pintarSolucionExtra() {
+    const g = guardadoDe(EXTRA);
+    const habilitada = (g.intentos || 0) >= 1 || g.estado === "superado";
+    if (solucionExtra && solucionExtra.disponible) {
+      poner(zonaExtraSolucion, el("div", { class: "pista pista-solucion" },
+        el("h3", null, "Una solución posible"),
+        el("div", { class: "con-copiar" }, bloqueCodigo(solucionExtra.lineas, { numeros: false, etiqueta: "Solución de referencia" }),
+          botonCopiarTexto(solucionExtra.lineas.join("\n"), "Copiar")),
+        el("p", { class: "nota" }, "Compárala con la tuya antes de copiarla. Hay otras formas correctas: las comprobaciones miran lo que hace tu código, no cómo está escrito.")));
+    } else if (habilitada) {
+      poner(zonaExtraSolucion, el("button", {
+        type: "button", class: "boton-suave",
+        onclick: async () => {
+          try { solucionExtra = await api("/api/curso/solucion?reto=" + EXTRA); } catch (e) { mostrarError(e); }
+          pintarSolucionExtra();
+        },
+      }, "Ver una solución posible"));
+    } else {
+      poner(zonaExtraSolucion, el("p", { class: "nota con-icono" }, icono("bloqueado"),
+        el("span", null, "La solución se habilita después de tu primer intento: escribe algo en tu región y ejecuta ",
+          el("code", null, adaptar(F.extra.comando)), ".")));
+    }
+  }
+
+  async function cargarExtra() {
+    if (!hayExtra()) return;
+    try {
+      const datos = await api("/api/curso/codigo?reto=" + EXTRA);
+      const firma = JSON.stringify(datos);
+      if (firma !== firmaCodigoExtra) {
+        firmaCodigoExtra = firma;
+        pintarVisor(zonaExtraVisor, datos, EXTRA);
+      }
+    } catch (e) {
+      firmaCodigoExtra = "";
+      if (conexion.fase !== "conectado") poner(zonaExtraVisor, el("p", { class: "nota" }, "Tu código aparece aquí cuando la página está conectada a tu servidor local."));
+      else mostrarError(e);
+    }
+  }
+
+  function pintarExtra() {
+    if (!hayExtra()) {
+      poner(zonaExtraResultado, el("p", { class: "nota" }, conexion.fase === "conectado"
+        ? "Tu copia del repositorio no trae este ejercicio. Actualízala (git pull) y vuelve a iniciar el servidor local."
+        : "El resultado aparece aquí cuando la página está conectada a tu servidor local."));
+      return;
+    }
+    pintarResultado(zonaExtraResultado, EXTRA);
+    pintarSolucionExtra();
+  }
+
   pintar();
+  pintarExtra();
+  const comparacion = { ...C.comparacion, titulo: null };
   const nodo = el("div", { class: "pagina-lectura" },
     cabecera("W01 · Cierre", C.titulo, null),
     zonaResumen,
     bloque("teoria", "Lo que ahora sabes", null, el("ul", null, C.puntos.map((p) => el("li", null, rico(p))))),
     bloque("aplicacion", "Llévate", null, el("ul", { class: "lista-llevate" }, retos.map((clave) => el("li", null,
       el("strong", null, nombreReto(clave) + ": "), rico(estado.leccion.retos[clave].llevate))))),
-    C.transferencia ? prediccion("cierre_transferencia", C.transferencia, { etiqueta: "Con otro proveedor · ¿qué cambiaría?",
-      nota: "Elige una opción. No hay puntaje: es para comprobar si lo que construiste te sirve fuera de este proveedor." }) : null,
-    bloque("relacion", "Con otro proveedor", null, el("p", null, rico(C.transferir)), C.otra_forma ? el("p", null, rico(C.otra_forma)) : null),
+    conId("cierre-repaso", bloque("teoria", "Repasa", C.repaso.titulo,
+      el("p", null, rico(C.repaso.intro)),
+      el("div", { class: "preguntas-lectura" }, C.repaso.preguntas.map((q, i) => el("details", { class: "revelar" },
+        el("summary", null, (i + 1) + ". ", rico(q.pregunta)), el("p", null, rico(q.respuesta))))),
+      listaOjo(C.ojo, "Ojo: no confundir"))),
+    conId("cierre-comparacion", bloque("relacion", "Con otro proveedor", C.comparacion.titulo,
+      el("p", null, rico(C.comparacion.intro)),
+      tablaTrazado(comparacion, { clase: "tabla-mapa" }),
+      el("p", null, rico(C.transferir)))),
+    conId("cierre-transferencia", bloque("actividad", "Actividad F", F.titulo,
+      el("p", null, rico(F.intro)),
+      bloqueCodigo(F.codigo.split("\n"), { numeros: false, etiqueta: "JSON · respuesta de la API Messages" }),
+      el("p", { class: "nota" }, rico(F.fuente)),
+      F.preguntas.map((q, i) => prediccion("cierre_f" + (i + 1), q, { etiqueta: "Consigna " + (i + 1),
+        nota: "La respuesta y su explicación aparecen al elegir. No hay puntaje." })),
+      el("section", { class: "extra" },
+        el("p", { class: "etiqueta etiqueta-actividad" }, "Consigna 4 · " + F.extra.titulo),
+        el("p", null, rico(F.extra.texto)),
+        el("ol", { class: "pasos-reto" }, F.extra.pasos.map((x) => el("li", null, rico(x)))),
+        comando(F.extra.comando),
+        zonaExtraResultado,
+        zonaExtraVisor,
+        zonaExtraSolucion),
+      preguntaAbierta("cierre_f5", F.explica, { etiqueta: "Consigna 5 · Explícalo" }))),
+    conId("cierre-revision", bloque("actividad", "Para tu revisión", C.evaluacion.titulo,
+      el("p", null, rico(C.evaluacion.intro)),
+      C.evaluacion.preguntas.map((q, i) => preguntaAbierta("cierre_rev_" + q.id, q, { etiqueta: "Pregunta " + (i + 1) })))),
     el("section", { class: "seccion" },
+      C.otra_forma ? el("p", { class: "nota" }, rico(C.otra_forma)) : null,
       el("p", { class: "etiqueta etiqueta-prediccion" }, "Pregunta que conecta con W02"),
       el("blockquote", { class: "cita" }, rico(C.conecta)),
       el("p", { class: "nota" }, "Siguiente: " + C.siguiente + " · no disponible en esta versión de la plataforma."),
@@ -2033,10 +2446,11 @@ function paginaCierre() {
         " (guarda una copia de tu código en ", el("code", null, ".respaldos/"), "). Y en esta página: ",
         el("button", { type: "button", class: "boton-enlace", onclick: abrirReinicio }, "Reiniciar recorrido"), ".")),
     pieNavegacion(["#/w01/ver", "Observa al agente"], null));
+  cargarExtra();
   return {
     titulo: C.titulo,
     nodo,
-    alConectar: pintar,
+    alConectar: () => { pintar(); pintarExtra(); cargarExtra(); },
     refrescar: async (cambio) => {
       try {
         const lista = await api("/api/curso/corridas");
@@ -2045,6 +2459,8 @@ function paginaCierre() {
           estado.corridas = lista.corridas || [];
           pintar();
         }
+        if (cambio) pintarExtra();
+        cargarExtra();
       } catch (e) { mostrarError(e); }
     },
   };
@@ -2056,6 +2472,7 @@ function paginaDe(hash) {
     "#/preparar": paginaPrepararInicio,
     "#/python": paginaPythonInicio,
     "#/w01": paginaIntro,
+    "#/w01/mapa": () => paginaMapa(),
     "#/w01/1": () => paginaReto("1.1"),
     "#/w01/2": () => paginaReto("1.2"),
     "#/w01/3": () => paginaReto("1.3"),
@@ -2067,6 +2484,8 @@ function paginaDe(hash) {
   if (paso && Number(paso[1]) <= estado.leccion.preparar.pasos.length) return () => paginaPreparar(Number(paso[1]));
   const m = hash.match(/^#\/w01\/aprende\/(\d)$/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= conceptos().length) return () => paginaConcepto(Number(m[1]));
+  const mp = hash.match(/^#\/w01\/mapa\/(1\.[1-3])$/);
+  if (mp) return () => paginaMapa(mp[1]);
   const py = hash.match(/^#\/python\/(\d)$/);
   if (py && Number(py[1]) >= 1 && Number(py[1]) <= partesPython().length) return () => paginaPython(Number(py[1]));
   return null;

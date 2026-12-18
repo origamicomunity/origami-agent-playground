@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "nota": "Contenido de la lección W01. Marcas: `código` y **negrita**. En los ejemplos, ⟨n⟩ al final de una línea la enlaza con la parte n de «Parte por parte» (o con el paso n del ejemplo resuelto). Las plantillas «Con huecos» se comprueban contra checkpoints/w01 (D-84), los conceptos contra tests/microdesafios.json (D-97), y los fragmentos de provider.py y las salidas de «Pruébalo» contra el código y un intérprete reales (D-124). Textos nuevos: esperan aprobación, salvo etapa.pregunta y cierre.conecta, literales de 02.",
   "taller": {
     "titulo": "Workshop 01 · Construye un agente sin SDK",
@@ -47,7 +47,22 @@
             "si": "Python 3.10 o anterior",
             "haz": "Instala una versión más nueva desde python.org. Puedes tener varias a la vez."
           }
-        ]
+        ],
+        "prerrequisitos": {
+          "titulo": "Lo que el taller da por sabido",
+          "intro": "«Saber un poco de Python» no alcanza como requisito. Antes de W01 tienes que poder hacer estas siete cosas:",
+          "lista": [
+            "Ejecutar un archivo de Python desde la terminal.",
+            "Abrir un archivo y editarlo.",
+            "Guardar los cambios.",
+            "Leer una función sencilla.",
+            "Reconocer asignaciones, cadenas de texto y números.",
+            "Reconocer listas y diccionarios.",
+            "Leer JSON básico."
+          ],
+          "no_supone": "Aun con esas siete, el taller **no** da por sabidos los argumentos con nombre, los parámetros por defecto, los métodos, los módulos con punto, `with`, los bytes, UTF-8, la serialización, las excepciones de `urllib` ni los contratos de una API. Esos los explican «El Python de W01» y Aprende.",
+          "diagnostico": "¿No estás segura de cumplirlas? El diagnóstico de entrada, al comienzo de «El Python de W01», lo comprueba con tareas cortas, sin nota."
+        }
       },
       {
         "titulo": "Obtener el repositorio",
@@ -244,32 +259,27 @@
     "recorrido": [
       [
         "Antes del taller",
-        "El Python de W01: 5 partes cortas, a tu ritmo. Si ya lo sabes, una pregunta te deja saltar cada parte."
+        "El Python de W01: un diagnóstico sin nota y 5 partes, a tu ritmo."
+      ],
+      [
+        "El recorrido del dato",
+        "provider.py de principio a fin: qué hace cada función y qué tipo de dato pasa de una a otra."
       ],
       [
         "Aprende",
-        "6 ideas sobre cómo se habla con un proveedor de IA, con ejemplos."
+        "6 ideas sobre cómo se habla con un proveedor de IA, cada una con su actividad."
       ],
       [
         "Construye",
-        "3 microdesafíos en tu editor, en orden: siguen el camino del dato."
+        "3 microdesafíos en tu editor, en 7 pasos: lees, predices, repasas, planificas, escribes, compruebas y explicas."
       ],
       [
-        "Comprueba",
-        "cada uno en tu terminal; el resultado aparece aquí."
-      ],
-      [
-        "Observa",
-        "al agente corriendo con tu código, paso a paso."
+        "Observa y cierra",
+        "al agente con tu código, fallos provocados por capa y una comparación con otro proveedor."
       ]
     ],
-    "objetivos": [
-      "Decir qué envía tu programa a un proveedor de IA (`model`, `messages`) y qué recibe (`message`, `finish_reason`, `usage`).",
-      "Enviar la petición sin SDK, con un tiempo máximo y un tamaño máximo.",
-      "Distinguir una respuesta del modelo de un fallo de la API."
-    ],
     "preparado": "Ya vienen escritos y puedes leerlos: la clave y el modelo (desde el entorno, nunca en pantalla), la dirección del proveedor, las cabeceras, los límites y el manejo de errores.",
-    "fuera": "Fuera de alcance: cómo funciona internet por dentro (TCP/IP, DNS, TLS) y la lista completa de códigos HTTP.",
+    "fuera": "W01 no es un curso completo de Python, redes, HTTP, TCP/IP, DNS, TLS, SDKs, streaming, RAG, MCP, memoria persistente, herramientas ni agentes múltiples. HTTP se estudia lo necesario para entender solicitud, respuesta, método, cabeceras, estado y cuerpo: el centro del workshop es el contrato del proveedor.",
     "prediccion": {
       "pregunta": "¿Qué necesita como mínimo la petición al proveedor?",
       "opciones": [
@@ -280,7 +290,39 @@
       "correcta": 1,
       "explicacion": "El contrato de Chat Completions pide `model` y `messages`. El catálogo no viaja si no lo incluimos: por eso el modelo no tiene evidencia de él."
     },
-    "tiempo": "En el taller, W01 dura 12 minutos: 3 de demostración, 6 de práctica y 3 de comparación. Alcanzan si antes recorriste «El Python de W01» y Aprende; si no, empieza por ahí y sigue a tu ritmo."
+    "tiempo": "En el taller, W01 tiene 12 minutos. Ese tiempo es razonable solo si llegas con los requisitos verificados y con «El Python de W01» hecho antes. Si no es tu caso, no aceleres: quien facilita puede ampliar la práctica, proponer trabajar en pareja o usar un checkpoint.",
+    "cadena": {
+      "titulo": "La frontera entre dos sistemas",
+      "texto": "Tu programa en Python y el proveedor no comparten memoria ni objetos: intercambian representaciones según un contrato. W01 construye el adaptador que traduce en los dos sentidos. La secuencia completa:",
+      "pasos": [
+        "La aplicación tiene datos estructurados: la conversación.",
+        "El adaptador obtiene la configuración que necesita: el modelo y la clave.",
+        "Construye un payload según el contrato del proveedor.",
+        "Serializa el payload como texto JSON.",
+        "Codifica el texto JSON como bytes.",
+        "Construye y envía una solicitud HTTP.",
+        "Lee el cuerpo de la respuesta, en bytes.",
+        "Decodifica los bytes como texto.",
+        "Analiza el JSON y reconstruye objetos de Python.",
+        "Extrae los campos necesarios y los entrega con una forma interna estable."
+      ],
+      "nota": "Tus tres microdesafíos son los pasos 3, 6–7 y 10. El resto ya viene escrito y puedes leerlo."
+    },
+    "resultado": {
+      "intro": "Al terminar W01 vas a poder analizar, implementar y justificar un adaptador mínimo de proveedor de IA en Python, sin SDK, identificando:",
+      "lista": [
+        "qué datos de la aplicación forman la entrada del proveedor;",
+        "cómo se representa esa entrada en un payload;",
+        "qué responsabilidad cumple cada parte de la solicitud;",
+        "la diferencia entre objeto de Python, documento JSON, texto y bytes;",
+        "cómo se obtiene y se administra una respuesta HTTP;",
+        "cómo se recorre una estructura JSON anidada;",
+        "qué campos son obligatorios y cuáles opcionales para la aplicación;",
+        "por qué la forma de la respuesta depende del proveedor;",
+        "cómo distinguir fallos de código, transporte, HTTP, decodificación, JSON y contrato."
+      ],
+      "nota": "No se te pide diseñar desde cero la autenticación, el endpoint, las cabeceras, los límites de tamaño ni la traducción de errores: vienen preparados. Tus regiones son el payload, el envío y la extracción."
+    }
   },
   "conceptos": [
     {
@@ -330,9 +372,114 @@
       ],
       "relacion": "Todo lo que haga el agente en las próximas etapas pasa por aquí: cada vez que necesite al modelo, tu programa le vuelve a escribir al proveedor. En el modo simulado de este taller, un simulador local hace de proveedor: sin internet, sin clave y sin costo, pero con el mismo contrato.",
       "aplicacion": {
-        "texto": "En `provider.py`, la dirección, la clave y los límites ya vienen preparados. Léelos: no los vas a modificar.",
-        "codigo": "ENDPOINT = \"https://openrouter.ai/api/v1/chat/completions\"\nTIMEOUT_S = 15          # segundos máximos de espera\nMAX_BYTES = 1_000_000   # tamaño máximo de la respuesta",
+        "texto": "En `provider.py`, la dirección del proveedor y los dos límites ya vienen preparados: `ENDPOINT` es el endpoint; `TIMEOUT_S`, los segundos máximos de espera; `MAX_BYTES`, el tamaño máximo de la respuesta. Léelos: no los vas a modificar.",
+        "codigo": "ENDPOINT = \"https://openrouter.ai/api/v1/chat/completions\"\nTIMEOUT_S = 15\nMAX_BYTES = 1_000_000",
         "retos": []
+      },
+      "definiciones": [
+        {
+          "termino": "API",
+          "texto": "Una interfaz con la que un sistema ofrece operaciones o datos a otro. En una API HTTP, el cliente envía solicitudes a un servicio y recibe respuestas."
+        },
+        {
+          "termino": "Cliente",
+          "texto": "El programa que pide. En W01, tu programa en Python."
+        },
+        {
+          "termino": "Proveedor",
+          "texto": "El servicio que ejecuta los modelos y expone la API. En W01, OpenRouter; en el modo simulado, un simulador local con el mismo contrato."
+        },
+        {
+          "termino": "Adaptador",
+          "texto": "El código que traduce entre tu aplicación y la API: `provider.py`. El resto del agente no habla con el proveedor: habla con el adaptador."
+        },
+        {
+          "termino": "Contrato",
+          "texto": "Qué se envía, a qué dirección, con qué cabeceras y qué vuelve. Lo define la documentación del proveedor, no tu programa."
+        }
+      ],
+      "trazado": {
+        "titulo": "Una pregunta, de ida y vuelta",
+        "columnas": [
+          "Paso",
+          "Quién",
+          "Qué pasa"
+        ],
+        "filas": [
+          [
+            "1",
+            "Tu aplicación (`agent.py`)",
+            "tiene la conversación y le pide al adaptador una respuesta"
+          ],
+          [
+            "2",
+            "El adaptador (`provider.py`)",
+            "arma el pedido según el contrato y lo envía al endpoint, con la clave"
+          ],
+          [
+            "3",
+            "El proveedor",
+            "recibe el pedido, ejecuta el modelo indicado en `model` y genera la respuesta"
+          ],
+          [
+            "4",
+            "El proveedor",
+            "devuelve la respuesta con la forma que define su contrato"
+          ],
+          [
+            "5",
+            "El adaptador",
+            "extrae lo que la aplicación necesita y se lo entrega con una forma propia"
+          ]
+        ]
+      },
+      "ojo": [
+        "Una API no es el modelo: el modelo genera; la API es el contrato con el que tu programa se lo pide.",
+        "Una API no es una interfaz gráfica: no hay pantalla, hay solicitudes y respuestas entre programas.",
+        "El contrato no lo inventa tu programa: lo define la documentación del proveedor."
+      ],
+      "actividad": {
+        "titulo": "Actividad · ¿Quién es quién?",
+        "preguntas": [
+          {
+            "pregunta": "En W01, ¿qué es la API?",
+            "opciones": [
+              "El contrato con el que tu programa pide una operación al proveedor y recibe un resultado",
+              "El modelo de IA",
+              "La página web de OpenRouter"
+            ],
+            "correcta": 0,
+            "explicacion": "La API es el acuerdo entre los dos programas. El modelo es lo que genera la respuesta del otro lado."
+          },
+          {
+            "pregunta": "¿Qué papel cumple `provider.py`?",
+            "opciones": [
+              "El de adaptador: traduce entre tu aplicación y el contrato del proveedor",
+              "Es el proveedor",
+              "Es el modelo"
+            ],
+            "correcta": 0,
+            "explicacion": "`provider.py` corre en tu computadora y habla con el proveedor en su nombre: en eso consiste el adaptador."
+          },
+          {
+            "pregunta": "¿Quién define qué campos hay que enviar?",
+            "opciones": [
+              "La documentación del proveedor: el contrato",
+              "Tu programa, como prefieras",
+              "Python"
+            ],
+            "correcta": 0,
+            "explicacion": "Si tu programa no respeta el contrato, el proveedor no puede contestar. Por eso el adaptador se escribe leyendo su documentación."
+          }
+        ],
+        "explica": {
+          "pregunta": "Con tus palabras: ¿por qué decimos que una API no es el modelo?",
+          "puntos": [
+            "El modelo genera las respuestas y corre en los servidores del proveedor.",
+            "La API es el contrato: qué se envía, a dónde y qué vuelve.",
+            "Con la misma API puedes pedir otro modelo cambiando `model`; y otro proveedor puede tener otra API para modelos parecidos."
+          ]
+        }
       }
     },
     {
@@ -384,11 +531,137 @@
       ],
       "relacion": "Un **SDK** es una biblioteca que arma esta petición y lee la respuesta por ti. Es cómodo, pero esconde el mecanismo. Hoy usamos `urllib.request`, que viene con Python, para ver cada paso. Lo que aprendes aquí es lo que hace cualquier SDK por dentro.",
       "aplicacion": {
-        "texto": "En W01.2, `enviar()` recibe la petición ya armada por `preparar_solicitud()`. Tu parte es abrirla y leer lo que vuelve.",
-        "codigo": "solicitud = preparar_solicitud(payload)  # preparado: dirección, POST, cabeceras y cuerpo\n# tu parte (W01.2): abrir la solicitud y leer la respuesta",
+        "texto": "La solicitud la arma `preparar_solicitud()`, que ya viene escrita: el endpoint, `POST`, las dos cabeceras y el cuerpo en bytes. En W01.2, `enviar()` la recibe en `solicitud` y tu parte es abrirla y leer lo que vuelve.",
+        "codigo": "return urllib.request.Request(\n    ENDPOINT,\n    data=json.dumps(payload).encode(\"utf-8\"),\n    method=\"POST\",\n    headers={\"Authorization\": \"Bearer \" + cfg[\"clave\"], \"Content-Type\": \"application/json\"},\n)\n…\nsolicitud = preparar_solicitud(payload)",
         "retos": [
           "1.2"
         ]
+      },
+      "definiciones": [
+        {
+          "termino": "Solicitud",
+          "texto": "Lleva un método, un destino, cabeceras y, opcionalmente, un cuerpo."
+        },
+        {
+          "termino": "Respuesta",
+          "texto": "Lleva un código de estado, cabeceras y un cuerpo."
+        },
+        {
+          "termino": "HTTP y contrato",
+          "texto": "HTTP define el intercambio: cómo viajan la solicitud y la respuesta. El contrato de la API define qué significan los datos que van en el cuerpo."
+        },
+        {
+          "termino": "Método `POST` y endpoint",
+          "texto": "El método expresa qué tipo de operación es: Chat Completions usa `POST` para crear una respuesta. El endpoint identifica el recurso al que se dirige."
+        },
+        {
+          "termino": "`Authorization`",
+          "texto": "La cabecera que transporta la credencial, con el esquema que pide el proveedor (`Bearer` y la clave). La clave es un secreto: no va en mensajes, capturas ni registros."
+        },
+        {
+          "termino": "`Content-Type` y `Accept`",
+          "texto": "`Content-Type` describe el formato del cuerpo que **envías**: `application/json`. `Accept` es otra cabecera: puede decir qué formatos de respuesta acepta el cliente."
+        },
+        {
+          "termino": "Código de estado",
+          "texto": "`2xx`: éxito según el endpoint. `4xx`: un problema con la solicitud o el cliente (`401`, clave rechazada; `429`, demasiadas solicitudes). `5xx`: un fallo del servidor. Un `2xx` no garantiza por sí solo que el cuerpo sirva a la aplicación."
+        },
+        {
+          "termino": "Timeout",
+          "texto": "`timeout=TIMEOUT_S` limita cuánto se espera en las operaciones que bloquean. No garantiza éxito ni una duración exacta de punta a punta."
+        },
+        {
+          "termino": "Límite de lectura",
+          "texto": "`read(MAX_BYTES + 1)` lee como máximo un byte más que el límite: si llegan más de `MAX_BYTES`, se detecta sin descargar el cuerpo completo."
+        }
+      ],
+      "trazado": {
+        "titulo": "`cuerpo = respuesta.read(MAX_BYTES + 1)` y la línea que la revisa, con `MAX_BYTES = 1_000_000`",
+        "columnas": [
+          "Cuerpo que envía el proveedor",
+          "Qué devuelve `read`",
+          "`len(cuerpo) > MAX_BYTES`",
+          "Qué pasa después"
+        ],
+        "filas": [
+          [
+            "900.000 bytes",
+            "los 900.000 bytes",
+            "`False`",
+            "sigue: se decodifica y se analiza el JSON"
+          ],
+          [
+            "1.000.000 bytes, justo el límite",
+            "1.000.000 bytes",
+            "`False`",
+            "sigue"
+          ],
+          [
+            "3.000.000 bytes",
+            "como máximo 1.000.001 bytes",
+            "`True`",
+            "`ErrorProveedor(\"respuesta_grande\")`, sin leer el resto"
+          ]
+        ]
+      },
+      "ojo": [
+        "`Content-Type` no es `Accept`: el primero describe lo que envías; el segundo, lo que aceptas recibir.",
+        "Un `2xx` no garantiza un cuerpo útil: OpenRouter puede devolver un error dentro de una respuesta `200`.",
+        "`timeout` no es la duración total garantizada de la solicitud.",
+        "La clave nunca va en una captura, un mensaje ni un registro: viaja solo en la cabecera."
+      ],
+      "actividad": {
+        "titulo": "Actividad · Lee una solicitud y su respuesta",
+        "preguntas": [
+          {
+            "pregunta": "¿Qué describe `Content-Type: application/json` en la solicitud?",
+            "opciones": [
+              "El formato del cuerpo que envías",
+              "Los formatos de respuesta que aceptas",
+              "Que la clave es válida"
+            ],
+            "correcta": 0,
+            "explicacion": "Describe el cuerpo enviado. Qué formatos aceptas recibir lo diría `Accept`."
+          },
+          {
+            "pregunta": "La respuesta llega con estado `200` y su cuerpo es `{\"error\": {…}}`. ¿Es una respuesta del modelo?",
+            "opciones": [
+              "No: `request()` lo informa como un fallo de tipo `proveedor`",
+              "Sí: el estado es 200",
+              "Depende del modelo"
+            ],
+            "correcta": 0,
+            "explicacion": "Un `2xx` no garantiza que el cuerpo sirva. `request()` revisa si el diccionario trae `error` antes de extraer nada."
+          },
+          {
+            "pregunta": "¿Qué garantiza `timeout=TIMEOUT_S`?",
+            "opciones": [
+              "Limita la espera en las operaciones que bloquean; no garantiza éxito ni una duración total exacta",
+              "Que la respuesta llegue en menos de 15 segundos",
+              "Que el proveedor conteste"
+            ],
+            "correcta": 0,
+            "explicacion": "Es un límite de espera, no una promesa sobre el resultado."
+          },
+          {
+            "pregunta": "¿Por qué la región lee `MAX_BYTES + 1` bytes y no `MAX_BYTES`?",
+            "opciones": [
+              "Con un byte más se puede saber si el cuerpo supera el límite",
+              "Por el carácter que cierra el JSON",
+              "Da lo mismo: es estilo"
+            ],
+            "correcta": 0,
+            "explicacion": "Si lees exactamente `MAX_BYTES`, un cuerpo de ese tamaño y uno mucho más grande se ven iguales. Con uno más, el exceso se nota: `len(cuerpo) > MAX_BYTES`."
+          }
+        ],
+        "explica": {
+          "pregunta": "¿Qué diferencia hay entre lo que define HTTP y lo que define el contrato de la API?",
+          "puntos": [
+            "HTTP define el intercambio: método, destino, cabeceras, estado y cuerpo.",
+            "El contrato define qué significan los datos del cuerpo: `model`, `messages`, `choices`…",
+            "Por eso una respuesta HTTP correcta (`200`) puede traer un cuerpo que no sirve a la aplicación."
+          ]
+        }
       }
     },
     {
@@ -440,12 +713,236 @@
       ],
       "relacion": "Tu programa arma un diccionario, `json.dumps` lo vuelve texto, viaja, y la respuesta en texto vuelve a ser diccionario con `json.loads`. Las dos traducciones ya están preparadas en `provider.py`: tú trabajas con diccionarios.",
       "aplicacion": {
-        "texto": "En W01.1 armas un diccionario, no texto. En W01.2 dejas los bytes que llegan en `cuerpo`; la línea preparada que sigue a tu región los convierte en diccionario.",
-        "codigo": "data=json.dumps(payload).encode(\"utf-8\")   # en preparar_solicitud(): dict → texto\nreturn json.loads(cuerpo.decode(\"utf-8\"))   # en enviar(), después de tu región: texto → dict",
+        "texto": "Las dos traducciones ya vienen escritas. A la ida, `preparar_solicitud()` serializa el payload y lo codifica. A la vuelta, `enviar()` decodifica los bytes que dejó tu región y analiza el JSON. Tú trabajas con diccionarios en W01.1 y con bytes en W01.2.",
+        "codigo": "data=json.dumps(payload).encode(\"utf-8\"),\n…\nreturn json.loads(cuerpo.decode(\"utf-8\"))",
         "retos": [
           "1.1",
           "1.2"
         ]
+      },
+      "definiciones": [
+        {
+          "termino": "JSON",
+          "texto": "Un formato **textual**, independiente del lenguaje, para representar datos estructurados. No es un diccionario de Python."
+        },
+        {
+          "termino": "Valores JSON",
+          "texto": "Objeto, array, string, number, boolean y null."
+        },
+        {
+          "termino": "Serializar",
+          "texto": "`json.dumps(objeto)` transforma una estructura de Python compatible en un `str` con texto JSON."
+        },
+        {
+          "termino": "Deserializar",
+          "texto": "`json.loads(texto)` analiza texto JSON y reconstruye objetos de Python."
+        },
+        {
+          "termino": "`dump` y `load`",
+          "texto": "Sin la `s`: `json.dump(objeto, archivo)` escribe en un archivo y `json.load(archivo)` lee de un archivo. Con la `s` (de *string*), trabajan con texto."
+        }
+      ],
+      "tabla_tipos": {
+        "titulo": "Correspondencias usuales",
+        "columnas": [
+          "JSON",
+          "Python"
+        ],
+        "filas": [
+          [
+            "object",
+            "`dict`"
+          ],
+          [
+            "array",
+            "`list`"
+          ],
+          [
+            "string",
+            "`str`"
+          ],
+          [
+            "number entero",
+            "`int`"
+          ],
+          [
+            "number decimal",
+            "`float`"
+          ],
+          [
+            "`true` / `false`",
+            "`True` / `False`"
+          ],
+          [
+            "`null`",
+            "`None`"
+          ]
+        ]
+      },
+      "trazado": {
+        "titulo": "La cadena de transformaciones, de ida y de vuelta",
+        "columnas": [
+          "Etapa",
+          "Tipo"
+        ],
+        "filas": [
+          [
+            "Datos internos: el payload",
+            "`dict` / `list`"
+          ],
+          [
+            "`json.dumps(payload)`",
+            "`str` (texto JSON)"
+          ],
+          [
+            "`.encode(\"utf-8\")`",
+            "`bytes`"
+          ],
+          [
+            "El cuerpo HTTP viaja",
+            "bytes"
+          ],
+          [
+            "`respuesta.read(…)`",
+            "`bytes`"
+          ],
+          [
+            "`.decode(\"utf-8\")`",
+            "`str`"
+          ],
+          [
+            "`json.loads(texto)`",
+            "`dict` / `list` u otro tipo JSON"
+          ]
+        ],
+        "nota": "No digas «el JSON se convierte en bytes»: la secuencia es estructura de Python → texto JSON → bytes codificados."
+      },
+      "variaciones": [
+        {
+          "titulo": "No todo se puede serializar",
+          "lineas": "import json\njson.dumps(b\"hola\")",
+          "veras": "Traceback (most recent call last):\n  …\nTypeError: Object of type bytes is not JSON serializable",
+          "explicacion": "Los bytes no tienen equivalente en JSON. Por eso el orden es primero `dumps` (texto) y después `encode` (bytes)."
+        },
+        {
+          "titulo": "`loads` no siempre devuelve un diccionario",
+          "lineas": "import json\njson.loads(\"[1, 2]\")\njson.loads('\"hola\"')",
+          "veras": "[1, 2]\n'hola'",
+          "explicacion": "Un texto JSON puede ser un array, un string o un número, no solo un objeto. Que la respuesta del proveedor sea un objeto lo dice su contrato, no JSON."
+        },
+        {
+          "titulo": "`dumps` devuelve texto",
+          "lineas": "import json\ntype(json.dumps({\"a\": None}))\njson.dumps({\"a\": None, \"b\": True})",
+          "veras": "<class 'str'>\n'{\"a\": null, \"b\": true}'",
+          "explicacion": "El resultado es un `str`. En el texto, `None` se escribe `null` y `True`, `true`: así se escriben en JSON."
+        }
+      ],
+      "ojo": [
+        "Un objeto JSON no es un diccionario de Python: uno es texto y el otro, un valor en memoria.",
+        "«El JSON se convierte en bytes» es impreciso: la estructura se serializa como texto JSON y ese texto se codifica como bytes.",
+        "`dumps` no es `dump`: el primero devuelve texto; el segundo escribe en un archivo."
+      ],
+      "actividad": {
+        "titulo": "Actividad C · Transformación de tipos",
+        "intro": "Estas seis expresiones son el camino de ida y vuelta de los datos. Primero ordénalas; después, di qué tipo de valor da cada una.",
+        "codigo": "payload\njson.dumps(payload)\n.encode(\"utf-8\")\nrespuesta.read(100)\n.decode(\"utf-8\")\njson.loads(texto)",
+        "clasificar": [
+          {
+            "columna": "Expresión",
+            "columna_respuesta": "Orden",
+            "opciones": [
+              "1.º",
+              "2.º",
+              "3.º",
+              "4.º",
+              "5.º",
+              "6.º"
+            ],
+            "filas": [
+              {
+                "texto": "`.decode(\"utf-8\")`",
+                "correcta": 4,
+                "explicacion": "A la vuelta, después de leer los bytes."
+              },
+              {
+                "texto": "`payload`",
+                "correcta": 0,
+                "explicacion": "Todo empieza con la estructura de Python."
+              },
+              {
+                "texto": "`json.loads(texto)`",
+                "correcta": 5,
+                "explicacion": "El último paso: del texto JSON a objetos de Python."
+              },
+              {
+                "texto": "`.encode(\"utf-8\")`",
+                "correcta": 2,
+                "explicacion": "El texto JSON pasa a bytes para viajar."
+              },
+              {
+                "texto": "`respuesta.read(100)`",
+                "correcta": 3,
+                "explicacion": "Llegan bytes de la respuesta."
+              },
+              {
+                "texto": "`json.dumps(payload)`",
+                "correcta": 1,
+                "explicacion": "La estructura se serializa como texto JSON."
+              }
+            ]
+          },
+          {
+            "columna": "Expresión",
+            "columna_respuesta": "Qué da",
+            "opciones": [
+              "Estructura de Python",
+              "Texto JSON (`str`)",
+              "Bytes",
+              "Texto recibido (`str`)",
+              "Estructura reconstruida"
+            ],
+            "filas": [
+              {
+                "texto": "`payload`",
+                "correcta": 0,
+                "explicacion": "Un `dict` con listas y textos adentro."
+              },
+              {
+                "texto": "`json.dumps(payload)`",
+                "correcta": 1,
+                "explicacion": "Un `str` con texto JSON."
+              },
+              {
+                "texto": "`.encode(\"utf-8\")`",
+                "correcta": 2,
+                "explicacion": "Ese texto, como `bytes` UTF-8."
+              },
+              {
+                "texto": "`respuesta.read(100)`",
+                "correcta": 2,
+                "explicacion": "Los primeros bytes del cuerpo, como máximo 100."
+              },
+              {
+                "texto": "`.decode(\"utf-8\")`",
+                "correcta": 3,
+                "explicacion": "Los bytes interpretados como texto."
+              },
+              {
+                "texto": "`json.loads(texto)`",
+                "correcta": 4,
+                "explicacion": "El texto JSON analizado: objetos de Python otra vez."
+              }
+            ]
+          }
+        ],
+        "explica": {
+          "pregunta": "Explica la diferencia entre `json.dumps(payload)` y `json.dumps(payload).encode(\"utf-8\")`.",
+          "puntos": [
+            "`json.dumps(payload)` devuelve un `str`: el texto JSON.",
+            "`.encode(\"utf-8\")` convierte ese texto en `bytes` UTF-8, que es lo que viaja.",
+            "La secuencia es estructura → texto JSON → bytes; a la vuelta, bytes → texto → estructura."
+          ]
+        }
       }
     },
     {
@@ -486,11 +983,119 @@
       ],
       "relacion": "En W01 la lista tiene un solo mensaje. En W02 la conversación crece: para entender una segunda pregunta, el modelo necesita recibir también las anteriores. En W03 el payload suma `tools`. Después de tu región, el código preparado agrega dos campos más: `max_completion_tokens` (límite de la respuesta) y `provider` (exige un proveedor que admita lo pedido).",
       "aplicacion": {
-        "texto": "En W01.1, `construir_payload()` crea este diccionario. El resto del agente lo envía tal cual.",
-        "codigo": "def construir_payload(messages, tools=None):\n    cfg = configuracion()   # preparado: el modelo está en cfg[\"modelo\"]\n    # tu parte (W01.1): payload = {…}",
+        "texto": "En W01.1, tu región de `construir_payload()` crea este diccionario. Debajo, el código preparado le agrega dos campos y lo devuelve. El resto del agente lo envía tal cual.",
+        "codigo": "def construir_payload(messages, tools=None):\n    \"\"\"El cuerpo JSON de la petición.\"\"\"\n    cfg = configuracion()\n    # >>> TODO W01: …",
         "retos": [
           "1.1"
         ]
+      },
+      "definiciones": [
+        {
+          "termino": "Payload",
+          "texto": "El cuerpo de la solicitud, con lo que pedimos. En `provider.py` empieza como un diccionario de Python; `preparar_solicitud()` lo convierte en texto JSON y en bytes."
+        },
+        {
+          "termino": "`model`",
+          "texto": "Qué modelo debe contestar. Sale de la configuración, `cfg[\"modelo\"]`: en el modo simulado, `MODEL_ID` si está definido o `\"modelo-simulado\"`."
+        },
+        {
+          "termino": "`messages`",
+          "texto": "La conversación: una lista de mensajes, en orden. Cada mensaje es un diccionario con `role` (quién habla) y `content` (qué dice)."
+        },
+        {
+          "termino": "El mínimo del contrato",
+          "texto": "Chat Completions define `POST /chat/completions` con campos como `model` y `messages`. Sin ellos, el proveedor no puede contestar."
+        }
+      ],
+      "trazado": {
+        "titulo": "`construir_payload(messages)` en el modo simulado, instrucción por instrucción",
+        "filas": [
+          [
+            "`messages`",
+            "—",
+            "llega como parámetro",
+            "una lista con un mensaje `{\"role\": \"user\", …}`"
+          ],
+          [
+            "`cfg = configuracion()`",
+            "—",
+            "llama a la configuración",
+            "un `dict`; `cfg[\"modelo\"]` = `\"modelo-simulado\"` si no definiste `MODEL_ID`"
+          ],
+          [
+            "`payload = {…}` · **tu W01.1**",
+            "`payload` no existe",
+            "crea el diccionario",
+            "`dict` con `model` y `messages`"
+          ],
+          [
+            "`payload[CAMPO_LIMITE] = cfg[\"max_tokens\"]`",
+            "2 claves",
+            "agrega una clave",
+            "3 claves: suma `max_completion_tokens` (800 si no definiste `MAX_OUTPUT_TOKENS`)"
+          ],
+          [
+            "`payload[\"provider\"] = {…}`",
+            "3 claves",
+            "agrega una clave",
+            "4 claves: suma `provider`"
+          ],
+          [
+            "`return payload`",
+            "4 claves",
+            "entrega el diccionario",
+            "lo recibe `request()`, que se lo pasa a `enviar()`"
+          ]
+        ]
+      },
+      "ojo": [
+        "`model` no se escribe a mano: sale de `cfg[\"modelo\"]`.",
+        "`messages` es una lista aunque en W01 tenga un solo mensaje.",
+        "El modelo no recuerda nada entre solicitudes: lo que no va en `messages`, para él no existe.",
+        "En W01.1, `payload` es un diccionario; el texto JSON lo produce `preparar_solicitud()` después."
+      ],
+      "actividad": {
+        "titulo": "Actividad · ¿Qué lleva el pedido?",
+        "preguntas": [
+          {
+            "pregunta": "¿Cuál de estos diccionarios cumple el mínimo del contrato?",
+            "opciones": [
+              "`{\"model\": cfg[\"modelo\"], \"messages\": messages}`",
+              "`{\"model\": cfg[\"modelo\"], \"prompt\": \"Hola\"}`",
+              "`{\"messages\": messages}`"
+            ],
+            "correcta": 0,
+            "explicacion": "El contrato de Chat Completions pide `model` y `messages`. `prompt` no es un campo de este contrato."
+          },
+          {
+            "pregunta": "¿Por qué `messages` es una lista?",
+            "opciones": [
+              "Representa una conversación: mensajes en orden, cada uno con `role` y `content`",
+              "Porque JSON no admite diccionarios",
+              "Para poder enviar varias preguntas a la vez y recibir varias respuestas"
+            ],
+            "correcta": 0,
+            "explicacion": "La lista guarda la conversación en orden. En W02 crece: el modelo necesita los mensajes anteriores para entender el siguiente."
+          },
+          {
+            "pregunta": "Tu región crea `payload` con `model` y `messages`. ¿Qué campos viajan al proveedor en W01?",
+            "opciones": [
+              "Esos dos, más `max_completion_tokens` y `provider`, que agrega el código preparado",
+              "Solo `model` y `messages`",
+              "Solo `messages`"
+            ],
+            "correcta": 0,
+            "explicacion": "Las líneas de debajo de tu región agregan dos claves antes del `return`. En W03 se suma también `tools`."
+          }
+        ],
+        "explica": {
+          "pregunta": "¿Por qué el valor de `model` sale de `cfg[\"modelo\"]` y no se escribe en el código?",
+          "puntos": [
+            "La configuración decide el modelo: `MODEL_ID` del entorno o, en el modo simulado, `\"modelo-simulado\"`.",
+            "Cambiar de modelo no exige tocar el código.",
+            "El mismo código sirve en el modo simulado y en el real."
+          ]
+        }
       }
     },
     {
@@ -532,11 +1137,130 @@
       ],
       "relacion": "El agente decide con estos datos: con `finish_reason` sabe si la respuesta está completa, y con `message` sabe qué contestar o qué herramienta se pide. Los demás campos (`id`, `model`…) no los necesita.",
       "aplicacion": {
-        "texto": "En W01.3, `extraer()` saca estos tres datos y los devuelve en un diccionario pequeño. El resto del agente solo ve ese diccionario.",
-        "codigo": "def extraer(respuesta):\n    # respuesta: el diccionario que devolvió enviar()\n    # tu parte (W01.3): devolver {\"message\": …, \"finish_reason\": …, \"usage\": …}",
+        "texto": "En W01.3, `extraer()` saca estos tres datos y los devuelve en un diccionario pequeño. Después, `request()` le agrega `meta` y lo entrega a `agent.py`: el resto del agente solo ve esa forma interna.",
+        "codigo": "def extraer(respuesta):\n    \"\"\"Lo que nos importa de la respuesta del proveedor.\"\"\"\n    # >>> TODO W01: …",
         "retos": [
           "1.3"
         ]
+      },
+      "definiciones": [
+        {
+          "termino": "`choices`",
+          "texto": "Una lista de opciones de respuesta. `choices[0]` selecciona la primera."
+        },
+        {
+          "termino": "`message`",
+          "texto": "El mensaje del modelo: `role` y `content` (en W03, también `tool_calls`). Se guarda completo, no solo el texto."
+        },
+        {
+          "termino": "`finish_reason`",
+          "texto": "Por qué terminó la generación. `stop`, `length` y `tool_calls` significan cosas distintas y no son equivalentes: `length` dice que se cortó por el límite de tokens."
+        },
+        {
+          "termino": "`usage`",
+          "texto": "Estadísticas de consumo, en tokens. Está fuera de `choices` y puede faltar según el contrato."
+        },
+        {
+          "termino": "Representación interna",
+          "texto": "La forma propia con la que `extraer()` entrega el resultado: `message`, `finish_reason` y `usage`. Cada proveedor necesita su propia traducción a esa forma; el resto del programa no conoce al proveedor."
+        }
+      ],
+      "trazado": {
+        "titulo": "`extraer(respuesta)` con la respuesta del ejemplo",
+        "filas": [
+          [
+            "`respuesta[\"choices\"]`",
+            "`dict` de afuera",
+            "lee la clave",
+            "una `list` con una opción"
+          ],
+          [
+            "`…[0]`",
+            "`list`",
+            "toma la primera",
+            "`dict` con `index`, `message` y `finish_reason`"
+          ],
+          [
+            "`opcion[\"message\"]`",
+            "`dict` de la opción",
+            "lee la clave",
+            "`dict`: `{\"role\": \"assistant\", \"content\": …}`"
+          ],
+          [
+            "`opcion[\"finish_reason\"]`",
+            "`dict` de la opción",
+            "lee la clave",
+            "`\"stop\"` (`str`)"
+          ],
+          [
+            "`respuesta.get(\"usage\")`",
+            "`dict` de afuera",
+            "lee si existe",
+            "`dict` con los tokens, o `None` si falta"
+          ],
+          [
+            "`return {…}`",
+            "los tres valores",
+            "arma la forma interna",
+            "`dict` con `message`, `finish_reason` y `usage`"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "Una respuesta sin `usage`",
+          "lineas": "respuesta = {\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"Hola\"}, \"finish_reason\": \"stop\"}]}\nprint(respuesta.get(\"usage\"))\nrespuesta[\"usage\"]",
+          "veras": "None\nTraceback (most recent call last):\n  …\nKeyError: 'usage'",
+          "explicacion": "`usage` puede faltar, y la respuesta sigue siendo útil: por eso tu extracción lo lee con `.get`. `message` y `finish_reason` el agente los necesita siempre: se leen con corchetes y, si faltan, el fallo se nota."
+        }
+      ],
+      "ojo": [
+        "`stop`, `length` y `tool_calls` no son equivalentes: solo `stop` es una respuesta terminada normalmente.",
+        "`choices[0]` es el contrato de Chat Completions, no el de todas las APIs: otros proveedores devuelven el texto en otra forma.",
+        "El ejemplo es ilustrativo, no un esquema completo: no todos los modelos devuelven exactamente los mismos campos."
+      ],
+      "actividad": {
+        "titulo": "Actividad · ¿Qué dice la respuesta?",
+        "preguntas": [
+          {
+            "pregunta": "`finish_reason` llega como `\"length\"`. ¿Qué significa?",
+            "opciones": [
+              "La generación se cortó por el límite de tokens: no es una respuesta final válida",
+              "El modelo terminó normalmente",
+              "El proveedor falló"
+            ],
+            "correcta": 0,
+            "explicacion": "No es un fallo de la API: el modelo respondió, pero incompleto. El agente la rechaza como `respuesta_truncada` (lo ves en Observa)."
+          },
+          {
+            "pregunta": "¿Dónde está `usage` en la respuesta?",
+            "opciones": [
+              "En el nivel de afuera, fuera de `choices`",
+              "Dentro de `choices[0]`",
+              "Dentro de `message`"
+            ],
+            "correcta": 0,
+            "explicacion": "`usage` describe toda la solicitud, no una opción: está al lado de `choices`."
+          },
+          {
+            "pregunta": "¿Por qué `extraer()` devuelve un diccionario propio en lugar de la respuesta completa?",
+            "opciones": [
+              "Para que el resto del programa use una forma estable sin conocer al proveedor",
+              "Porque la respuesta completa no cabe en memoria",
+              "Porque JSON no permite reenviarla"
+            ],
+            "correcta": 0,
+            "explicacion": "Si mañana cambias de proveedor, cambia la traducción en `extraer()`; `agent.py` sigue recibiendo `message`, `finish_reason` y `usage`."
+          }
+        ],
+        "explica": {
+          "pregunta": "Si el proveedor fuera otro, ¿qué cambiaría en `extraer()` y qué no cambiaría en el resto del agente?",
+          "puntos": [
+            "Cambiarían las rutas para llegar a los datos: otro contrato, otras claves.",
+            "Se mantendría la forma interna: `message`, `finish_reason` y `usage`.",
+            "El resto del agente no se entera del cambio."
+          ]
+        }
       }
     },
     {
@@ -618,11 +1342,186 @@
       ],
       "relacion": "En «Observa al agente» puedes provocar estos fallos con el simulador y ver cómo el agente termina sin respuesta final, en vez de inventar una.",
       "aplicacion": {
-        "texto": "En W01.2 tu código va dentro del `try` preparado, con los dos límites: `timeout=TIMEOUT_S` y `read(MAX_BYTES + 1)`.",
-        "codigo": "try:\n    # tu parte (W01.2): abrir la solicitud y leer, con los dos límites\nexcept urllib.error.HTTPError as error:   # preparado\n    raise _error_http(error) from None",
+        "texto": "En W01.2, tu código va dentro del `try` preparado, con los dos límites: `timeout=TIMEOUT_S` y `read(MAX_BYTES + 1)`. Tu código no atrapa excepciones: las deja subir, y los `except` de abajo las traducen.",
+        "codigo": "try:\n    # >>> TODO W01: …\n    # <<< TODO W01\nexcept urllib.error.HTTPError as error:\n    raise _error_http(error) from None",
         "retos": [
           "1.2"
         ]
+      },
+      "definiciones": [
+        {
+          "termino": "Respuesta del modelo",
+          "texto": "Trae un `message` y un `finish_reason`."
+        },
+        {
+          "termino": "Fallo de la API",
+          "texto": "No hay respuesta del modelo. El agente lo informa como fallo y nunca lo muestra como si el modelo lo hubiera dicho."
+        },
+        {
+          "termino": "`ErrorProveedor`",
+          "texto": "El error propio de `provider.py`: lleva un `tipo`, un `mensaje` y, si lo hay, el estado HTTP."
+        },
+        {
+          "termino": "Capa",
+          "texto": "El punto del camino donde ocurre el fallo: tu código, la estructura de los datos, la serialización, el transporte, HTTP, la decodificación, el JSON, el contrato o la aplicación. Cada capa falla en otro momento y se corrige de otra manera."
+        }
+      ],
+      "trazado": {
+        "titulo": "Los fallos por capa: qué significan, dónde aparecen y cómo los informa `provider.py`",
+        "columnas": [
+          "Capa",
+          "Ejemplo",
+          "Significa",
+          "Dónde aparece",
+          "Cómo lo informa provider.py"
+        ],
+        "filas": [
+          [
+            "Python",
+            "`NameError`",
+            "un nombre no definido",
+            "en la línea con el error",
+            "no lo traduce: es un error de tu código"
+          ],
+          [
+            "Estructura",
+            "`KeyError`",
+            "una clave que no existe",
+            "al leer la clave; en W01, en `extraer()`",
+            "`request()` lo convierte en `respuesta_incompleta`"
+          ],
+          [
+            "Serialización",
+            "`TypeError`",
+            "un tipo que JSON no admite",
+            "en `json.dumps`, dentro de `preparar_solicitud()`",
+            "no lo traduce"
+          ],
+          [
+            "Transporte",
+            "timeout / `URLError`",
+            "la comunicación no se completó",
+            "en `urlopen` o `read`: tu región de W01.2",
+            "`timeout` o `red`"
+          ],
+          [
+            "HTTP",
+            "401, 429, 500",
+            "el servidor contestó con un estado de error",
+            "en `urlopen`",
+            "`http`, con el estado"
+          ],
+          [
+            "Decodificación",
+            "`UnicodeDecodeError`",
+            "los bytes no son UTF-8 válido",
+            "en `cuerpo.decode(\"utf-8\")`, después de tu región",
+            "`json_invalido`"
+          ],
+          [
+            "JSON",
+            "`JSONDecodeError`",
+            "el texto no es JSON válido",
+            "en `json.loads`, después de decodificar",
+            "`json_invalido`"
+          ],
+          [
+            "Contrato",
+            "falta `choices`",
+            "JSON válido, estructura inesperada",
+            "en `request()` y `extraer()`, con el JSON ya analizado",
+            "`respuesta_incompleta`; un error dentro de un 200, `proveedor`"
+          ],
+          [
+            "Aplicación",
+            "contenido que no sirve",
+            "el resultado no cumple el objetivo",
+            "en `agent.py`, al decidir si la respuesta sirve",
+            "lo decide el agente: `finish_reason: length` es `respuesta_truncada`"
+          ]
+        ],
+        "nota": "Decodificación y JSON son dos capas distintas aunque `provider.py` las informe con el mismo tipo, `json_invalido`."
+      },
+      "variaciones": [
+        {
+          "titulo": "Dos fallos, un mismo informe",
+          "lineas": "import json\nb\"caf\\xe9\".decode(\"utf-8\")\njson.loads(\"{esto no es json\")",
+          "veras": "Traceback (most recent call last):\n  …\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 3: unexpected end of data\nTraceback (most recent call last):\n  …\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+          "explicacion": "El primero falla al convertir bytes en texto; el segundo tiene texto válido, pero no es JSON. `enviar()` atrapa los dos con `except (UnicodeDecodeError, ValueError)` y los informa como `json_invalido`. El simulador provoca el segundo (`--escenario json_invalido` envía `{esto no es json`); ningún escenario envía bytes que no sean UTF-8."
+        }
+      ],
+      "ojo": [
+        "Un fallo de la API no es una respuesta del modelo: el agente lo informa y termina sin respuesta final.",
+        "Un `2xx` no garantiza un cuerpo útil: puede traer un error adentro.",
+        "`json_invalido` agrupa dos fallos distintos: uno de decodificación y uno de JSON.",
+        "`finish_reason: length` no es un fallo de la API, pero tampoco es una respuesta válida."
+      ],
+      "actividad": {
+        "titulo": "Actividad E · Diagnostica fallos por capa",
+        "intro": "Para cada situación, elige en qué capa ocurre.",
+        "clasificar": {
+          "columna": "Situación",
+          "columna_respuesta": "Capa",
+          "opciones": [
+            "Python",
+            "Estructura",
+            "Serialización",
+            "Transporte",
+            "HTTP",
+            "Decodificación",
+            "JSON",
+            "Contrato",
+            "Aplicación"
+          ],
+          "filas": [
+            {
+              "texto": "Se utiliza `payload` sin definirlo",
+              "correcta": 0,
+              "explicacion": "`NameError`: un error de tu código, antes de que salga nada hacia el proveedor."
+            },
+            {
+              "texto": "Falta `choices` en el diccionario",
+              "correctas": [
+                1,
+                7
+              ],
+              "explicacion": "Las dos lecturas valen. Leer `respuesta[\"choices\"]` lanza `KeyError` (estructura) porque la respuesta no cumplió lo esperado (contrato). `request()` lo informa como `respuesta_incompleta`."
+            },
+            {
+              "texto": "El proveedor devuelve 401",
+              "correcta": 4,
+              "explicacion": "El servidor contestó, con un estado de error: la clave fue rechazada."
+            },
+            {
+              "texto": "La conexión excede el timeout",
+              "correcta": 3,
+              "explicacion": "La comunicación no se completó: no hay estado HTTP ni cuerpo."
+            },
+            {
+              "texto": "El cuerpo no es JSON válido",
+              "correcta": 6,
+              "explicacion": "Los bytes se decodificaron bien, pero `json.loads` no puede analizar el texto."
+            },
+            {
+              "texto": "Los bytes no se decodifican como UTF-8",
+              "correcta": 5,
+              "explicacion": "Falla antes de llegar al JSON: en `decode`."
+            },
+            {
+              "texto": "JSON válido, estructura inesperada",
+              "correcta": 7,
+              "explicacion": "El texto se analizó bien, pero no tiene la forma del contrato."
+            }
+          ]
+        },
+        "explica": {
+          "pregunta": "¿Por qué estos fallos no son equivalentes, y en qué momento del camino aparece cada uno?",
+          "puntos": [
+            "Aparecen en distinto orden: tu código; el transporte y HTTP al enviar; la decodificación y el JSON al leer; el contrato al extraer.",
+            "Cada uno se corrige en otro lugar: tu código, la red o la clave, el proveedor, o el contrato.",
+            "Algunos llegan con el mismo informe (`json_invalido`), pero la causa es distinta: decodificación o JSON."
+          ]
+        }
       }
     }
   ],
@@ -723,9 +1622,79 @@
       "explica": {
         "pregunta": "¿Por qué tu payload usa `cfg[\"modelo\"]` y no el nombre del modelo escrito entre comillas?",
         "puntos": [
-          "El modelo es configuración: viene del entorno (`MODEL_ID`), no del código.",
-          "Así el mismo código sirve en modo simulado y en modo real, con el modelo que elijas, sin tocar `provider.py`.",
-          "La prueba cambia el modelo configurado: un nombre escrito a mano no la pasaría."
+          "Configuración externa: el modelo viene del entorno (`MODEL_ID`), no del código.",
+          "Separa responsabilidades: la configuración elige el modelo y el adaptador solo lo usa.",
+          "Reutilización: el mismo código sirve en el modo simulado y en el real, con el modelo que elijas, sin tocar `provider.py`.",
+          "Permite probar con modelos distintos: la prueba cambia el modelo configurado, y un nombre escrito a mano no la pasaría."
+        ]
+      },
+      "preguntas_lectura": [
+        {
+          "pregunta": "¿Qué datos ya existen cuando empieza tu región?",
+          "respuesta": "`messages`, el parámetro (una lista), y `cfg`, la configuración (un `dict`). También `tools`, que en W01 vale `None`."
+        },
+        {
+          "pregunta": "¿De dónde sale el modelo?",
+          "respuesta": "De `cfg[\"modelo\"]`: lo decide la configuración, no el código."
+        },
+        {
+          "pregunta": "¿Por qué se reutiliza `messages` tal cual?",
+          "respuesta": "Ya es la conversación con la forma que pide el contrato: una lista de diccionarios con `role` y `content`. No hace falta transformarla."
+        },
+        {
+          "pregunta": "¿Qué instrucción posterior necesita `payload`?",
+          "respuesta": "`payload[CAMPO_LIMITE] = cfg[\"max_tokens\"]`, después `payload[\"provider\"] = …` y, al final, `return payload`."
+        },
+        {
+          "pregunta": "¿Qué tipo de dato debe ser `payload`?",
+          "respuesta": "Un `dict`: las líneas de abajo le agregan claves con corchetes."
+        }
+      ],
+      "tabla_python": {
+        "columnas": [
+          "Expresión",
+          "Concepto",
+          "Resultado"
+        ],
+        "filas": [
+          [
+            "`tools=None`",
+            "parámetro por defecto",
+            "permite omitir el argumento"
+          ],
+          [
+            "`configuracion()`",
+            "llamada",
+            "el valor que devuelve"
+          ],
+          [
+            "`payload[\"model\"]`",
+            "acceso a un diccionario",
+            "el valor de la clave"
+          ],
+          [
+            "`payload[\"messages\"] = messages`",
+            "asignación",
+            "agrega o reemplaza una clave"
+          ],
+          [
+            "`return payload`",
+            "retorno",
+            "entrega el objeto"
+          ],
+          [
+            "`raise`",
+            "excepción",
+            "interrumpe el flujo"
+          ]
+        ]
+      },
+      "explica_flujo": {
+        "pregunta": "Sigue el dato: ¿qué entra a tu región, qué sale y qué línea lo usa después?",
+        "puntos": [
+          "Entran `messages` (una lista) y `cfg` (un `dict`).",
+          "Sale `payload`, un `dict` con `model` y `messages`.",
+          "Lo usan las líneas de abajo, que le agregan dos claves; `return payload` lo entrega a `request()`, que se lo pasa a `enviar()`."
         ]
       }
     },
@@ -838,9 +1807,94 @@
       "explica": {
         "pregunta": "¿Por qué tu región lee `MAX_BYTES + 1` bytes y no `MAX_BYTES`?",
         "puntos": [
-          "Si llegan más de `MAX_BYTES` bytes, la respuesta es demasiado grande y se rechaza.",
-          "Con un byte de más, la línea de abajo (`len(cuerpo) > MAX_BYTES`) lo nota sin leer la respuesta entera.",
-          "Con `read()` sin número, una respuesta enorme se leería completa."
+          "Hay un límite: si llegan más de `MAX_BYTES` bytes, la respuesta es demasiado grande y se rechaza.",
+          "El byte adicional sirve para detectar el exceso: con exactamente `MAX_BYTES`, un cuerpo justo y uno enorme se verían iguales.",
+          "La línea de abajo comprueba la longitud: `len(cuerpo) > MAX_BYTES`.",
+          "Evita una lectura ilimitada: con `read()` sin número, una respuesta enorme se leería completa."
+        ]
+      },
+      "preguntas_lectura": [
+        {
+          "pregunta": "¿Qué construyó `Request`?",
+          "respuesta": "Un objeto que representa la solicitud: el endpoint, `POST`, las cabeceras y el cuerpo en bytes. Todavía no envió nada."
+        },
+        {
+          "pregunta": "¿Qué devuelve `urlopen`?",
+          "respuesta": "Un objeto de respuesta, un recurso abierto que hay que cerrar. No devuelve el JSON ni un diccionario."
+        },
+        {
+          "pregunta": "¿Por qué aparece `as respuesta`?",
+          "respuesta": "Para nombrar el objeto que entrega el contexto: la línea del `read` lo usa."
+        },
+        {
+          "pregunta": "¿Qué tipo devuelve `read`?",
+          "respuesta": "`bytes`: como máximo los que le pidas."
+        },
+        {
+          "pregunta": "¿Qué límites se aplican?",
+          "respuesta": "Dos: `timeout=TIMEOUT_S` limita la espera (15 segundos) y `read(MAX_BYTES + 1)` limita la lectura (1.000.001 bytes)."
+        }
+      ],
+      "tabla_python": {
+        "columnas": [
+          "Expresión",
+          "Concepto",
+          "Resultado"
+        ],
+        "filas": [
+          [
+            "`urllib.request.Request(...)`",
+            "constructor",
+            "un objeto `Request`"
+          ],
+          [
+            "`method=\"POST\"`",
+            "argumento con nombre",
+            "configura el método"
+          ],
+          [
+            "`urlopen(..., timeout=...)`",
+            "llamada",
+            "un objeto respuesta"
+          ],
+          [
+            "`with ... as respuesta`",
+            "contexto",
+            "administra el recurso"
+          ],
+          [
+            "`respuesta.read(n)`",
+            "método",
+            "`bytes`"
+          ],
+          [
+            "`.decode(\"utf-8\")`",
+            "decodificación",
+            "`str`"
+          ],
+          [
+            "`json.loads(texto)`",
+            "análisis",
+            "objetos de Python"
+          ],
+          [
+            "`try/except`",
+            "manejo",
+            "trata excepciones concretas"
+          ],
+          [
+            "`raise`",
+            "excepción",
+            "interrumpe el flujo"
+          ]
+        ]
+      },
+      "explica_flujo": {
+        "pregunta": "Sigue el dato: ¿qué entra a tu región, qué sale y qué línea lo usa después?",
+        "puntos": [
+          "Entra `solicitud`, el objeto `Request` que armó `preparar_solicitud()`.",
+          "Sale `cuerpo`: `bytes`, como máximo `MAX_BYTES + 1`.",
+          "Lo usan `len(cuerpo) > MAX_BYTES` y `json.loads(cuerpo.decode(\"utf-8\"))`: primero texto, después objetos de Python."
         ]
       }
     },
@@ -934,9 +1988,68 @@
       "explica": {
         "pregunta": "¿Por qué lees `message` con corchetes y `usage` con `.get`?",
         "puntos": [
-          "Sin `message` la respuesta no sirve: si falta, conviene que falle, y el código preparado lo informa como respuesta incompleta.",
-          "`usage` informa el consumo y puede faltar: con `.get` queda `None` y el agente sigue.",
+          "`message` es un campo necesario: sin él la respuesta no sirve. Si falta, conviene que falle, y el código preparado lo informa como respuesta incompleta.",
+          "`usage` es complementario y puede faltar: con `.get` queda `None` y el agente sigue.",
           "Corchetes para lo obligatorio y `.get` para lo opcional: lo vas a usar con cualquier API."
+        ]
+      },
+      "preguntas_lectura": [
+        {
+          "pregunta": "¿Qué es `respuesta`, el objeto de afuera?",
+          "respuesta": "Un `dict`: lo que devolvió `enviar()` después de `json.loads`."
+        },
+        {
+          "pregunta": "¿Qué es `respuesta[\"choices\"]`?",
+          "respuesta": "Una lista de opciones de respuesta."
+        },
+        {
+          "pregunta": "¿Qué es la primera opción?",
+          "respuesta": "`respuesta[\"choices\"][0]`: un `dict` con `message` y `finish_reason`."
+        },
+        {
+          "pregunta": "¿Dónde están `message` y `finish_reason`?",
+          "respuesta": "Dentro de la opción, no en el objeto de afuera."
+        },
+        {
+          "pregunta": "¿Dónde está `usage`?",
+          "respuesta": "En el objeto de afuera, al lado de `choices`. Puede faltar."
+        }
+      ],
+      "tabla_python": {
+        "columnas": [
+          "Expresión",
+          "Concepto",
+          "Resultado"
+        ],
+        "filas": [
+          [
+            "`respuesta[\"choices\"][0]`",
+            "lista y diccionario",
+            "la primera opción"
+          ],
+          [
+            "`respuesta.get(\"usage\")`",
+            "método de `dict`",
+            "un campo opcional"
+          ],
+          [
+            "`return {…}`",
+            "retorno",
+            "entrega el objeto"
+          ],
+          [
+            "`raise`",
+            "excepción",
+            "interrumpe el flujo"
+          ]
+        ]
+      },
+      "explica_flujo": {
+        "pregunta": "Sigue el dato: ¿qué entra a tu región, qué sale y quién lo usa después?",
+        "puntos": [
+          "Entra `respuesta`, un `dict` ya reconstruido desde el JSON.",
+          "Sale un `dict` interno: `message` (un `dict`), `finish_reason` (un `str`) y `usage` (un `dict` o `None`).",
+          "Lo recibe `request()`, que le agrega `meta` y lo entrega a `agent.py`."
         ]
       }
     }
@@ -1069,18 +2182,163 @@
         "por_que": "Desde aquí, lo que ves es un repaso de algo que ya ocurrió."
       }
     },
-    "experimentos": [
+    "fallos_intro": "Mismo agente, otra respuesta simulada del proveedor. Para cada caso: predice, ejecuta el comando en tu terminal y analiza la corrida en el diagrama. Cada uno falla en una capa distinta (Aprende 6).",
+    "fallos": [
       {
-        "comando": "python comprobar.py ver 1 --escenario error_401",
-        "que": "La API rechaza la clave. ¿Aparece una respuesta del modelo?"
+        "escenario": "timeout",
+        "capa": "Transporte",
+        "titulo": "El proveedor no contesta a tiempo",
+        "predice": {
+          "pregunta": "¿Qué vas a ver en el diagrama?",
+          "opciones": [
+            "Un `provider_error` y la corrida termina sin respuesta final",
+            "Una respuesta vacía del modelo",
+            "El agente esperando para siempre"
+          ],
+          "correcta": 0,
+          "explicacion": "`enviar()` convierte el tiempo agotado en `ErrorProveedor(\"timeout\")` y el agente lo informa como fallo."
+        },
+        "analiza": {
+          "pregunta": "En el detalle del evento `provider_error`, ¿qué vale `estado_http`?",
+          "opciones": [
+            "`null`: no llegó ninguna respuesta HTTP",
+            "`408`",
+            "`200`"
+          ],
+          "correcta": 0,
+          "explicacion": "Un timeout es de transporte: la comunicación no se completó, así que no hay estado ni cuerpo. El mensaje dice: «El proveedor no respondió en 15 segundos.»"
+        },
+        "comando": "python comprobar.py ver 1 --escenario timeout"
       },
       {
-        "comando": "python comprobar.py ver 1 --escenario truncada",
-        "que": "La respuesta llega cortada (`finish_reason: length`). ¿Se acepta?"
+        "escenario": "error_401",
+        "capa": "HTTP",
+        "titulo": "El proveedor rechaza la clave",
+        "predice": {
+          "pregunta": "¿Aparece una respuesta del modelo?",
+          "opciones": [
+            "No: aparece un `provider_error` con estado 401",
+            "Sí: un mensaje que dice que la clave no vale",
+            "Sí, pero vacía"
+          ],
+          "correcta": 0,
+          "explicacion": "El proveedor contestó con un estado de error. No hay respuesta del modelo."
+        },
+        "analiza": {
+          "pregunta": "¿Qué dice el detalle de `provider_error`?",
+          "opciones": [
+            "`tipo_error: http` y `estado_http: 401`",
+            "`tipo_error: timeout`",
+            "`tipo_error: json_invalido`"
+          ],
+          "correcta": 0,
+          "explicacion": "El servidor contestó, con un estado de error: «OpenRouter rechazó la clave (HTTP 401). Revisa API_KEY.» Se corrige revisando la clave, no tu código."
+        },
+        "comando": "python comprobar.py ver 1 --escenario error_401"
       },
       {
-        "comando": "python comprobar.py ver 1 --escenario error_en_200",
-        "que": "Estado 200, pero el cuerpo trae un error. ¿Es una respuesta?"
+        "escenario": "json_invalido",
+        "capa": "JSON",
+        "titulo": "El cuerpo no es JSON válido",
+        "predice": {
+          "pregunta": "El simulador envía el texto `{esto no es json`. ¿Dónde falla?",
+          "opciones": [
+            "En `json.loads`: el texto no es JSON válido",
+            "En `decode`: los bytes no son UTF-8",
+            "En `urlopen`"
+          ],
+          "correcta": 0,
+          "explicacion": "Ese texto es UTF-8 válido: `decode` funciona y falla el análisis del JSON."
+        },
+        "analiza": {
+          "pregunta": "`provider_error` dice `tipo_error: json_invalido`. ¿Ese tipo distingue un fallo de decodificación de uno de JSON?",
+          "opciones": [
+            "No: `enviar()` informa los dos con el mismo tipo y el mismo mensaje",
+            "Sí: `json_invalido` es siempre un fallo de decodificación",
+            "Sí: `json_invalido` es siempre un fallo de JSON"
+          ],
+          "correcta": 0,
+          "explicacion": "En esta corrida falló el JSON. Con bytes que no son UTF-8 habría fallado `decode` (`UnicodeDecodeError`) y el informe sería el mismo: dos capas distintas con un solo informe. Lo viste en Python 4 y 5."
+        },
+        "comando": "python comprobar.py ver 1 --escenario json_invalido"
+      },
+      {
+        "escenario": "incompleta",
+        "capa": "Contrato",
+        "titulo": "JSON válido, sin `choices[0].message`",
+        "predice": {
+          "pregunta": "El JSON se analiza bien, pero no tiene la forma del contrato. ¿Qué pasa?",
+          "opciones": [
+            "`request()` lo informa como `respuesta_incompleta`",
+            "El agente muestra un mensaje vacío",
+            "Falla `json.loads`"
+          ],
+          "correcta": 0,
+          "explicacion": "El texto era JSON válido: el problema es la estructura, no el formato."
+        },
+        "analiza": {
+          "pregunta": "¿Dónde se detecta este fallo?",
+          "opciones": [
+            "En `request()`, alrededor de tu `extraer()`: un `KeyError`, `IndexError` o `TypeError` se convierte en `respuesta_incompleta`",
+            "En `json.loads`",
+            "En `urlopen`"
+          ],
+          "correcta": 0,
+          "explicacion": "Tu `extraer()` lee con corchetes los campos obligatorios: si faltan, falla, y `request()` lo traduce. Por eso no usas `.get` para `message`."
+        },
+        "comando": "python comprobar.py ver 1 --escenario incompleta"
+      },
+      {
+        "escenario": "error_en_200",
+        "capa": "Estado 200 con un error",
+        "titulo": "Estado 200, pero el cuerpo trae un error",
+        "predice": {
+          "pregunta": "¿Es una respuesta del modelo?",
+          "opciones": [
+            "No: `request()` lo informa como un fallo de tipo `proveedor`",
+            "Sí: el estado es 200",
+            "Sí, con el texto del error"
+          ],
+          "correcta": 0,
+          "explicacion": "`request()` revisa si el diccionario trae la clave `error` antes de extraer nada."
+        },
+        "analiza": {
+          "pregunta": "¿Por qué no alcanza con mirar el estado HTTP?",
+          "opciones": [
+            "Porque un 2xx no garantiza que el cuerpo sirva: el proveedor puede informar un error dentro de una respuesta 200",
+            "Porque el simulador se equivocó de estado",
+            "Porque 200 significa error"
+          ],
+          "correcta": 0,
+          "explicacion": "El mensaje lo dice: «La respuesta llegó con estado 200, pero contiene un error de OpenRouter (502): Upstream error (simulado)»."
+        },
+        "comando": "python comprobar.py ver 1 --escenario error_en_200"
+      },
+      {
+        "escenario": "truncada",
+        "capa": "Aplicación",
+        "titulo": "La respuesta llega cortada",
+        "predice": {
+          "pregunta": "Llega una respuesta con `finish_reason: length`. ¿Se acepta?",
+          "opciones": [
+            "No: el agente la rechaza como `respuesta_truncada`",
+            "Sí: es una respuesta del modelo",
+            "Es un fallo de la API"
+          ],
+          "correcta": 0,
+          "explicacion": "La API funcionó y el modelo respondió, pero se cortó por el límite de tokens."
+        },
+        "analiza": {
+          "pregunta": "¿Hay un `provider_error` en esta corrida?",
+          "opciones": [
+            "No: hay un `provider_response` con `finish_reason: length` y después un `run_error`",
+            "Sí, de tipo `http`",
+            "Sí, de tipo `timeout`"
+          ],
+          "correcta": 0,
+          "explicacion": "No falló el proveedor: la decisión es de la aplicación. `agent.py` no acepta una respuesta cortada como respuesta final."
+        },
+        "comando": "python comprobar.py ver 1 --escenario truncada"
       }
     ]
   },
@@ -1094,19 +2352,217 @@
     "transferir": "Con otro proveedor cambian los nombres de los campos y dónde viene el mensaje. La idea es la misma: envías la conversación y recibes un mensaje con un motivo de término.",
     "conecta": "Si el proveedor recibe una lista de mensajes, ¿qué necesitamos agregar para que entienda nuestra segunda pregunta?",
     "siguiente": "W02 · La conversación",
-    "transferencia": {
-      "pregunta": "Otro proveedor responde así. Si tu agente lo usara, ¿qué cambiaría en `extraer()`?",
-      "codigo": "{\n  \"id\": \"msg_…\",\n  \"type\": \"message\",\n  \"role\": \"assistant\",\n  \"content\": [{\"type\": \"text\", \"text\": \"No tengo acceso al catálogo…\"}],\n  \"stop_reason\": \"end_turn\",\n  \"usage\": {\"input_tokens\": 31, \"output_tokens\": 12}\n}",
-      "fuente": "Forma de la respuesta de la API Messages de Anthropic, según su documentación. Ejemplo abreviado: los valores son inventados.",
-      "opciones": [
-        "Nada: todas las APIs responden igual.",
-        "Dónde se lee: el texto va en `content`, una lista de bloques, y el motivo de término se llama `stop_reason`.",
-        "Habría que instalar un SDK para poder leerla."
+    "otra_forma": "Al leer documentación actual vas a ver otra forma del mismo contrato: la API Responses, que OpenAI y OpenRouter muestran primero, usa `input` y `output` en lugar de `messages` y `choices`. La idea no cambia.",
+    "comparacion": {
+      "titulo": "El mismo propósito, otro contrato",
+      "intro": "La API Messages de Anthropic usa otro endpoint y otro contrato. Compárala con lo que construiste:",
+      "columnas": [
+        "Concepto",
+        "Chat Completions · OpenRouter (tu W01)",
+        "Messages · Anthropic"
       ],
-      "correcta": 1,
-      "explicacion": "La idea es la misma: un mensaje, un motivo de término y el consumo. Cambian los nombres y el camino dentro del JSON. Por eso leer la respuesta vive en una sola función: al cambiar de proveedor, sabes dónde mirar primero."
+      "filas": [
+        [
+          "Endpoint",
+          "`POST https://openrouter.ai/api/v1/chat/completions`",
+          "`POST /v1/messages`"
+        ],
+        [
+          "Autenticación",
+          "`Authorization: Bearer …`",
+          "`x-api-key`, más la cabecera `anthropic-version`"
+        ],
+        [
+          "Entrada",
+          "`model`, `messages`",
+          "`model`, `max_tokens`, `messages`"
+        ],
+        [
+          "Texto de salida",
+          "`choices[0][\"message\"]`",
+          "bloques de tipo `text` en `content`"
+        ],
+        [
+          "Motivo de término",
+          "`finish_reason`: `stop`, `length`, `tool_calls`…",
+          "`stop_reason`: `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`…"
+        ],
+        [
+          "Uso",
+          "`usage`: `prompt_tokens`, `completion_tokens`…",
+          "`usage`: `input_tokens`, `output_tokens`"
+        ]
+      ],
+      "nota": "La semejanza de propósito no implica identidad estructural. Un adaptador debe conocer el contrato concreto."
     },
-    "otra_forma": "Al leer documentación actual vas a ver otra forma del mismo contrato: la API Responses, que OpenAI y OpenRouter muestran primero, usa `input` y `output` en lugar de `messages` y `choices`. La idea no cambia."
+    "actividad_f": {
+      "titulo": "Transfiere a otro contrato",
+      "intro": "Esta es una respuesta de la API Messages, abreviada. Lee el JSON y responde: ¿dónde está cada dato que tu `extraer()` entrega al agente?",
+      "codigo": "{\n  \"content\": [\n    {\"type\": \"text\", \"text\": \"Respuesta del asistente\"}\n  ],\n  \"stop_reason\": \"end_turn\",\n  \"usage\": {\n    \"input_tokens\": 12,\n    \"output_tokens\": 7\n  }\n}",
+      "fuente": "Forma de la respuesta según la documentación de la API Messages de Anthropic. Ejemplo abreviado.",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde está el texto de la respuesta?",
+          "opciones": [
+            "En `content`: una lista de bloques; el texto está en el campo `text` de los bloques de tipo `text`.",
+            "En `choices[0][\"message\"][\"content\"]`, como en W01.",
+            "En `content[\"text\"]`: `content` es un diccionario."
+          ],
+          "correcta": 0,
+          "explicacion": "`content` abre con corchete: es una lista. Cada elemento es un bloque con `type`. Aquí hay un solo bloque de texto, pero una respuesta puede traer bloques de otro tipo antes, así que `content[0]` no siempre es el texto."
+        },
+        {
+          "pregunta": "¿Cuál es el motivo de término y qué valor del contrato interno le corresponde?",
+          "opciones": [
+            "`stop_reason` vale `\"end_turn\"`; en el contrato interno de W01 eso es `\"stop\"`.",
+            "`finish_reason` vale `\"stop\"`, igual que en W01.",
+            "Esta respuesta no trae motivo de término."
+          ],
+          "correcta": 0,
+          "explicacion": "Mismo propósito, otro nombre y otros valores. `infra.py` decide con `finish_reason`: `length`, `content_filter` y `error` no son una respuesta final. Un `max_tokens` sin traducir no lo reconocería, y una respuesta cortada pasaría como completa."
+        },
+        {
+          "pregunta": "¿Dónde está el uso y qué cambia adentro?",
+          "opciones": [
+            "En `usage`, con `input_tokens` y `output_tokens` en lugar de `prompt_tokens` y `completion_tokens`.",
+            "En `choices[0][\"usage\"]`.",
+            "Esta respuesta no informa el uso."
+          ],
+          "correcta": 0,
+          "explicacion": "El nombre `usage` coincide; las claves de adentro, no. En ORIGAMI `usage` solo se muestra, por eso el adaptador puede pasarlo tal cual. Si algo sumara tokens, también habría que traducir esas claves."
+        }
+      ],
+      "extra": {
+        "titulo": "Escríbelo en VS Code (opcional)",
+        "texto": "Escribe `normalizar()` en `otro_proveedor.py`: recibe una respuesta como esta y devuelve lo mismo que tu `extraer()`. Es opcional: no cuenta para tu progreso de W01.",
+        "pasos": [
+          "Abre `otro_proveedor.py`. Lee lo preparado: `MOTIVOS` traduce `stop_reason` y `texto_de()` une el texto de los bloques.",
+          "En `normalizar()`, reemplaza el `raise`: traduce el motivo con `MOTIVOS[respuesta[\"stop_reason\"]]`, arma `message` con `\"role\": \"assistant\"` y `texto_de(respuesta[\"content\"])`, y lee `usage` con `.get`.",
+          "Comprueba en tu terminal. El resultado aparece aquí abajo."
+        ],
+        "comando": "python comprobar.py extra 1"
+      },
+      "explica": {
+        "pregunta": "¿Qué parte de `normalizar()` depende del proveedor y qué parte del contrato interno?",
+        "puntos": [
+          "Del proveedor: dónde está cada dato (`content`, `stop_reason`, `usage`) y qué valores usa (`end_turn`, `max_tokens`).",
+          "Del contrato interno: la forma de salida, `{\"message\": …, \"finish_reason\": …, \"usage\": …}`, y los valores que el agente entiende (`stop`, `length`).",
+          "La traducción vive en el adaptador: el agente no cambia al cambiar de proveedor."
+        ]
+      }
+    },
+    "repaso": {
+      "titulo": "Repaso integrado",
+      "intro": "Diez preguntas sobre el recorrido completo de `provider.py`. Respóndete antes de abrir cada una.",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué diferencia hay entre `payload` y `json.dumps(payload)`?",
+          "respuesta": "`payload` es un diccionario de Python. `json.dumps(payload)` es un `str`: el texto JSON de ese diccionario. Python trabaja con el primero; por la red viaja el segundo, ya codificado."
+        },
+        {
+          "pregunta": "¿Por qué se codifica el texto antes de pasarlo a `Request`?",
+          "respuesta": "Porque el cuerpo que viaja por la red son bytes. `.encode(\"utf-8\")` convierte el `str` de `json.dumps` en `bytes`, y eso es lo que recibe `data`."
+        },
+        {
+          "pregunta": "¿Qué devuelve `urlopen`?",
+          "respuesta": "Un objeto de respuesta, no «el JSON». Trae el estado y las cabeceras; el cuerpo se lee con `read()`."
+        },
+        {
+          "pregunta": "¿Qué garantiza el contexto `with`?",
+          "respuesta": "Que la respuesta se cierre al salir del bloque, también si ocurre una excepción. Gestiona el ciclo de vida de un recurso: no es estilo."
+        },
+        {
+          "pregunta": "¿Qué tipo devuelve `read`?",
+          "respuesta": "`bytes`. Con `read(MAX_BYTES + 1)` lee como máximo un byte más que el límite: así se sabe si el cuerpo lo excede sin descargarlo completo."
+        },
+        {
+          "pregunta": "¿Por qué se decodifica antes de llamar a `json.loads`?",
+          "respuesta": "En este flujo `json.loads` recibe texto: `decode(\"utf-8\")` convierte los bytes en `str`. Son dos capas: si los bytes no son UTF-8 falla `decode` (`UnicodeDecodeError`); si el texto no es JSON, falla `json.loads` (`JSONDecodeError`)."
+        },
+        {
+          "pregunta": "¿Por qué `json.loads` no devuelve necesariamente un diccionario?",
+          "respuesta": "Devuelve lo que describe el texto: un objeto JSON da `dict`, una lista da `list`, un número da `int` o `float`. Por eso `request()` comprueba `isinstance(respuesta, dict)` antes de buscar la clave `\"error\"`, y si `extraer()` no encuentra la estructura esperada (`KeyError`, `IndexError` o `TypeError`), lo informa como `respuesta_incompleta`."
+        },
+        {
+          "pregunta": "¿Qué presupone `choices[0]`?",
+          "respuesta": "Que `choices` existe, que es una lista y que tiene al menos un elemento. Si no, aparece `KeyError`, `IndexError` o `TypeError`, y `request()` lo informa como `respuesta_incompleta`."
+        },
+        {
+          "pregunta": "¿Por qué `usage` puede ser opcional?",
+          "respuesta": "Porque el adaptador lo trata como complementario: el agente sigue sin él. Se lee con `.get(\"usage\")`, que da `None` si falta. No es una regla general: `message` y `finish_reason` se leen con corchetes porque son necesarios."
+        },
+        {
+          "pregunta": "¿Qué tendría que cambiar para adaptar otro proveedor?",
+          "respuesta": "El endpoint, la autenticación, lo que pide el payload y dónde se lee cada dato de la respuesta, con la traducción de sus valores. Lo que devuelve `extraer()` no cambia: es el contrato interno que usa el agente."
+        }
+      ]
+    },
+    "evaluacion": {
+      "titulo": "Revisión final",
+      "intro": "Cinco preguntas abiertas para revisar lo que construiste. No es una nota: lo que escribes queda solo en este navegador. Después compáralo con una respuesta posible.",
+      "preguntas": [
+        {
+          "id": "flujo",
+          "pregunta": "Reconstruye el recorrido: desde la lista `messages` hasta el diccionario que recibe el agente. Nombra cada paso.",
+          "puntos": [
+            "`construir_payload` arma el diccionario `payload` con `model` y `messages`.",
+            "`preparar_solicitud` lo serializa con `json.dumps`, lo codifica con `.encode(\"utf-8\")` y arma el `Request`.",
+            "`enviar` lo envía con `urlopen` dentro de `with`, lee los bytes con `read`, los decodifica y los analiza con `json.loads`.",
+            "`request` revisa si hay un error dentro de la respuesta y llama a `extraer`.",
+            "`extraer` toma `message`, `finish_reason` y `usage`, y devuelve el diccionario interno."
+          ]
+        },
+        {
+          "id": "tipos",
+          "pregunta": "Nombra el tipo de cada dato: `payload`, `json.dumps(payload)`, lo que recibe `data`, lo que devuelve `read()`, lo que devuelve `decode()` y lo que devuelve `json.loads()`.",
+          "puntos": [
+            "`payload`: `dict`.",
+            "`json.dumps(payload)`: `str`.",
+            "`data` y lo que devuelve `read()`: `bytes`.",
+            "`decode()`: `str`.",
+            "`json.loads()`: lo que describa el texto; con una respuesta como la esperada, `dict`."
+          ]
+        },
+        {
+          "id": "decision",
+          "pregunta": "Explica una decisión del código: por qué `read(MAX_BYTES + 1)`, o por qué `usage` se lee con `.get` y `message` con corchetes.",
+          "puntos": [
+            "Leer un byte más que el límite permite saber si el cuerpo lo excede, sin descargarlo completo.",
+            "`message` es necesario: si falta, la respuesta no sirve y conviene que falle. `usage` es complementario: `.get` da `None` y el agente sigue."
+          ]
+        },
+        {
+          "id": "diagnostico",
+          "pregunta": "Llega una respuesta con estado HTTP 200 y este cuerpo: `{\"error\": {\"code\": 502, \"message\": \"Upstream error (simulado)\"}}`. ¿Dónde está el problema y qué hace `provider.py`? Es el escenario `error_en_200` de Observa.",
+          "puntos": [
+            "Un 2xx no garantiza que el cuerpo sirva: el proveedor informó un error dentro de una respuesta 200.",
+            "`request()` revisa si el diccionario trae `\"error\"` antes de extraer y lo informa como un fallo de tipo `proveedor`."
+          ]
+        },
+        {
+          "id": "adaptacion",
+          "pregunta": "Un proveedor imaginario responde `{\"resultado\": {\"texto\": \"…\", \"fin\": \"completo\"}}`, sin uso. ¿Qué cambias en el adaptador y qué no?",
+          "puntos": [
+            "Cambia la extracción: el texto sale de `respuesta[\"resultado\"][\"texto\"]` y se arma `message` con `role` y `content`.",
+            "El motivo se traduce a un valor del contrato interno (`\"completo\"` → `\"stop\"`); uno que no sepas traducir debería fallar.",
+            "`usage` queda en `None`. Lo que devuelve el adaptador y el agente no cambian."
+          ]
+        }
+      ]
+    },
+    "ojo": [
+      "`urlopen` no devuelve «el JSON»: devuelve un objeto de respuesta.",
+      "`read()` no devuelve texto: devuelve bytes.",
+      "`json.loads()` no recibe bytes en este flujo: recibe texto decodificado.",
+      "Un diccionario de Python no es literalmente un objeto JSON.",
+      "`choices[0]` no es una convención universal de las APIs.",
+      "`finish_reason == \"stop\"` no es el único motivo posible.",
+      "`usage` no es obligatorio: el adaptador lo trata como opcional.",
+      "`with` no es solo estilo: gestiona el ciclo de vida de un recurso.",
+      "Un timeout no garantiza éxito: limita la espera.",
+      "HTTP 200 no garantiza que la respuesta sea utilizable por la aplicación.",
+      "Pruebas en verde no demuestran comprensión."
+    ]
   },
   "proximas": [
     {
@@ -1201,7 +2657,196 @@
       "en_provider": {
         "titulo": "`construir_payload()`, en `provider.py` (fragmento)",
         "codigo": "def construir_payload(messages, tools=None):\n    cfg = configuracion()\n    # >>> TODO W01: …\n    # <<< TODO W01\n    …\n    payload[\"provider\"] = {\"require_parameters\": True}\n    return payload",
-        "texto": "Recibe la lista `messages` y, si hace falta, `tools` (vale `None` si nadie la pasa). Llama a `configuracion()` y guarda lo que devuelve en `cfg`. Al final devuelve `payload`: por eso tu región de W01.1 tiene que **crear** una variable con ese nombre exacto."
+        "texto": "Recibe la lista `messages` y, si hace falta, `tools` (vale `None` si nadie la pasa). Llama a `configuracion()` y guarda lo que devuelve en `cfg`. Al final devuelve `payload`: por eso tu región de W01.1 tiene que **crear** una variable con ese nombre exacto.",
+        "por_que": "Dividir el adaptador en funciones separa responsabilidades: una arma el payload, otra lo envía, otra lee la respuesta. Cada una se prueba sola: por eso los tres microdesafíos se comprueban por separado.",
+        "entra": "`messages`, una lista de diccionarios (la conversación). `tools`, opcional: en W01 nadie la pasa y vale `None`.",
+        "sale": "`payload`, un diccionario. Lo recibe `request()`, que se lo pasa a `enviar()`.",
+        "depende": "Las líneas de debajo de tu región, `payload[CAMPO_LIMITE] = …`, `payload[\"provider\"] = …` y `return payload`, usan el nombre `payload`: suponen que tu región lo creó y que es un diccionario.",
+        "si_cambia": "Si tu región crea `body` en vez de `payload`, la línea siguiente falla con `NameError: name 'payload' is not defined` (lo ves en «Variaciones»). Si faltara `return payload`, `construir_payload()` devolvería `None` y `enviar()` recibiría `None` en lugar del diccionario."
+      },
+      "problema": "`provider.py` está hecho de funciones que se llaman unas a otras: `request()` llama a `construir_payload()`, que llama a `configuracion()`. Para escribir tu región necesitas saber qué recibe cada función, qué devuelve y qué nombres existen dentro de ella. Si no, escribes código correcto con un nombre que nadie usa.",
+      "definiciones": [
+        {
+          "termino": "Asignación",
+          "texto": "`nombre = expresión`: Python evalúa la expresión de la derecha y asocia el resultado al nombre de la izquierda. `cfg = configuracion()` llama a la función y asocia lo que devuelve a `cfg`."
+        },
+        {
+          "termino": "Función",
+          "texto": "Un bloque con nombre, definido con `def`. Se ejecuta cuando alguien la **llama**: `nombre(argumentos)`."
+        },
+        {
+          "termino": "Parámetro y argumento",
+          "texto": "El parámetro es el nombre en la definición (`messages`); el argumento es el valor que se pasa en la llamada."
+        },
+        {
+          "termino": "Valor por defecto",
+          "texto": "`tools=None` permite omitir ese argumento: si nadie lo pasa, `tools` vale `None`. `None` no es lo mismo que `\"\"`, `[]` ni `{}`: es la ausencia de valor."
+        },
+        {
+          "termino": "Variable local",
+          "texto": "Un nombre creado dentro de la función (`cfg`, `payload`). Existe solo mientras la función se ejecuta: afuera solo llega lo que entrega `return`."
+        },
+        {
+          "termino": "`return`",
+          "texto": "Entrega un valor a quien llamó y termina la función. Si no se ejecuta ningún `return`, la función devuelve `None`."
+        }
+      ],
+      "trazado": {
+        "titulo": "`mensaje = saludo(\"Ana\")`, instrucción por instrucción",
+        "filas": [
+          [
+            "`saludo(\"Ana\")`",
+            "`saludo` está definida; `mensaje` no existe",
+            "llama a la función con el argumento `\"Ana\"`",
+            "empieza a ejecutarse el cuerpo de `saludo`"
+          ],
+          [
+            "parámetro `nombre`",
+            "—",
+            "recibe el argumento",
+            "`nombre` = `\"Ana\"` (`str`), local"
+          ],
+          [
+            "parámetro `signo`",
+            "—",
+            "nadie lo pasó: toma su valor por defecto",
+            "`signo` = `\"!\"` (`str`), local"
+          ],
+          [
+            "`texto = \"Hola, \" + nombre + signo`",
+            "`nombre` y `signo`",
+            "une tres textos y asigna",
+            "`texto` = `\"Hola, Ana!\"` (`str`), local"
+          ],
+          [
+            "`return texto`",
+            "`texto`",
+            "entrega el valor y termina la función",
+            "la llamada vale `\"Hola, Ana!\"`"
+          ],
+          [
+            "`mensaje = …`",
+            "la llamada devolvió `\"Hola, Ana!\"`",
+            "asigna",
+            "`mensaje` = `\"Hola, Ana!\"`; `nombre`, `signo` y `texto` ya no existen"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "Argumento por posición, por nombre o por defecto",
+          "lineas": "def multiplicar(precio, cantidad=1):\n    total = precio * cantidad\n    return total\n\nmultiplicar(180, 2)\nmultiplicar(precio=180)",
+          "veras": "360\n180",
+          "explicacion": "En la primera llamada, `180` y `2` se asocian por orden. En la segunda, `precio=180` nombra el parámetro y `cantidad` toma su valor por defecto, `1`."
+        },
+        {
+          "titulo": "Una variable local no existe afuera",
+          "lineas": "def multiplicar(precio, cantidad=1):\n    total = precio * cantidad\n    return total\n\nimporte = multiplicar(180, 2)\nimporte\ntotal",
+          "veras": "360\nTraceback (most recent call last):\n  …\nNameError: name 'total' is not defined",
+          "explicacion": "`total` existió solo mientras `multiplicar` se ejecutaba. Afuera llegó su valor, gracias a `return`, y quedó asociado a `importe`."
+        },
+        {
+          "titulo": "`None` no es una lista vacía",
+          "lineas": "None == []\nNone == \"\"\nlen([])\nlen(None)",
+          "veras": "False\nFalse\n0\nTraceback (most recent call last):\n  …\nTypeError: object of type 'NoneType' has no len()",
+          "explicacion": "Una lista vacía es una lista: tiene largo `0`. `None` no es ninguna colección. Por eso `tools=None` significa «no me pasaron herramientas», no «me pasaron una lista vacía»."
+        },
+        {
+          "titulo": "El nombre que espera la línea siguiente",
+          "lineas": "def construir(modelo, mensajes):\n    body = {\"model\": modelo, \"messages\": mensajes}\n    payload[\"max_tokens\"] = 800\n    return payload\n\nconstruir(\"m\", [])",
+          "veras": "Traceback (most recent call last):\n  …\nNameError: name 'payload' is not defined",
+          "explicacion": "El diccionario existe, pero se llama `body`. La línea siguiente busca `payload` y no lo encuentra. Es lo que pasa en W01.1 si tu región crea otro nombre."
+        }
+      ],
+      "ojo": [
+        "Calcular un valor dentro de una función no lo entrega: hace falta `return`.",
+        "`tools=None` no es «una lista vacía de herramientas»: `None` es la ausencia de valor.",
+        "Los nombres son parte del contrato interno: si el código de abajo usa `payload`, tu región tiene que crear `payload`."
+      ],
+      "actividad": {
+        "titulo": "Actividad A · Traza una función",
+        "intro": "Lee el código sin ejecutarlo y responde. Cada respuesta se explica en cuanto eliges.",
+        "codigo": "def construir(modelo, mensajes):\n    payload = {\n        \"model\": modelo,\n        \"messages\": mensajes\n    }\n    return payload\n\nentrada = [{\"role\": \"user\", \"content\": \"Hola\"}]\nsalida = construir(\"modelo-x\", entrada)",
+        "preguntas": [
+          {
+            "pregunta": "¿Qué nombres son parámetros?",
+            "opciones": [
+              "`modelo` y `mensajes`",
+              "`entrada` y `salida`",
+              "`\"modelo-x\"` y `entrada`"
+            ],
+            "correcta": 0,
+            "explicacion": "Los parámetros son los nombres de la definición, entre los paréntesis de `def`."
+          },
+          {
+            "pregunta": "¿Qué argumentos se pasan en la llamada?",
+            "opciones": [
+              "`\"modelo-x\"` y la lista asociada a `entrada`",
+              "`modelo` y `mensajes`",
+              "`payload`"
+            ],
+            "correcta": 0,
+            "explicacion": "Los argumentos son los valores de la llamada: el texto `\"modelo-x\"` y la lista que está en `entrada`."
+          },
+          {
+            "pregunta": "¿Qué tipo tiene `entrada`?",
+            "opciones": [
+              "`list`: una lista con un diccionario adentro",
+              "`dict`",
+              "`str`"
+            ],
+            "correcta": 0,
+            "explicacion": "Los corchetes de afuera crean una lista; su único elemento es un diccionario."
+          },
+          {
+            "pregunta": "¿Qué tipo tiene `payload`?",
+            "opciones": [
+              "`dict`",
+              "`list`",
+              "`str` con texto JSON"
+            ],
+            "correcta": 0,
+            "explicacion": "Las llaves con pares `clave: valor` crean un diccionario de Python. Todavía no es texto JSON: eso lo hace `json.dumps` más adelante."
+          },
+          {
+            "pregunta": "¿Qué devuelve la función?",
+            "opciones": [
+              "El diccionario `payload`",
+              "`None`",
+              "El texto `\"modelo-x\"`"
+            ],
+            "correcta": 0,
+            "explicacion": "`return payload` entrega el diccionario que se acaba de crear."
+          },
+          {
+            "pregunta": "¿Qué queda asociado a `salida`?",
+            "opciones": [
+              "`{\"model\": \"modelo-x\", \"messages\": [{\"role\": \"user\", \"content\": \"Hola\"}]}`",
+              "`None`",
+              "El nombre `payload`"
+            ],
+            "correcta": 0,
+            "explicacion": "La asignación asocia a `salida` el valor que devolvió la llamada: el diccionario completo. El nombre `payload` dejó de existir al terminar la función."
+          },
+          {
+            "pregunta": "¿Qué ocurre si se elimina la línea `return payload`?",
+            "opciones": [
+              "`salida` vale `None`",
+              "Un `NameError`",
+              "`salida` vale el diccionario igual"
+            ],
+            "correcta": 0,
+            "explicacion": "El diccionario se crea igual, pero nadie lo entrega: sin `return`, la llamada devuelve `None`."
+          }
+        ],
+        "explica": {
+          "pregunta": "Con tus palabras: ¿qué diferencia hay entre `payload`, dentro de `construir`, y `salida`, afuera?",
+          "puntos": [
+            "`payload` es una variable local: existe solo mientras `construir` se ejecuta.",
+            "`return payload` entrega el diccionario; `salida = …` lo asocia a un nombre afuera.",
+            "Es el mismo diccionario con otro nombre en otro momento: `return` no hace una copia."
+          ]
+        }
       }
     },
     {
@@ -1279,7 +2924,198 @@
       "en_provider": {
         "titulo": "Lo que lee `request()`, en `provider.py` (fragmento)",
         "codigo": "opcion = respuesta[\"choices\"][0]\nresultado[\"meta\"] = {\n    \"provider\": respuesta.get(\"provider\"),\n    \"model\": respuesta.get(\"model\"),\n    \"native_finish_reason\": opcion.get(\"native_finish_reason\"),\n}",
-        "texto": "Ya viene escrito y lee la respuesta del proveedor: entra a `choices`, toma la posición 0 y usa `.get` para lo que puede faltar. Después agrega un diccionario nuevo bajo la clave `meta`. Tu región de W01.3 lee igual `message`, `finish_reason` y `usage`; la de W01.1 crea un diccionario nuevo."
+        "texto": "Ya viene escrito y lee la respuesta del proveedor: entra a `choices`, toma la posición 0 y usa `.get` para lo que puede faltar. Después agrega un diccionario nuevo bajo la clave `meta`. Tu región de W01.3 lee igual `message`, `finish_reason` y `usage`; la de W01.1 crea un diccionario nuevo.",
+        "por_que": "La respuesta tiene campos que el agente necesita siempre (`message`, `finish_reason`) y otros que pueden faltar (`usage`, `provider`, `model`). Corchetes para lo obligatorio, `.get` para lo opcional: si falta un campo obligatorio se nota, y si falta uno opcional el programa sigue.",
+        "entra": "`respuesta`, el diccionario que devolvió `enviar()`, ya reconstruido desde el JSON.",
+        "sale": "`opcion`, el primer elemento de `choices` (un diccionario), y un diccionario nuevo bajo la clave `meta`.",
+        "depende": "`agent.py` usa `message` y `finish_reason` del resultado; `usage` solo se muestra en los eventos.",
+        "si_cambia": "Si la respuesta no trae `choices`, `respuesta[\"choices\"]` lanza `KeyError`; si `choices` es una lista vacía, `[0]` lanza `IndexError`. `request()` convierte los dos en `ErrorProveedor(\"respuesta_incompleta\")`. Si falta `provider`, `.get` devuelve `None` y todo sigue."
+      },
+      "problema": "El payload que armas es un diccionario, y la respuesta del proveedor llega como un diccionario con listas y diccionarios adentro, varios niveles. Si no sabes crear un diccionario ni bajar por los niveles, no puedes armar la petición ni encontrar el mensaje en la respuesta.",
+      "definiciones": [
+        {
+          "termino": "Diccionario (`dict`)",
+          "texto": "Asocia claves con valores. Se lee con `d[\"clave\"]` y se agrega o reemplaza con `d[\"clave\"] = valor`. Si la clave no existe, leer con corchetes produce `KeyError`."
+        },
+        {
+          "termino": "`.get(clave)`",
+          "texto": "Un método del diccionario: devuelve el valor si la clave existe y `None` si falta. No es «mejor» que los corchetes: la elección dice si el campo es obligatorio u opcional."
+        },
+        {
+          "termino": "Lista (`list`)",
+          "texto": "Una secuencia ordenada. Las posiciones empiezan en 0. Pedir una posición que no existe produce `IndexError`."
+        },
+        {
+          "termino": "Estructura anidada",
+          "texto": "Un valor que contiene otros. `respuesta[\"choices\"][0][\"message\"]` se evalúa de izquierda a derecha, y cada paso depende del tipo que devolvió el anterior."
+        },
+        {
+          "termino": "Mutabilidad",
+          "texto": "Listas y diccionarios se pueden modificar después de crearlos. Por eso el código preparado agrega claves a tu `payload` después de tu región."
+        }
+      ],
+      "trazado": {
+        "titulo": "`pedido[\"items\"][0][\"precio\"]`, de izquierda a derecha",
+        "filas": [
+          [
+            "`pedido`",
+            "—",
+            "busca el nombre",
+            "un `dict` con las claves `cliente` e `items`"
+          ],
+          [
+            "`pedido[\"items\"]`",
+            "un `dict`",
+            "lee la clave `items`",
+            "una `list` con un elemento"
+          ],
+          [
+            "`…[0]`",
+            "una `list`",
+            "toma la posición 0",
+            "un `dict`: `{\"nombre\": \"café\", \"precio\": 40}`"
+          ],
+          [
+            "`…[\"precio\"]`",
+            "un `dict`",
+            "lee la clave `precio`",
+            "`40` (`int`)"
+          ],
+          [
+            "`pedido.get(\"propina\")`",
+            "un `dict` sin `propina`",
+            "método `get`",
+            "`None`, sin error"
+          ],
+          [
+            "`pedido[\"propina\"]`",
+            "un `dict` sin `propina`",
+            "corchetes",
+            "`KeyError: 'propina'`: se detiene"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "Una lista vacía",
+          "lineas": "respuesta = {\"choices\": []}\nrespuesta[\"choices\"][0]",
+          "veras": "Traceback (most recent call last):\n  …\nIndexError: list index out of range",
+          "explicacion": "La clave `choices` existe, pero la lista no tiene posición 0. No es un `KeyError`: es un `IndexError`."
+        },
+        {
+          "titulo": "Una clave que falta",
+          "lineas": "respuesta = {\"id\": \"gen-1\"}\nprint(respuesta.get(\"choices\"))\nrespuesta[\"choices\"]",
+          "veras": "None\nTraceback (most recent call last):\n  …\nKeyError: 'choices'",
+          "explicacion": "Con `.get`, la ausencia se convierte en `None`; con corchetes, se detiene. Las dos formas leen el mismo diccionario: cambia qué pasa si falta la clave."
+        },
+        {
+          "titulo": "Crear, agregar y reemplazar",
+          "lineas": "payload = {\"model\": \"m\"}\npayload[\"messages\"] = []\npayload[\"model\"] = \"otro\"\npayload\ntexto = '{\"model\": \"m\"}'\ntexto[\"messages\"] = []",
+          "veras": "{'model': 'otro', 'messages': []}\nTraceback (most recent call last):\n  …\nTypeError: 'str' object does not support item assignment",
+          "explicacion": "Un diccionario se modifica después de crearlo: se agrega `messages` y se reemplaza `model`. Un texto con forma de JSON no es un diccionario: no tiene claves que modificar."
+        }
+      ],
+      "ojo": [
+        "Un diccionario de Python no es un objeto JSON: se parecen al escribirlos, pero uno es un valor en memoria y el otro es texto.",
+        "`choices[0]` no es una convención de todas las APIs: es el contrato de Chat Completions.",
+        "`.get` no es «más seguro» en general: con un campo obligatorio esconde el problema y lo traslada más adelante."
+      ],
+      "actividad": {
+        "titulo": "Actividad B · Recorre un JSON anidado",
+        "intro": "Este diccionario tiene la forma de una respuesta de Chat Completions. Para cada expresión, elige qué tipo de valor da.",
+        "codigo": "respuesta = {\n    \"choices\": [\n        {\n            \"message\": {\"role\": \"assistant\", \"content\": \"Hola\"},\n            \"finish_reason\": \"stop\"\n        }\n    ],\n    \"usage\": {\"total_tokens\": 14}\n}",
+        "clasificar": {
+          "columna": "Expresión",
+          "opciones": [
+            "`dict`",
+            "`list`",
+            "`str`",
+            "`None`",
+            "`KeyError`"
+          ],
+          "filas": [
+            {
+              "texto": "`respuesta`",
+              "correcta": 0,
+              "explicacion": "El diccionario de afuera."
+            },
+            {
+              "texto": "`respuesta[\"choices\"]`",
+              "correcta": 1,
+              "explicacion": "Una lista con una opción."
+            },
+            {
+              "texto": "`respuesta[\"choices\"][0]`",
+              "correcta": 0,
+              "explicacion": "La primera opción: un diccionario con `message` y `finish_reason`."
+            },
+            {
+              "texto": "`respuesta[\"choices\"][0][\"message\"]`",
+              "correcta": 0,
+              "explicacion": "`{\"role\": \"assistant\", \"content\": \"Hola\"}`."
+            },
+            {
+              "texto": "`respuesta[\"choices\"][0][\"message\"][\"content\"]`",
+              "correcta": 2,
+              "explicacion": "El texto `\"Hola\"`."
+            },
+            {
+              "texto": "`respuesta.get(\"usage\")`",
+              "correcta": 0,
+              "explicacion": "La clave existe: `.get` devuelve su valor, `{\"total_tokens\": 14}`."
+            },
+            {
+              "texto": "`respuesta.get(\"model\")`",
+              "correcta": 3,
+              "explicacion": "La clave no existe: `.get` devuelve `None`, sin error."
+            }
+          ]
+        },
+        "preguntas": [
+          {
+            "pregunta": "Si la respuesta no trae `choices`, ¿qué pasa con `respuesta[\"choices\"][0]`?",
+            "opciones": [
+              "`KeyError`",
+              "`IndexError`",
+              "Devuelve `None`"
+            ],
+            "correcta": 0,
+            "explicacion": "El primer paso ya falla: la clave `choices` no existe."
+          },
+          {
+            "pregunta": "¿Y si `choices` es una lista vacía?",
+            "opciones": [
+              "`IndexError`",
+              "`KeyError`",
+              "Devuelve `None`"
+            ],
+            "correcta": 0,
+            "explicacion": "La clave existe y devuelve una lista; lo que falta es la posición 0."
+          },
+          {
+            "pregunta": "¿Cuál de estas expresiones puede dar `None` sin detener el programa?",
+            "opciones": [
+              "`respuesta.get(\"model\")`",
+              "`respuesta[\"model\"]`",
+              "`respuesta[\"choices\"][0]`"
+            ],
+            "correcta": 0,
+            "explicacion": "Solo `.get` convierte una clave ausente en `None`. Los corchetes lanzan una excepción."
+          }
+        ],
+        "prueba": {
+          "lineas": "respuesta = {\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"Hola\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"total_tokens\": 14}}\ntype(respuesta[\"choices\"])\nrespuesta[\"choices\"][0][\"message\"][\"content\"]\nrespuesta.get(\"usage\")\nprint(respuesta.get(\"model\"))",
+          "veras": "<class 'list'>\n'Hola'\n{'total_tokens': 14}\nNone"
+        },
+        "explica": {
+          "pregunta": "Explica, nivel por nivel, cómo `respuesta[\"choices\"][0][\"message\"][\"content\"]` llega a `\"Hola\"`.",
+          "puntos": [
+            "`respuesta` es un diccionario; `[\"choices\"]` devuelve una lista.",
+            "`[0]` toma el primer elemento de esa lista: otro diccionario.",
+            "`[\"message\"]` devuelve el diccionario del mensaje y `[\"content\"]`, su texto.",
+            "Cada paso usa el tipo que devolvió el anterior: si uno falla, los siguientes no llegan a evaluarse."
+          ]
+        }
       }
     },
     {
@@ -1350,7 +3186,142 @@
       "en_provider": {
         "titulo": "`preparar_solicitud()`, en `provider.py` (fragmento)",
         "codigo": "return urllib.request.Request(\n    ENDPOINT,\n    data=json.dumps(payload).encode(\"utf-8\"),\n    method=\"POST\",\n    headers={\"Authorization\": \"Bearer \" + cfg[\"clave\"], \"Content-Type\": \"application/json\"},\n)",
-        "texto": "Viene preparada. `urllib.request.Request` arma la petición: la dirección va por posición y lo demás con nombre (`data=`, `method=`, `headers=`). En `data`, `json.dumps(payload)` convierte tu payload en texto y `.encode(\"utf-8\")` en bytes. En W01.2 llamas a otra función del mismo módulo, `urllib.request.urlopen`, con un argumento con nombre: `timeout=`."
+        "texto": "Viene preparada. `urllib.request.Request` arma la petición: la dirección va por posición y lo demás con nombre (`data=`, `method=`, `headers=`). En `data`, `json.dumps(payload)` convierte tu payload en texto y `.encode(\"utf-8\")` en bytes. En W01.2 llamas a otra función del mismo módulo, `urllib.request.urlopen`, con un argumento con nombre: `timeout=`.",
+        "por_que": "Armar la solicitud aparte deja en un solo lugar el destino, el método y las cabeceras, con la clave. Tu región solo la abre.",
+        "entra": "`payload`, un diccionario, y `cfg`, la configuración con la clave.",
+        "sale": "Un objeto `Request`: la solicitud lista para enviar. Todavía no salió nada hacia el proveedor.",
+        "depende": "`enviar()` lo guarda en `solicitud = preparar_solicitud(payload)` y tu región de W01.2 se lo pasa a `urlopen`.",
+        "si_cambia": "Sin `.encode(\"utf-8\")`, `data` sería texto y no bytes: `urlopen` lo rechaza antes de conectarse (lo ves en «Variaciones»). Si escribieras `timeout = TIMEOUT_S` en una línea aparte, crearías una variable que `urlopen` nunca recibe: la llamada no tendría el límite de `TIMEOUT_S` segundos."
+      },
+      "problema": "En W01.2 escribes `urllib.request.urlopen(solicitud, timeout=TIMEOUT_S)` y `respuesta.read(…)`: hay varios puntos y un `=` dentro de paréntesis, y no significan lo mismo. Si no los distingues, no sabes qué es una función, qué es un método ni qué configura `timeout=`.",
+      "definiciones": [
+        {
+          "termino": "Módulo",
+          "texto": "Un archivo con definiciones que se trae con `import`. `json` y `urllib.request` vienen con Python: no se instalan."
+        },
+        {
+          "termino": "Función de un módulo",
+          "texto": "`json.dumps` es la función `dumps` del módulo `json`. `urllib.request.urlopen` es una ruta de nombres cualificados: `urllib`, `request`, `urlopen`."
+        },
+        {
+          "termino": "Objeto y método",
+          "texto": "Un método es una operación asociada a un objeto o a su tipo. `texto.encode(\"utf-8\")` es un método de `str`; `respuesta.read(100)`, un método del objeto respuesta."
+        },
+        {
+          "termino": "Argumento posicional y con nombre",
+          "texto": "Los posicionales se asocian por orden; los argumentos con nombre identifican el parámetro: `round(3.14159, ndigits=2)`. `timeout=TIMEOUT_S` dentro de una llamada no crea una variable: configura un parámetro de esa llamada."
+        },
+        {
+          "termino": "Constructor",
+          "texto": "Llamar a una clase crea un objeto. `urllib.request.Request(...)` construye un objeto que **representa** la solicitud: no la envía ni es la respuesta."
+        }
+      ],
+      "trazado": {
+        "titulo": "Del diccionario a los bytes, en el ejemplo",
+        "filas": [
+          [
+            "`import json`",
+            "—",
+            "trae el módulo",
+            "el nombre `json` queda disponible"
+          ],
+          [
+            "`json.dumps({\"model\": \"m\"})`",
+            "un `dict`",
+            "el punto entra al módulo y llama a su función `dumps`",
+            "`'{\"model\": \"m\"}'` (`str`)"
+          ],
+          [
+            "`texto.encode(\"utf-8\")`",
+            "un `str`",
+            "el punto llama al método `encode` del texto",
+            "`b'{\"model\": \"m\"}'` (`bytes`)"
+          ],
+          [
+            "`round(3.14159, ndigits=2)`",
+            "un `float` y un argumento con nombre",
+            "redondea a 2 decimales",
+            "`3.14` (`float`)"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "Una función de módulo, sin el módulo",
+          "lineas": "import json\ndumps({\"a\": 1})\njson.dumps({\"a\": 1})",
+          "veras": "Traceback (most recent call last):\n  …\nNameError: name 'dumps' is not defined\n'{\"a\": 1}'",
+          "explicacion": "`import json` trae el módulo, no sus funciones sueltas. `dumps` se alcanza a través del módulo: `json.dumps`."
+        },
+        {
+          "titulo": "Un método que ese tipo no tiene",
+          "lineas": "\"hola\".encode(\"utf-8\")\nb\"hola\".encode(\"utf-8\")",
+          "veras": "b'hola'\nTraceback (most recent call last):\n  …\nAttributeError: 'bytes' object has no attribute 'encode'. Did you mean: 'decode'?",
+          "explicacion": "`encode` es un método de `str`. Unos `bytes` ya están codificados: su método es `decode`."
+        },
+        {
+          "titulo": "El cuerpo de la solicitud tiene que ser bytes",
+          "lineas": "import urllib.request\nsolicitud = urllib.request.Request(\"http://127.0.0.1:9\", data=\"texto\", method=\"POST\")\nurllib.request.urlopen(solicitud, timeout=1)",
+          "veras": "Traceback (most recent call last):\n  …\nTypeError: POST data should be bytes, an iterable of bytes, or a file object. It cannot be of type str.",
+          "explicacion": "`Request` acepta el texto al construirse, pero `urlopen` lo rechaza antes de conectarse. Por eso `preparar_solicitud()` hace `json.dumps(payload).encode(\"utf-8\")`."
+        }
+      ],
+      "ojo": [
+        "`urlopen` no devuelve «el JSON»: devuelve un objeto de respuesta.",
+        "`Request(...)` no envía nada: construye el objeto que `urlopen` envía después.",
+        "El punto no significa siempre lo mismo: en `json.dumps` entra a un módulo; en `texto.encode` llama a un método de un objeto."
+      ],
+      "actividad": {
+        "titulo": "Actividad · ¿Qué es cada pieza?",
+        "intro": "Todas estas piezas aparecen en `provider.py`. Elige qué es cada una.",
+        "clasificar": {
+          "columna": "Pieza",
+          "opciones": [
+            "Función de un módulo",
+            "Método de un objeto",
+            "Argumento con nombre",
+            "Constructor: crea un objeto"
+          ],
+          "filas": [
+            {
+              "texto": "`json.dumps(payload)`",
+              "correcta": 0,
+              "explicacion": "`dumps`, del módulo `json`."
+            },
+            {
+              "texto": "`texto.encode(\"utf-8\")`",
+              "correcta": 1,
+              "explicacion": "`encode` es un método de `str`."
+            },
+            {
+              "texto": "`respuesta.read(100)`",
+              "correcta": 1,
+              "explicacion": "`read` es un método del objeto respuesta que entregó `urlopen`."
+            },
+            {
+              "texto": "`urllib.request.urlopen(solicitud, …)`",
+              "correcta": 0,
+              "explicacion": "`urlopen`, del módulo `urllib.request`: un nombre cualificado."
+            },
+            {
+              "texto": "`timeout=TIMEOUT_S`",
+              "correcta": 2,
+              "explicacion": "Dentro de la llamada, configura el parámetro `timeout`. No crea una variable."
+            },
+            {
+              "texto": "`urllib.request.Request(ENDPOINT, data=…)`",
+              "correcta": 3,
+              "explicacion": "Crea el objeto que representa la solicitud. No la envía."
+            }
+          ]
+        },
+        "explica": {
+          "pregunta": "En `json.dumps(payload).encode(\"utf-8\")`, ¿qué hace cada punto y en qué orden se evalúa?",
+          "puntos": [
+            "El primer punto entra al módulo `json` y toma su función `dumps`.",
+            "`json.dumps(payload)` se evalúa primero y devuelve un `str`.",
+            "El segundo punto llama al método `encode` de ese `str`, que devuelve `bytes`."
+          ]
+        }
       }
     },
     {
@@ -1422,7 +3393,169 @@
       "en_provider": {
         "titulo": "Alrededor de tu región, en `enviar()` (fragmento)",
         "codigo": "solicitud = preparar_solicitud(payload)\ntry:\n    # >>> TODO W01: …\n    # <<< TODO W01\nexcept urllib.error.HTTPError as error:\n    …\nif len(cuerpo) > MAX_BYTES:\n    …\nreturn json.loads(cuerpo.decode(\"utf-8\"))",
-        "texto": "Tu región de W01.2 abre la conexión con `with`, como el archivo del ejemplo, y deja los bytes en `cuerpo`. Va dentro del `try`: por eso empieza con 8 espacios y lo de adentro de tu `with` lleva 12. Debajo, el código preparado revisa el tamaño, convierte los bytes en texto con `decode` y el texto en diccionario con `json.loads`."
+        "texto": "Tu región de W01.2 abre la conexión con `with`, como el archivo del ejemplo, y deja los bytes en `cuerpo`. Va dentro del `try`: por eso empieza con 8 espacios y lo de adentro de tu `with` lleva 12. Debajo, el código preparado revisa el tamaño, convierte los bytes en texto con `decode` y el texto en diccionario con `json.loads`.",
+        "por_que": "La respuesta HTTP es un recurso que hay que cerrar: `with` la cierra al salir del bloque aunque `read` falle. Y leer con un tope evita descargar una respuesta sin límite.",
+        "entra": "`solicitud`, el objeto `Request` que armó `preparar_solicitud()`.",
+        "sale": "`cuerpo`, los bytes leídos (`bytes`). La conexión queda cerrada al salir del `with`.",
+        "depende": "`if len(cuerpo) > MAX_BYTES:` y `return json.loads(cuerpo.decode(\"utf-8\"))` usan `cuerpo`: primero `decode` (`bytes` → `str`) y después `json.loads` (`str` → objetos de Python).",
+        "si_cambia": "Sin `as respuesta`, el nombre `respuesta` no existe y la línea del `read` lanza `NameError`. La línea del `read` tiene que ir dentro del bloque: afuera, lo abierto ya se cerró (con un archivo, Python lo dice: `ValueError: read of closed file`)."
+      },
+      "problema": "La respuesta del proveedor es un recurso abierto, una conexión que hay que cerrar, y lo que se lee de ella no es texto sino bytes. Si no le pones nombre a lo que abriste, la línea siguiente no puede leerlo; si no lo cierras, queda abierto; y si confundes bytes con texto, no entiendes qué hace `decode` en la línea de abajo.",
+      "definiciones": [
+        {
+          "termino": "Administrador de contexto",
+          "texto": "Un objeto que sabe qué hacer al entrar y al salir de un bloque `with`. Lo que devuelven `open(...)` y `urlopen(...)` lo son."
+        },
+        {
+          "termino": "`with expresión as nombre:`",
+          "texto": "Evalúa la expresión, entra al contexto y asocia a `nombre` el objeto que se entrega al entrar. Ejecuta el bloque indentado y, al salir, ejecuta el cierre, **incluso si ocurre una excepción**."
+        },
+        {
+          "termino": "Bloque y sangría",
+          "texto": "Las líneas con 4 espacios más que el `with` forman su bloque. Cuando la sangría vuelve atrás, el bloque terminó."
+        },
+        {
+          "termino": "`str` y `bytes`",
+          "texto": "`str` es texto Unicode. `bytes` es una secuencia inmutable de valores entre 0 y 255; se escribe `b'…'`. Por la red viajan bytes, y `read(n)` devuelve bytes, como máximo `n`."
+        },
+        {
+          "termino": "UTF-8, `encode` y `decode`",
+          "texto": "UTF-8 representa texto Unicode como bytes; algunos caracteres ocupan más de uno (`\"ñ\"` ocupa 2). `encode(\"utf-8\")` convierte `str` en `bytes`; `decode(\"utf-8\")` interpreta `bytes` como `str`. Si los bytes no son UTF-8 válido, `decode` lanza `UnicodeDecodeError`."
+        }
+      ],
+      "trazado": {
+        "titulo": "El ejemplo, instrucción por instrucción",
+        "filas": [
+          [
+            "`open(\"catalog.json\", \"rb\")`",
+            "un archivo en disco",
+            "abre en modo bytes",
+            "un administrador de contexto"
+          ],
+          [
+            "`as archivo`",
+            "—",
+            "entra al contexto y asocia el nombre",
+            "`archivo`: el archivo abierto"
+          ],
+          [
+            "`inicio = archivo.read(20)`",
+            "`archivo` abierto",
+            "método `read`: lee como máximo 20 bytes",
+            "`inicio`: 20 bytes (`bytes`)"
+          ],
+          [
+            "fin del bloque",
+            "`archivo` abierto",
+            "el `with` ejecuta el cierre",
+            "`archivo` cerrado; `inicio` sigue existiendo"
+          ],
+          [
+            "`inicio.decode(\"utf-8\")`",
+            "`bytes`",
+            "decodifica",
+            "texto (`str`)"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "El cierre ocurre aunque haya un error",
+          "lineas": "try:\n    with open(\"catalog.json\", \"rb\") as archivo:\n        raise ValueError(\"falla adentro\")\nexcept ValueError:\n    print(\"atrapada\")\n\narchivo.closed",
+          "veras": "atrapada\nTrue",
+          "explicacion": "La excepción ocurrió dentro del bloque y el `with` cerró el archivo igual. Eso es lo que no garantiza un `close()` escrito a mano después del `read`."
+        },
+        {
+          "titulo": "Bytes que no son UTF-8 válido",
+          "lineas": "b\"caf\\xc3\\xa9\".decode(\"utf-8\")\nb\"caf\\xe9\".decode(\"utf-8\")",
+          "veras": "'café'\nTraceback (most recent call last):\n  …\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 3: unexpected end of data",
+          "explicacion": "En UTF-8, la «é» son dos bytes, `c3 a9`. Un `e9` suelto no es UTF-8 válido: es un fallo de **decodificación**. Todavía no se llegó a leer JSON."
+        },
+        {
+          "titulo": "Un carácter, dos bytes",
+          "lineas": "len(\"ñ\")\nlen(\"ñ\".encode(\"utf-8\"))",
+          "veras": "1\n2",
+          "explicacion": "Un texto se mide en caracteres y unos bytes, en bytes. Por eso `MAX_BYTES` habla de bytes, no de letras."
+        }
+      ],
+      "ojo": [
+        "`read()` no devuelve texto: devuelve bytes.",
+        "`with` no es solo estilo: gestiona el ciclo de vida de un recurso.",
+        "En este flujo, `json.loads()` no recibe bytes: recibe el texto que produjo `decode`."
+      ],
+      "actividad": {
+        "titulo": "Actividad D · Comprende `with`",
+        "intro": "Compara las dos formas de leer una respuesta. La primera no es incorrecta: funciona si el cierre se ejecuta. Responde sobre las dos.",
+        "codigo_doble": {
+          "izquierda": {
+            "titulo": "Sin `with`",
+            "codigo": "respuesta = urllib.request.urlopen(solicitud)\ncuerpo = respuesta.read(100)\nrespuesta.close()"
+          },
+          "derecha": {
+            "titulo": "Con `with`",
+            "codigo": "with urllib.request.urlopen(solicitud) as respuesta:\n    cuerpo = respuesta.read(100)"
+          }
+        },
+        "preguntas": [
+          {
+            "pregunta": "¿Qué representa `respuesta` en las dos versiones?",
+            "opciones": [
+              "El objeto respuesta que devolvió `urlopen`",
+              "El JSON del proveedor",
+              "Los bytes del cuerpo"
+            ],
+            "correcta": 0,
+            "explicacion": "`urlopen` devuelve un objeto de respuesta. Los bytes los da después `read`, y el JSON aparece más tarde aún."
+          },
+          {
+            "pregunta": "En la versión con `with`, ¿cuándo se cierra el recurso?",
+            "opciones": [
+              "Al salir del bloque indentado",
+              "Al terminar el programa",
+              "Nunca: falta llamar a `close()`"
+            ],
+            "correcta": 0,
+            "explicacion": "El `with` ejecuta el cierre al salir del bloque."
+          },
+          {
+            "pregunta": "Si `read` lanza una excepción, ¿qué pasa con el cierre?",
+            "opciones": [
+              "Con `with` se cierra igual; en la otra versión, `respuesta.close()` no llega a ejecutarse",
+              "Las dos lo cierran igual",
+              "Ninguna lo cierra"
+            ],
+            "correcta": 0,
+            "explicacion": "La excepción corta el flujo antes de `close()`. El `with` ejecuta el cierre incluso cuando sale por una excepción."
+          },
+          {
+            "pregunta": "¿Qué nombre se vincula después de `as`?",
+            "opciones": [
+              "`respuesta`, al objeto que entrega el contexto",
+              "`cuerpo`",
+              "Ninguno: `as` es decorativo"
+            ],
+            "correcta": 0,
+            "explicacion": "`as respuesta` crea el nombre que usa la línea del `read`."
+          },
+          {
+            "pregunta": "¿Por qué importa la sangría de `cuerpo = respuesta.read(100)`?",
+            "opciones": [
+              "Marca que la lectura ocurre dentro del contexto, antes del cierre",
+              "Es solo estilo",
+              "Hace que `read` lea 100 bytes"
+            ],
+            "correcta": 0,
+            "explicacion": "La sangría decide qué líneas están dentro del `with`. Fuera del bloque, lo abierto ya está cerrado."
+          }
+        ],
+        "explica": {
+          "pregunta": "¿Por qué W01.2 usa `with` en lugar de `urlopen` seguido de `close()`?",
+          "puntos": [
+            "La respuesta es un recurso que hay que cerrar.",
+            "`with` la cierra al salir del bloque, también si `read` lanza una excepción.",
+            "La otra forma funciona si el `close()` siempre se ejecuta; `with` quita el riesgo de olvidarlo o de saltearlo por un error."
+          ]
+        }
       }
     },
     {
@@ -1490,8 +3623,518 @@
       "en_provider": {
         "titulo": "Tu región al clonar, en `enviar()` (fragmento)",
         "codigo": "try:\n    # >>> TODO W01: …\n    raise NotImplementedError(\"TODO W01: completa la parte marcada en enviar\")\n    # <<< TODO W01\nexcept urllib.error.HTTPError as error:\n    raise _error_http(error) from None",
-        "texto": "Así llega tu región: el marcador entre las dos marcas. Cuando escribas tu código, **borra la línea del `raise`**: tu código ocupa su lugar. El `except` de abajo ya está escrito: si el proveedor responde con un error HTTP, lo convierte en un `ErrorProveedor` (`from None` solo acorta el mensaje de error)."
+        "texto": "Así llega tu región: el marcador entre las dos marcas. Cuando escribas tu código, **borra la línea del `raise`**: tu código ocupa su lugar. El `except` de abajo ya está escrito: si el proveedor responde con un error HTTP, lo convierte en un `ErrorProveedor` (`from None` solo acorta el mensaje de error).",
+        "por_que": "El código preparado traduce cada fallo técnico a un `ErrorProveedor` con un `tipo` y un mensaje claro. Así el agente distingue «la API falló» de «el modelo respondió».",
+        "entra": "Las excepciones que pueden lanzar `urlopen`, `read`, `decode` y `json.loads`.",
+        "sale": "Un `ErrorProveedor` con `tipo`: `http`, `timeout`, `red`, `respuesta_grande` o `json_invalido`.",
+        "depende": "`request()` agrega dos tipos más: `proveedor` (un error dentro de una respuesta 200) y `respuesta_incompleta` (falta `choices[0].message`). El agente informa el fallo: nunca lo muestra como respuesta del modelo.",
+        "si_cambia": "Si el `raise NotImplementedError(...)` queda debajo de tu código, la función se detiene ahí y tu código nunca se usa. Si faltara un `except`, ese fallo saldría como un traceback crudo en lugar de un mensaje claro."
+      },
+      "problema": "Cuando algo sale mal, Python no devuelve un valor raro: lanza una excepción y corta el flujo. En W01 hay excepciones de tu código (un nombre que no existe), de la red (un timeout), del servidor (un 401) y de los datos (un JSON inválido). Si no distingues cuál es cuál, todo parece «se cayó la API».",
+      "definiciones": [
+        {
+          "termino": "Excepción",
+          "texto": "Una condición detectada **durante la ejecución** que interrumpe el flujo normal. No es un error de sintaxis: un error de sintaxis impide que el archivo empiece a ejecutarse."
+        },
+        {
+          "termino": "`raise`",
+          "texto": "Lanza una excepción a propósito."
+        },
+        {
+          "termino": "El marcador de tu región",
+          "texto": "`raise NotImplementedError(\"TODO W01: …\")` es un marcador ejecutable: dice «aquí falta código». Tu código lo reemplaza; si queda debajo, la ejecución se detiene al llegar al `raise`."
+        },
+        {
+          "termino": "`try` y `except Tipo`",
+          "texto": "Python ejecuta el bloque `try`. Si no ocurre ninguna excepción, omite el `except`. Si ocurre una compatible con `Tipo`, abandona el resto del `try` y ejecuta el manejador. Una excepción de otro tipo se **propaga**: sigue subiendo hacia quien llamó."
+        },
+        {
+          "termino": "Traceback",
+          "texto": "El informe que muestra Python cuando nadie atrapa la excepción: el camino de llamadas y, en la última línea, el tipo y el mensaje."
+        }
+      ],
+      "trazado": {
+        "titulo": "El ejemplo, instrucción por instrucción",
+        "filas": [
+          [
+            "`try:`",
+            "—",
+            "empieza el bloque vigilado",
+            "—"
+          ],
+          [
+            "`dividir(10, 0)`",
+            "`a` = 10, `b` = 0",
+            "`b == 0` es `True`",
+            "`raise ValueError(\"b no puede ser 0\")`"
+          ],
+          [
+            "`return a / b`",
+            "—",
+            "no llega a ejecutarse",
+            "—"
+          ],
+          [
+            "`except ValueError as error:`",
+            "la excepción subió hasta el `try`",
+            "el tipo coincide",
+            "`error`: la excepción, con su mensaje"
+          ],
+          [
+            "`print(\"No se pudo:\", error)`",
+            "`error`",
+            "imprime",
+            "`No se pudo: b no puede ser 0`, y el programa sigue"
+          ]
+        ]
+      },
+      "variaciones": [
+        {
+          "titulo": "Una excepción de otro tipo se propaga",
+          "lineas": "try:\n    {}[\"choices\"]\nexcept ValueError:\n    print(\"atrapada\")\n",
+          "veras": "Traceback (most recent call last):\n  …\nKeyError: 'choices'",
+          "explicacion": "El `except` solo atrapa `ValueError`. Un `KeyError` no es un `ValueError`: sigue subiendo y nadie lo atrapa."
+        },
+        {
+          "titulo": "Texto que no es JSON: otra capa que la decodificación",
+          "lineas": "import json\njson.loads(\"{esto no es json\")\nissubclass(json.JSONDecodeError, ValueError)\nissubclass(UnicodeDecodeError, ValueError)",
+          "veras": "Traceback (most recent call last):\n  …\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTrue\nTrue",
+          "explicacion": "Ese texto es UTF-8 válido, pero no cumple las reglas de JSON: `JSONDecodeError`. Es otra capa que el `UnicodeDecodeError` de la parte 4, que ocurre antes, al convertir bytes en texto. Los dos son tipos de `ValueError`: por eso `enviar()` los atrapa juntos con `except (UnicodeDecodeError, ValueError)` y los informa con un solo tipo, `json_invalido`. Son dos fallos distintos con el mismo informe."
+        }
+      ],
+      "ojo": [
+        "Que haya código arriba del `raise` no lo desactiva: el `raise` se ejecuta cuando la ejecución llega a él.",
+        "Un fallo de la API no es una respuesta del modelo: el agente lo informa como fallo.",
+        "Un mismo informe (`json_invalido`) puede venir de dos excepciones distintas: `UnicodeDecodeError` y `JSONDecodeError`."
+      ],
+      "actividad": {
+        "titulo": "Actividad · Sigue el flujo de una excepción",
+        "intro": "Predice sin ejecutar. Cada respuesta se explica en cuanto eliges.",
+        "preguntas": [
+          {
+            "pregunta": "¿Qué vale `texto` al final?",
+            "codigo": "try:\n    cuerpo = b\"caf\\xe9\"\n    texto = cuerpo.decode(\"utf-8\")\nexcept ValueError:\n    texto = \"no se pudo\"",
+            "opciones": [
+              "`\"no se pudo\"`",
+              "`\"café\"`",
+              "El programa se detiene con `UnicodeDecodeError`"
+            ],
+            "correcta": 0,
+            "explicacion": "`decode` lanza `UnicodeDecodeError`, que es un tipo de `ValueError`: el `except` lo atrapa."
+          },
+          {
+            "pregunta": "En el bloque `try` ocurre un `KeyError` y el único manejador es `except ValueError:`. ¿Qué pasa?",
+            "opciones": [
+              "La excepción se propaga: el `except` no la atrapa",
+              "El `except` la atrapa igual",
+              "Python la ignora y sigue"
+            ],
+            "correcta": 0,
+            "explicacion": "Un manejador atrapa solo excepciones compatibles con su tipo. Las demás siguen subiendo."
+          },
+          {
+            "pregunta": "Escribiste tu región, pero la línea `raise NotImplementedError(...)` quedó debajo. ¿Qué pasa al ejecutarla?",
+            "opciones": [
+              "Tu código se ejecuta y después la función se detiene en el `raise`",
+              "Python ignora el `raise` porque arriba hay código",
+              "Tu código no se ejecuta nunca"
+            ],
+            "correcta": 0,
+            "explicacion": "Las líneas se ejecutan en orden: primero tu código y después el `raise`, que corta la función antes de que devuelva nada."
+          }
+        ],
+        "prueba": {
+          "lineas": "try:\n    cuerpo = b\"caf\\xe9\"\n    texto = cuerpo.decode(\"utf-8\")\nexcept ValueError:\n    texto = \"no se pudo\"\n\ntexto",
+          "veras": "'no se pudo'"
+        },
+        "explica": {
+          "pregunta": "¿Por qué tu código reemplaza la línea `raise NotImplementedError(...)` en lugar de ir encima o debajo de ella?",
+          "puntos": [
+            "`raise` corta la función en el momento en que se ejecuta.",
+            "Si queda debajo de tu código, la función se detiene ahí y no devuelve lo que construiste.",
+            "Si queda encima, tu código no llega a ejecutarse."
+          ]
+        }
       }
     }
-  ]
+  ],
+  "diagnostico": {
+    "titulo": "Diagnóstico de entrada",
+    "intro": "Cinco tareas cortas, sin nota. No te preguntan si «sabes Python»: te piden hacer lo que W01 da por sabido. Al final te dicen por dónde conviene empezar.",
+    "tareas": [
+      {
+        "id": "retorno",
+        "refuerza": {
+          "python": 1
+        },
+        "pregunta": "Lee la función. ¿Qué devuelve `armar(\"m\")`?",
+        "codigo": "def armar(modelo):\n    datos = {\"model\": modelo}\n    return datos",
+        "opciones": [
+          "`{\"model\": \"m\"}`",
+          "`None`",
+          "`\"m\"`"
+        ],
+        "correcta": 0,
+        "explicacion": "`armar` recibe `\"m\"` en el parámetro `modelo`, crea el diccionario `datos` y lo entrega con `return datos`."
+      },
+      {
+        "id": "clave",
+        "refuerza": {
+          "python": 2
+        },
+        "pregunta": "¿Qué expresión lee el valor de la clave `\"model\"`?",
+        "codigo": "payload = {\"model\": \"m\", \"messages\": []}",
+        "opciones": [
+          "`payload[\"model\"]`",
+          "`payload.model`",
+          "`payload[0]`"
+        ],
+        "correcta": 0,
+        "explicacion": "Un diccionario se lee con la clave entre corchetes. `payload.model` buscaría un atributo y `payload[0]` una clave `0`, que no existe."
+      },
+      {
+        "id": "lista",
+        "refuerza": {
+          "python": 2
+        },
+        "pregunta": "¿Qué devuelve `mensajes[0]`?",
+        "codigo": "mensajes = [\"hola\", \"¿qué tal?\"]",
+        "opciones": [
+          "`\"hola\"`",
+          "`\"¿qué tal?\"`",
+          "Un error: las posiciones empiezan en 1."
+        ],
+        "correcta": 0,
+        "explicacion": "En una lista, la primera posición es la `0`."
+      },
+      {
+        "id": "json",
+        "refuerza": {
+          "aprende": "json"
+        },
+        "pregunta": "¿Cuál de estos textos es JSON válido?",
+        "opciones": [
+          "`{\"model\": \"m\", \"stream\": false}`",
+          "`{'model': 'm', 'stream': False}`",
+          "`{model: m}`"
+        ],
+        "correcta": 0,
+        "explicacion": "JSON usa comillas dobles y escribe `false` en minúsculas. El segundo es un diccionario escrito como en Python: se parece, pero no es JSON."
+      }
+    ],
+    "ejecutar": "La quinta tarea es ejecutar un archivo desde la terminal. La comprueba `python comprobar.py entorno` (Prepara tu entorno, paso 5).",
+    "si_falta": "Si alguna tarea no coincidió, empieza por las partes marcadas y avísale a quien facilita: puede proponerte más tiempo de práctica o trabajar en pareja."
+  },
+  "mapa": {
+    "titulo": "El recorrido del dato",
+    "lead": "Tus tres regiones son tres tramos de un mismo camino. Esta página recorre `provider.py` completo, en el orden en que se ejecuta: qué hace cada función, qué tipo de dato entra y sale, y dónde están tus regiones.",
+    "adaptador": {
+      "texto": "`provider.py` encapsula la comunicación con el proveedor. Traduce la interfaz interna de la aplicación al contrato externo y, a la vuelta, traduce la respuesta externa a una estructura que el resto del programa puede usar sin conocer al proveedor.",
+      "capas": [
+        [
+          "Aplicación (`agent.py`)",
+          "entrega `messages` y recibe el resultado normalizado"
+        ],
+        [
+          "`provider.py`",
+          "payload, autenticación y HTTP; a la vuelta, extracción"
+        ],
+        [
+          "API del proveedor",
+          "recibe la solicitud y devuelve una respuesta con su propio contrato"
+        ]
+      ]
+    },
+    "tramos": [
+      {
+        "donde": "`request()`",
+        "quien": "preparado",
+        "que": "Recibe la conversación y llama a `enviar(construir_payload(messages, tools))`. Primero se evalúa lo de adentro: construir el payload.",
+        "entra": "`messages`: una lista",
+        "sale": "—",
+        "codigo": "def request(messages, tools=None):\n    respuesta = enviar(construir_payload(messages, tools))"
+      },
+      {
+        "donde": "`construir_payload()`",
+        "quien": "1.1",
+        "que": "Llama a `configuracion()` (preparada) y guarda el resultado en `cfg`. Tu región crea `payload`. Debajo, el código preparado le agrega el límite de salida y `provider`, y lo devuelve.",
+        "entra": "`messages`: una lista",
+        "sale": "`payload`: un `dict`",
+        "codigo": "def construir_payload(messages, tools=None):\n    cfg = configuracion()\n    # >>> TODO W01: …\n    # <<< TODO W01\n    …\n    payload[CAMPO_LIMITE] = cfg[\"max_tokens\"]\n    payload[\"provider\"] = {\"require_parameters\": True}\n    return payload"
+      },
+      {
+        "donde": "`enviar()` → `preparar_solicitud()`",
+        "quien": "preparado",
+        "que": "Convierte el payload en texto JSON (`json.dumps`) y el texto en bytes (`encode`), y arma el `Request` con el endpoint, `POST` y las cabeceras, incluida la clave.",
+        "entra": "`payload`: un `dict`",
+        "sale": "`solicitud`: un objeto `Request`",
+        "codigo": "def preparar_solicitud(payload):\n    cfg = configuracion()\n    return urllib.request.Request(\n        ENDPOINT,\n        data=json.dumps(payload).encode(\"utf-8\"),\n        method=\"POST\",\n        headers={\"Authorization\": \"Bearer \" + cfg[\"clave\"], \"Content-Type\": \"application/json\"},\n    )"
+      },
+      {
+        "donde": "`enviar()`, tu región",
+        "quien": "1.2",
+        "que": "Abre la solicitud con `urlopen` dentro de un `with`, con un tiempo máximo, y lee como máximo `MAX_BYTES + 1` bytes en `cuerpo`.",
+        "entra": "`solicitud`: un `Request`",
+        "sale": "`cuerpo`: `bytes`",
+        "codigo": "def enviar(payload):\n    solicitud = preparar_solicitud(payload)\n    try:\n        # >>> TODO W01: …\n        # <<< TODO W01"
+      },
+      {
+        "donde": "`enviar()`, debajo de tu región",
+        "quien": "preparado",
+        "que": "Si algo falló al abrir o leer, los `except` lo convierten en `ErrorProveedor`. Si no, revisa el tamaño, decodifica (`bytes` → `str`) y analiza el JSON (`str` → `dict`).",
+        "entra": "`cuerpo`: `bytes`",
+        "sale": "un `dict` con la respuesta del proveedor",
+        "codigo": "except urllib.error.HTTPError as error:\n    raise _error_http(error) from None\n…\nif len(cuerpo) > MAX_BYTES:\n    raise ErrorProveedor(\"respuesta_grande\", \"La respuesta supera el tamaño máximo permitido.\")\ntry:\n    return json.loads(cuerpo.decode(\"utf-8\"))\nexcept (UnicodeDecodeError, ValueError):\n    raise ErrorProveedor(\"json_invalido\", \"El cuerpo de la respuesta no es JSON válido.\") from None"
+      },
+      {
+        "donde": "`request()`, de vuelta",
+        "quien": "preparado",
+        "que": "Si el diccionario trae una clave `error`, el proveedor informó un fallo dentro de una respuesta 200: lanza `ErrorProveedor(\"proveedor\")` en lugar de seguir.",
+        "entra": "el `dict` del proveedor",
+        "sale": "el mismo `dict`, o un `ErrorProveedor`",
+        "codigo": "if isinstance(respuesta, dict) and \"error\" in respuesta:\n    # OpenRouter puede devolver un error dentro de una respuesta 200 (D-43).\n    detalle = respuesta.get(\"error\") or {}\n    raise ErrorProveedor(\n        \"proveedor\","
+      },
+      {
+        "donde": "`extraer()`",
+        "quien": "1.3",
+        "que": "Toma `choices[0]` y arma un diccionario interno con `message`, `finish_reason` y `usage`.",
+        "entra": "el `dict` del proveedor",
+        "sale": "un `dict` interno",
+        "codigo": "def extraer(respuesta):\n    \"\"\"Lo que nos importa de la respuesta del proveedor.\"\"\"\n    # >>> TODO W01: …\n    # <<< TODO W01"
+      },
+      {
+        "donde": "`request()`, al final",
+        "quien": "preparado",
+        "que": "Si `extraer()` falló con `KeyError`, `IndexError` o `TypeError`, lo convierte en `ErrorProveedor(\"respuesta_incompleta\")`. Si no, agrega `meta` y devuelve el resultado a `agent.py`.",
+        "entra": "el `dict` interno",
+        "sale": "el resultado de `request()`",
+        "codigo": "try:\n    resultado = extraer(respuesta)\n    if not isinstance(resultado[\"message\"], dict):\n        raise TypeError\nexcept (KeyError, IndexError, TypeError):\n    raise ErrorProveedor(\n        \"respuesta_incompleta\", \"La respuesta no tiene la estructura esperada (falta choices[0].message).\"\n    ) from None\n…\nreturn resultado"
+      }
+    ],
+    "responsabilidades": {
+      "titulo": "Quién hace qué",
+      "columnas": [
+        "Responsabilidad",
+        "Dónde"
+      ],
+      "filas": [
+        [
+          "Elegir el modelo y leer la clave",
+          "`configuracion()` · preparado"
+        ],
+        [
+          "Recibir los mensajes",
+          "`request(messages, tools=None)`: la interfaz del adaptador"
+        ],
+        [
+          "Construir el payload",
+          "`construir_payload()` · **tu W01.1**"
+        ],
+        [
+          "Endpoint, método y cabeceras",
+          "`preparar_solicitud()` · preparado"
+        ],
+        [
+          "Enviar la solicitud y leer los bytes",
+          "`enviar()` · **tu W01.2**"
+        ],
+        [
+          "Revisar el tamaño, decodificar y analizar el JSON",
+          "`enviar()`, debajo de tu región · preparado"
+        ],
+        [
+          "Detectar un error dentro de una respuesta 200",
+          "`request()` · preparado"
+        ],
+        [
+          "Extraer los campos del proveedor",
+          "`extraer()` · **tu W01.3**"
+        ],
+        [
+          "Devolver el resultado interno",
+          "`request()` · preparado"
+        ]
+      ]
+    },
+    "pasos": {
+      "titulo": "Los 13 pasos del dato, con su tipo",
+      "columnas": [
+        "Expresión",
+        "Tipo antes",
+        "Operación",
+        "Tipo después",
+        "Dónde"
+      ],
+      "filas": [
+        [
+          "`messages`",
+          "lista",
+          "llega como parámetro",
+          "lista",
+          "`request()` → `construir_payload()`"
+        ],
+        [
+          "`cfg = configuracion()`",
+          "—",
+          "llamada y asignación",
+          "`dict` de configuración",
+          "`construir_payload()`"
+        ],
+        [
+          "`payload`",
+          "no existe",
+          "construcción",
+          "`dict`",
+          "**W01.1**"
+        ],
+        [
+          "`json.dumps(payload)`",
+          "`dict`",
+          "serialización",
+          "`str` (texto JSON)",
+          "`preparar_solicitud()`"
+        ],
+        [
+          "`.encode(\"utf-8\")`",
+          "`str`",
+          "codificación",
+          "`bytes`",
+          "`preparar_solicitud()`"
+        ],
+        [
+          "`urllib.request.Request(...)`",
+          "endpoint, bytes y cabeceras",
+          "construcción",
+          "objeto `Request`",
+          "`preparar_solicitud()`"
+        ],
+        [
+          "`urllib.request.urlopen(...)`",
+          "objeto `Request`",
+          "apertura y envío",
+          "objeto respuesta",
+          "**W01.2**"
+        ],
+        [
+          "`respuesta.read(MAX_BYTES + 1)`",
+          "objeto respuesta",
+          "lectura",
+          "`bytes`",
+          "**W01.2**"
+        ],
+        [
+          "`cuerpo.decode(\"utf-8\")`",
+          "`bytes`",
+          "decodificación",
+          "`str`",
+          "`enviar()` · preparado"
+        ],
+        [
+          "`json.loads(...)`",
+          "`str`",
+          "análisis",
+          "`dict` (u otro tipo JSON)",
+          "`enviar()` · preparado"
+        ],
+        [
+          "`respuesta[\"choices\"][0]`",
+          "`dict`",
+          "selección",
+          "`dict`",
+          "**W01.3**"
+        ],
+        [
+          "extracción",
+          "`dict` del proveedor",
+          "normalización",
+          "`dict` interno",
+          "**W01.3**"
+        ],
+        [
+          "`return`",
+          "`dict` interno",
+          "retorno",
+          "el resultado de `request()`",
+          "`extraer()` → `request()`"
+        ]
+      ]
+    },
+    "adentro_afuera": {
+      "codigo": "return json.loads(cuerpo.decode(\"utf-8\"))",
+      "texto": "Esta línea se evalúa de adentro hacia afuera: `decode` convierte los bytes en texto; `json.loads` analiza ese texto JSON y reconstruye una estructura de Python; `return` la entrega a quien llamó, `request()`."
+    },
+    "prediccion": {
+      "pregunta": "En el paso 10, ¿qué recibe `json.loads`?",
+      "opciones": [
+        "Un `str`: el texto que produjo `decode`",
+        "Los `bytes` que leyó tu región",
+        "Un `dict`"
+      ],
+      "correcta": 0,
+      "explicacion": "En este flujo, la decodificación es un paso propio: `decode` convierte los bytes en texto y `json.loads` analiza ese texto. Separarlos permite distinguir un fallo de decodificación de un fallo de JSON."
+    },
+    "actividad": {
+      "titulo": "Actividad · ¿Quién escribe cada tramo?",
+      "intro": "Para cada pieza del camino, elige si la escribes tú (y en qué microdesafío) o si viene preparada.",
+      "clasificar": {
+        "columna": "Pieza",
+        "opciones": [
+          "Tu W01.1",
+          "Tu W01.2",
+          "Tu W01.3",
+          "Preparado"
+        ],
+        "filas": [
+          {
+            "texto": "Crear el diccionario `payload`",
+            "correcta": 0,
+            "explicacion": "Es tu región de `construir_payload()`."
+          },
+          {
+            "texto": "`json.dumps(payload).encode(\"utf-8\")`",
+            "correcta": 3,
+            "explicacion": "Lo hace `preparar_solicitud()`."
+          },
+          {
+            "texto": "`urllib.request.urlopen(solicitud, timeout=TIMEOUT_S)`",
+            "correcta": 1,
+            "explicacion": "Abrir la solicitud es tu región de `enviar()`."
+          },
+          {
+            "texto": "`respuesta.read(MAX_BYTES + 1)`",
+            "correcta": 1,
+            "explicacion": "También es tu región de `enviar()`, dentro del `with`."
+          },
+          {
+            "texto": "`json.loads(cuerpo.decode(\"utf-8\"))`",
+            "correcta": 3,
+            "explicacion": "Está en `enviar()`, debajo de tu región."
+          },
+          {
+            "texto": "Detectar un error dentro de una respuesta 200",
+            "correcta": 3,
+            "explicacion": "Lo hace `request()` antes de llamar a `extraer()`."
+          },
+          {
+            "texto": "`respuesta[\"choices\"][0]`",
+            "correcta": 2,
+            "explicacion": "Es tu región de `extraer()`."
+          },
+          {
+            "texto": "Convertir un `KeyError` en `respuesta_incompleta`",
+            "correcta": 3,
+            "explicacion": "Lo hace `request()` alrededor de `extraer()`."
+          }
+        ]
+      },
+      "explica": {
+        "pregunta": "Sigue el dato: ¿qué tipo de valor entra a cada una de tus tres regiones y qué tipo sale?",
+        "puntos": [
+          "W01.1 recibe `messages` (una lista) y crea `payload` (un `dict`).",
+          "W01.2 recibe `solicitud` (un `Request`) y deja `cuerpo` (`bytes`).",
+          "W01.3 recibe la respuesta ya analizada (un `dict`) y devuelve un `dict` interno con `message`, `finish_reason` y `usage`."
+        ]
+      }
+    }
+  }
 }

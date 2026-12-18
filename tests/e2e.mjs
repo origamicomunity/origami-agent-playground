@@ -107,8 +107,9 @@ function limitesRegion(lineas, funcion) {
   if (def < 0 || inicio < 0 || fin < 0) throw new Error("No encuentro la región de " + funcion);
   return { inicio, fin, sangria: lineas[inicio].match(/^\s*/)[0] };
 }
+function retoDe(clave) { return clave.startsWith("extra-") ? MAPA.extras[clave.slice(6)] : MAPA.retos[clave]; }
 function ponerRegion(clave, cuerpo) {
-  const reto = MAPA.retos[clave];
+  const reto = retoDe(clave);
   const ruta = join(COPIA, reto.archivo);
   const lineas = lineasDe(ruta);
   const { inicio, fin, sangria } = limitesRegion(lineas, reto.funcion);
@@ -116,15 +117,15 @@ function ponerRegion(clave, cuerpo) {
   writeFileSync(ruta, lineas.join("\n"));
 }
 // La solución de W01: checkpoints.dat en el repositorio de la alumna (zlib + base64), checkpoints/ en el de facilitación.
-function textoCheckpoint(archivo) {
+function textoCheckpoint(archivo, etapa = "w01") {
   const paquete = join(COPIA, "checkpoints.dat");
-  if (!existsSync(paquete)) return readFileSync(join(COPIA, "checkpoints", "w01", archivo), "utf8");
+  if (!existsSync(paquete)) return readFileSync(join(COPIA, "checkpoints", etapa, archivo), "utf8");
   const cuerpo = readFileSync(paquete, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("#")).join("");
-  return JSON.parse(inflateSync(Buffer.from(cuerpo, "base64")).toString("utf8")).w01[archivo];
+  return JSON.parse(inflateSync(Buffer.from(cuerpo, "base64")).toString("utf8"))[etapa][archivo];
 }
 function solucion(clave) {
-  const reto = MAPA.retos[clave];
-  const lineas = textoCheckpoint(reto.archivo).split("\n");
+  const reto = retoDe(clave);
+  const lineas = textoCheckpoint(reto.archivo, clave.startsWith("extra-") ? "extra" : "w01").split("\n");
   const { inicio, fin, sangria } = limitesRegion(lineas, reto.funcion);
   return lineas.slice(inicio + 1, fin).map((l) => (l.startsWith(sangria) ? l.slice(sangria.length) : l));
 }
@@ -386,8 +387,12 @@ try {
   await pag.esperar(contiene("La solución se habilita después de tu primer intento"), "W01.1 · antes de intentar, la solución está bloqueada");
   // Las etiquetas se ven en mayúsculas (CSS): se comparan por textContent, que no aplica text-transform.
   await pag.esperar(`(() => { const t = [...document.querySelectorAll("#contenido .etiqueta")].map((e) => e.textContent);
-    return ["1 · Lee", "2 · Predice antes de escribir", "3 · El Python de tu región", "4 · Escribe"].every((x) => t.includes(x)); })()`,
-    "W01.1 · la secuencia numerada: lee, predice, el Python de tu región, escribe");
+    return ["1 · Lee", "2 · Predice antes de escribir", "3 · Repasa el Python", "4 · Planifica", "5 · Escribe",
+      "7 · Explica tu código"].every((x) => t.includes(x))
+      && document.querySelector(".panel-cabecera").textContent.includes("6 · Comprueba · lo que dijo tu terminal"); })()`,
+    "W01.1 · los siete pasos: lee, predice, repasa, planifica, escribe, comprueba, explica");
+  await pag.esperar("document.querySelectorAll('#paso-7 textarea, .explica textarea').length >= 2",
+    "W01.1 · «Explica tu código» (la decisión y el recorrido) se ve antes del primer intento");
   ponerRegion("1.1", ['payload = {"modelo": cfg["modelo"], "mensajes": messages}']);
   await pag.esperar(contiene('"mensajes": messages'), "«Tu código ahora» muestra lo que se escribió en el archivo, sin recargar", 6000);
   r = cli("1.1");
@@ -468,9 +473,27 @@ try {
   r = cli("ver", "1", "--continuo", "--escenario", "error_401");
   comprobar(r.codigo === 5, "Experimento error_401 → 5 (sin respuesta final)");
   await pag.esperar("!!document.querySelector('.linea-tiempo button.tipo-provider_error') && !document.querySelector('.linea-tiempo button.tipo-final_response')", "Muestra «Falla la API» y no inventa una respuesta final", 6000);
+  await pag.esperar(`(() => { const hechas = [...document.querySelectorAll(".fallo-estado.hecho")];
+    return hechas.length === 1 && hechas[0].closest("article, li, section").innerText.includes("error_401"); })()`,
+    "«Provoca un fallo»: solo la tarjeta de error_401 dice que ya lo ejecutaste", 6000);
   await pag.ir("#/w01/cierre");
   await pag.esperar("!!document.querySelector('.aviso-exito')", "Cierre: «W01 completo»");
   await captura(pag, "C · Cierre");
+  await pag.esperar(contiene("La solución se habilita después de tu primer intento"), "Extra · antes de intentar, la solución está bloqueada");
+  r = cli("extra", "1");
+  comprobar(r.codigo === 4, "python comprobar.py extra 1 sin empezar → 4", r.salida.slice(-300));
+  ponerRegion("extra-1", ['return {"message": respuesta["content"][0], "finish_reason": respuesta["stop_reason"]}']);
+  r = cli("extra", "1");
+  comprobar(r.codigo === 1, "Extra · sin traducir stop_reason → 1");
+  await pag.esperar("!!document.querySelector('.extra .veredicto.mal')", "El Cierre muestra el resultado del extra que dio la terminal", 6000);
+  await pag.pulsar(".extra button", "Ver una solución posible");
+  await pag.esperar("!!document.querySelector('.extra .pista-solucion') && document.querySelector('.extra .pista-solucion').innerText.includes('MOTIVOS')", "Extra · tras un intento, la solución se ve");
+  ponerRegion("extra-1", solucion("extra-1"));
+  r = cli("extra", "1");
+  comprobar(r.codigo === 0, "python comprobar.py extra 1 con la solución → 0", r.salida.slice(-300));
+  await pag.esperar("!!document.querySelector('.extra .veredicto.ok')", "Extra superado, sin recargar", 6000);
+  await pag.esperar("!!document.querySelector('.aviso-exito') && document.querySelector('header').innerText.includes('3 de 3')", "El extra no cambia el progreso de W01");
+  await captura(pag, "C · Extra superado");
 
   // ==============================================================================================================
   titulo("D · Persistencia, ventana privada y reinicios");
@@ -505,7 +528,8 @@ try {
   await pag.esperar("!JSON.parse(localStorage.getItem('origami-v1') || '{}').conexion", "Borró la conexión y la navegación guardadas");
   await pag.esperar("!" + conexion("Servidor disponible"), "Sin el código, ya no está conectada");
   r = cli("estado");
-  comprobar(r.codigo === 0 && (r.salida.match(/· superado ·/g) || []).length === 3, "Los resultados de la terminal siguen intactos (python comprobar.py estado)");
+  comprobar(r.codigo === 0 && (r.salida.match(/W01\.\d .*· superado ·/g) || []).length === 3 && /Extra 1 .*opcional · superado/.test(r.salida),
+    "Los resultados de la terminal siguen intactos (python comprobar.py estado), el extra aparte");
   await pag.abrir(servidor.enlace);
   await pag.esperar(conexion("Servidor disponible") + " && document.querySelector('header').innerText.includes('3 de 3')", "Con el enlace se reconecta y recupera el progreso real de la terminal");
 
@@ -533,7 +557,7 @@ try {
   // ==============================================================================================================
   titulo("Celular (375 px): nada se desborda");
   await pag.tamano(375, 812, true);
-  for (const ruta of ["#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
+  for (const ruta of ["#/preparar", "#/preparar/1", "#/preparar/7", "#/python", "#/python/4", "#/w01", "#/w01/mapa", "#/w01/aprende/4", "#/w01/1", "#/w01/2", "#/w01/3", "#/w01/ver", "#/w01/cierre"]) {
     await pag.ir(ruta);
     await dormir(250);
     const anchos = await pag.js("({ pagina: document.documentElement.scrollWidth, vista: window.innerWidth })");

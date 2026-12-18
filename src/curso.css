@@ -498,9 +498,14 @@ details.funciona .resultado-lista { margin-top: .5rem; }
 .no-disponible { font-size: .86rem; color: var(--secundario); font-style: italic; padding: .5rem .7rem; border: 1px dashed var(--linea-fuerte); border-radius: 8px; }
 .evento-completo { margin-top: .9rem; font-size: .85rem; }
 .evento-completo summary { cursor: pointer; color: var(--secundario); }
-.experimentos { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .7rem; }
-.experimento { margin: 0; display: flex; flex-direction: column; justify-content: space-between; }
-.experimento p { font-size: .93rem; }
+.fallos { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: .9rem; }
+.fallo { display: flex; flex-direction: column; gap: .2rem; }
+.fallo h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.fallo .prediccion { margin: .6rem 0; padding: .8rem .9rem; }
+.fallo-capa { margin: 0; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--terracota); }
+.fallo-paso { margin: .3rem 0 0; }
+.fallo-estado { margin: .2rem 0 0; font-size: .88rem; color: var(--secundario); }
+.fallo-estado.hecho { color: var(--exito); font-weight: 600; }
 
 /* --- Cierre ---------------------------------------------------------------------------------------------- */
 .checklist { list-style: none; padding: 0; margin: .4rem 0 1.4rem; display: grid; gap: .4rem; }
@@ -592,6 +597,76 @@ details.funciona .resultado-lista { margin-top: .5rem; }
 .boton-peligro:hover:not(:disabled) { background: #8F1E17; border-color: #8F1E17; }
 
 /* --- Pantallas más angostas ------------------------------------------------------------------------------- */
+/* --- El recorrido del dato (D-129) --- */
+.cadena { margin: .4rem 0 .7rem; padding-left: 1.6rem; }
+.cadena li { margin: .2rem 0; }
+.capas { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .4rem; }
+.capas li { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: .8rem; padding: .6rem .8rem; background: var(--arena-suave); border: 1px solid var(--linea); border-radius: 10px; }
+.capas li:nth-child(2) { background: var(--python-suave); border-color: #B5DAD4; }
+.tramos { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .7rem; }
+.tramo { padding: .9rem 1rem; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); }
+.tramo-tuyo { border-color: #B5DAD4; box-shadow: inset 4px 0 0 var(--python); }
+.tramo-enfocado { outline: 2px solid var(--python); outline-offset: 2px; scroll-margin-top: calc(var(--barra) + .8rem); }
+.tramo-cabecera { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .3rem; }
+.tramo-cabecera h3 { margin: 0; font-size: 1.02rem; }
+.tramo-num { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--arena); font-size: .8rem; font-weight: 700; color: var(--secundario); }
+.insignia-tuya, .insignia-preparado { margin-left: auto; font-size: .75rem; font-weight: 700; padding: .12rem .55rem; border-radius: 99px; }
+.insignia-tuya { color: #fff; background: var(--python); text-decoration: none; }
+.insignia-preparado { color: var(--secundario); background: var(--arena); }
+.tramo-tipos { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; font-size: .9rem; color: var(--secundario); }
+.tabla .fila-tuya th, .tabla .fila-tuya td { background: var(--python-suave); }
+
+/* --- Los 7 niveles de cada tema y las actividades (D-127, D-135) --- */
+.niveles { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 1.1rem; padding: .55rem .8rem; background: var(--arena-suave); border: 1px solid var(--linea); border-radius: 10px; font-size: .85rem; }
+.niveles-titulo { font-weight: 700; color: var(--secundario); margin-right: .2rem; }
+.niveles ol { display: flex; flex-wrap: wrap; gap: .25rem .7rem; list-style: none; margin: 0; padding: 0; }
+.niveles li { margin: 0; }
+.nivel { margin: 0 0 1.1rem; }
+[id^="nivel-"]:focus { outline: none; }
+[id^="nivel-"] { scroll-margin-top: calc(var(--barra) + .8rem); }
+.definiciones { display: grid; gap: .45rem; margin: .4rem 0 0; }
+.definicion { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: .8rem; padding: .55rem .7rem; background: var(--tarjeta); border: 1px solid #B5DAD4; border-radius: 8px; }
+.definicion dt { font-weight: 700; }
+.definicion dd { margin: 0; }
+.tabla-trazado td, .tabla-trazado th { font-size: .88rem; }
+.tabla-trazado tbody th { white-space: nowrap; }
+.ficha { display: grid; gap: .4rem; margin: .8rem 0 0; }
+.ficha-fila { display: grid; grid-template-columns: minmax(9rem, 12rem) 1fr; gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--linea); }
+.ficha-fila dt { font-weight: 700; color: var(--python); font-size: .9rem; }
+.ficha-fila dd { margin: 0; }
+.bloque-variaciones { border-style: dashed; border-color: var(--linea-fuerte); }
+.variaciones { display: grid; gap: .8rem; }
+.variacion { padding: .8rem .9rem; background: var(--codigo-fondo); border: 1px solid var(--linea); border-radius: 10px; }
+.variacion h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.variacion-explica { margin: .6rem 0 0; font-size: .95rem; }
+.revelar { margin: .6rem 0 0; }
+.revelar > summary { cursor: pointer; font-weight: 600; color: var(--usuario); font-size: .92rem; }
+.revelar[open] > summary { margin-bottom: .5rem; }
+.ojo { margin: 1rem 0 0; padding: .8rem 1rem; background: var(--miel-suave); border: 1px solid var(--miel); border-radius: 10px; }
+.ojo-titulo { font-weight: 700; margin: 0 0 .3rem; color: var(--ambar); }
+.ojo ul { margin: 0; }
+.etiqueta-actividad { color: #fff; background: var(--modelo); }
+.bloque-actividad { border: 1.5px solid #C8B3DE; box-shadow: inset 4px 0 0 var(--modelo); }
+.bloque-actividad .prediccion { margin: .9rem 0; background: var(--tarjeta); }
+.tabla-clasificar select { font: inherit; font-size: .9rem; padding: .3rem .4rem; border: 1px solid var(--linea-fuerte); border-radius: 6px; background: #fff; color: var(--tinta); max-width: 100%; }
+.tabla-clasificar select:focus-visible { outline: 2px solid var(--modelo); outline-offset: 1px; }
+.tabla-clasificar th label { font-weight: 600; }
+.clasificar-resultado { font-size: .88rem; min-width: 12rem; }
+.clasificar-resultado .coincide { color: var(--exito); font-weight: 700; }
+.clasificar-resultado .otra { color: var(--error); font-weight: 700; }
+.etiqueta-diagnostico { color: var(--usuario); background: var(--usuario-suave); }
+.bloque-diagnostico { border: 1.5px solid #B9CDE4; }
+.bloque-diagnostico .prediccion { margin: .9rem 0; background: var(--tarjeta); }
+.lista-requisitos { margin: .3rem 0 .7rem; }
+.extra { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--linea); display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.extra > * { margin: 0; }
+.extra .panel-resultado { border: 1px solid var(--linea); border-radius: 12px; padding: .8rem 1rem; background: var(--tarjeta); }
+.extra ol { margin: 0; padding-left: 1.3rem; }
+.preguntas-lectura { display: grid; gap: .1rem; margin: .3rem 0 .6rem; }
+.preguntas-lectura details { margin: 0; padding: .45rem .2rem; border-bottom: 1px solid var(--linea); }
+.preguntas-lectura details p { margin: .35rem 0 .1rem; }
+.tabla-python tbody th { white-space: nowrap; }
+
 @media (max-width: 1320px) {
   .pagina-con-panel { grid-template-columns: minmax(0, 1fr) 19.5rem; gap: 1.6rem; }
   .marca-sub { display: none; }
@@ -620,6 +695,8 @@ details.funciona .resultado-lista { margin-top: .5rem; }
   .acciones-superiores .tamano { display: none; }
   .contenido { padding-top: 1.4rem; }
   .trio, .rejilla-2, .rejilla-conceptos, .que-por-que, .entrada-salida, .entrada-salida:has(.flecha-transformacion), .rutas, .diagrama-lados { grid-template-columns: minmax(0, 1fr); }
+  .definicion, .ficha-fila, .capas li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  .tabla-trazado tbody th { white-space: normal; }
   .flecha-transformacion { transform: rotate(90deg); }
   .lectura li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
   .flujo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
