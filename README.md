@@ -95,6 +95,15 @@ Ejecuta `python3 visualizer/server.py --unidad 02 --origen http://127.0.0.1:5173
 Las pruebas de `tests/persistencia-json.test.mjs` verifican los ejemplos, la guía y la recuperación
 de la agenda en otro proceso.
 
+### Python Persistence · Unidad 03
+
+La práctica en `#/persistencia/03/practica` usa `src/persistencia-03.zip`. Esta descarga incluye
+referencias de las unidades 01 y 02 y la plantilla de `centro/repositorio.py`. Prueba con
+`python3 comprobar.py 1` y `python3 comprobar.py 2`. Para conectar esta guía local, usa
+`python3 visualizer/server.py --unidad 03 --origen http://127.0.0.1:5173` con tu origen exacto.
+El visor y el proyecto usan el mismo turno de cuatro solicitudes. Las pruebas de
+`tests/persistencia-repositorio.test.mjs` comparan los resultados de memoria y JSON.
+
 ## 4. Pruebas
 
 ```bash

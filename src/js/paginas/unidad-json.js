@@ -215,5 +215,6 @@ function contenido(g,k){
 export const unidadJSON={
   curso:"python-persistence", titulo:"Guardar y recuperar JSON", proyecto:"Knowledge Vault", archivo:"boveda.py",
   visor, lecciones:temasJSON, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["2.1","2.2","2.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["2.1","2.2","2.3"], conectar,
+  siguiente:"#/persistencia/03/teoria", tituloSiguiente:"Unidad 03 · Diseñar el almacenamiento"
 };

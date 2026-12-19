@@ -5,7 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
-const modulosPP=["archivos","boveda"];
+const modulosPP=["archivos","boveda","repositorio"];
 const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones","terminal"];
 const perfiles = {
   foundations:{curso:"python-foundations",pref:"conexionPF"},
@@ -18,7 +18,7 @@ export function enlacePF(){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionPP:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=pedida==="02"?"02":"01";
+    const unidad=["01","02","03"].includes(pedida)?pedida:"01";
     history.replaceState(null,"",location.pathname+"#/persistencia/"+unidad+"/practica");
     return true;
   }
@@ -156,6 +156,19 @@ export function desconectado(zona,e,ds=false){
 
 const rutaDatos=zona=>(zona.dataset.curso==="python-persistence"?"#/persistencia/":"#/estructuras/")+zona.dataset.unidad.padStart(2,"0")+"/practica";
 export const panelDatos=(unidad=1)=>panelConexion(unidad,true);
+const mensajesPP={
+  "1":"✓ Misión superada. El segundo proceso recuperó las fichas desde otra carpeta.",
+  "2":"✓ Misión superada. La agenda recuperó el cambio por ID y conservó el catálogo.",
+  "3":"✓ Misión superada. Los dos turnos coinciden y la 47 sigue hecha al reabrir JSON."
+};
+const mensajesDS={
+  "1":"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.",
+  "2":"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.",
+  "3":"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.",
+  "4":"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.",
+  "5":"✓ Misión superada. Relacionaste las lecturas con el catálogo sin perder ninguna tarea.",
+  "6":"✓ Entrega verificada. Busca el ZIP indicado en tu terminal y extrae el proyecto en otra carpeta."
+};
 export async function avanceDatos(){
   const zona=document.getElementById("pf-estado");
   if(!zona)return;
@@ -175,7 +188,10 @@ export async function avanceDatos(){
     }
     for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
-      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="2"&&zona.dataset.curso==="python-persistence"?"✓ Misión superada. La agenda recuperó el cambio por ID y conservó el catálogo.":id==="1"&&zona.dataset.curso==="python-persistence"?"✓ Misión superada. El segundo proceso recuperó las fichas desde otra carpeta.":id==="6"?"✓ Entrega verificada. Busca el ZIP indicado en tu terminal y extrae el proyecto en otra carpeta.":id==="5"?"✓ Misión superada. Relacionaste las lecturas con el catálogo sin perder ninguna tarea.":id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      const mensajes=zona.dataset.curso==="python-persistence"?mensajesPP:mensajesDS;
+      const mensaje=(!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":
+        !d.ok?d.pendientes.join(" "):mensajes[id]??"✓ Superado");
+      poner(r,mensaje);
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
     }

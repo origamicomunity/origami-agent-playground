@@ -655,7 +655,8 @@
       "entrada": "#/persistencia/01/teoria",
       "rutas": [
         "#/persistencia/01",
-        "#/persistencia/02"
+        "#/persistencia/02",
+        "#/persistencia/03"
       ],
       "tarjeta": {
         "orden": 1.875,
@@ -673,7 +674,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
-      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda un informe y recupera las tareas y sus talleres desde JSON. Más adelante llevarás esos datos a SQLite.",
+      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda un informe, recupera tus tareas y talleres con JSON y ensaya cambios en memoria antes de aplicarlos al archivo.",
       "etapas": [
         {
           "id": "01",
@@ -688,7 +689,7 @@
         {
           "id": "03",
           "titulo": "Diseñar el almacenamiento",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "04",

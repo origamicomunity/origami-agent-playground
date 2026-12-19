@@ -1,4 +1,5 @@
 import { leerPuente } from "../puente.js";
+import { resultadoTurno } from "./unidad-repositorio.js";
 import { resultadoJSON } from "./unidad-json.js";
 import { proyectoPython } from "./proyecto-python.js";
 // La portada (#/): lo primero que se ve, antes de cualquier curso. Y la página de cada curso (#/cursos/<id>).
@@ -490,12 +491,16 @@ function fichaPersistencia(curso){
     descripcion:"Guarda las tareas y los talleres en JSON. Vuelve a abrir la agenda y completa una tarea por ID.",
     ejemplo:"La 49 ya estaba hecha. Completas la 63 y compruebas desde otra terminal que se conservan los cuatro talleres.",
     terminal:resultadoJSON};
-  return fichaProyecto(curso,[unidad,segunda],leerPrefs().ppRuta,{
+  const tercera={id:"03",titulo:curso.etapas[2].titulo,base:"#/persistencia/03/",
+    descripcion:"Crea un repositorio de tareas. Ensaya un turno en memoria y aplícalo a JSON con las mismas operaciones.",
+    ejemplo:"Procesas cuatro pedidos. Solo el primero cambia una tarea. Al reabrir el archivo, la 47 sigue hecha.",
+    terminal:resultadoTurno};
+  return fichaProyecto(curso,[unidad,segunda,tercera],leerPrefs().ppRuta,{
     numero:"03", requisito:"Data Structures o una agenda con operaciones por ID",
     preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
     anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
-    cierre:"En la unidad 02 recuperas una agenda editable. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
-    enlaceFinal:segunda.base+"practica/4", accionFinal:"Ver la misión de la unidad 02 →"
+    cierre:"En la unidad 03 separas las operaciones de la agenda de su almacenamiento. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
+    enlaceFinal:tercera.base+"practica/4", accionFinal:"Ver la misión de la unidad 03 →"
   });
 }
 
