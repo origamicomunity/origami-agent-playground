@@ -112,6 +112,15 @@ y los cuatro bloques de `centro/sqlite_agenda.py`. El servidor se inicia con
 El visor simula las uniones de las pendientes 72 y 81. Las pruebas de `tests/persistencia-sqlite.test.mjs`
 comparan su salida con SQLite, el turno de la unidad 03 y el informe al reabrir el archivo.
 
+### Python Persistence · Unidad 05
+
+La práctica en `#/persistencia/05/practica` usa `src/persistencia-05.zip` y `centro/migracion.py`.
+La descarga incluye las referencias de la 01 a la 04. Inicia la conexión con
+`python3 visualizer/server.py --unidad 05 --origen http://127.0.0.1:5173` usando el origen exacto de la guía.
+El visor simula las altas provisionales, la reversión y el reintento sobre una copia del turno anterior.
+`tests/persistencia-migracion.test.mjs` contrasta las salidas con la terminal, comprueba que la base original
+se conserve y repite la importación desde otra carpeta.
+
 ## 4. Pruebas
 
 ```bash

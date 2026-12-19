@@ -344,3 +344,38 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .pp-sql .pp-consulta,.pp-conteo {font-size:.72rem}
   .pp-diagrama {grid-template-columns:minmax(0,1fr) 10% minmax(0,1fr)}
 }
+
+/* Persistence 05 · filas del lote frente al estado confirmado de SQLite. */
+.pp-migracion {margin:1.2rem 0;border-radius:14px;border:1px solid #394852;padding:clamp(.8rem,2.4vw,1.35rem);color:#e4edf6;background:radial-gradient(ellipse at 17% -10%,#1c3042,transparent 50%),#111417}
+.pp-balances {display:grid;grid-template-columns:1.25fr 1fr;gap:1rem}
+.pp-balances div+div {border-left:1px solid #405265;padding-left:1.2rem}
+.pp-balances small,.pp-fuente,.pp-errores,.pp-lote small,.pp-lote b,.pp-nota-lote strong {font:500 .83rem/1.45 var(--mono)}
+.pp-balances small,.pp-fuente {display:block;color:#b2c3d2}
+.pp-balances strong {display:block;font-size:clamp(.94rem,2.8vw,1.22rem);line-height:1.4;padding-top:.25rem}
+.pp-balances div+div strong,.pp-nota-lote strong,.pp-lote [data-estado=provisional] small {color:#8ec7ff}
+.pp-migracion .pp-fuente {display:flex;align-items:center;justify-content:space-between;margin:1.3rem 0 .45rem}
+.pp-migracion .pp-fuente code {background:none;color:var(--tinta);padding:0;font:inherit}
+.u-print .pp-lote {list-style:none;margin:0;padding:0;border-radius:10px;overflow:hidden;border:1px solid #35414a}
+.u-print .pp-lote li {margin:0;padding:.5rem .8rem;display:grid;align-items:center;grid-template-columns:3.6rem 1fr auto;gap:.5rem;background:#1b2026;font-size:.99rem;line-height:1.5}
+.pp-lote li+li {border-top:1px solid #303942}
+.pp-lote b {color:#c2d7eb}
+.pp-lote small,.pp-errores {color:#acbac6}
+.pp-lote [data-estado=siguiente] {box-shadow:inset 3px 0 #58a6f7}
+.u-print .pp-lote [data-estado=provisional] {background:#162b40}
+.u-print .pp-lote [data-estado=conflicto] {background:#362629}
+.pp-lote [data-estado=conflicto] small,.pp-nota-lote[data-fase=fallo] strong {color:#ffaea7}
+.pp-lote [data-estado=revertida] :is(b,span) {text-decoration:line-through;color:#b3bec8}
+.pp-lote [data-estado=guardada] small,.pp-nota-lote[data-fase=fin] strong {color:#8bdfbf}
+.pp-controles {display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.pp-controles button {border-radius:8px;padding:.55rem .85rem;cursor:pointer;font:inherit;font-size:.93rem;font-weight:500;line-height:1.4;color:#dce6ef;background:#20262b;border:1px solid #46525f}
+.pp-controles button:first-child {background:#163250;color:#e2f2ff;border-color:#5faafa}
+.pp-controles button:hover,.pp-controles button:focus-visible {outline:2px solid #99caff;outline-offset:2px}
+.pp-nota-lote {display:grid;gap:.35rem;line-height:1.55;font-size:.97rem}
+.pp-errores {overflow-wrap:anywhere;margin-top:1rem;border-top:1px solid #35414a;padding-top:.7rem}
+@media(max-width:580px){
+  .pp-balances {gap:.55rem}
+  .pp-balances div+div {padding-left:.65rem}
+  .pp-balances small,.pp-lote small,.pp-lote b,.pp-fuente,.pp-errores {font-size:clamp(.64rem,2.75vw,.79rem)}
+  .u-print .pp-lote li {grid-template-columns:2rem minmax(0,1fr) auto;gap:.3rem;padding:.48rem .45rem;font-size:.85rem}
+  .pp-controles button {padding:.45rem .55rem;font-size:.8rem}
+}

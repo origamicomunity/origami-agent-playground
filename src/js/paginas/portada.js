@@ -1,4 +1,5 @@
 import { leerPuente } from "../puente.js";
+import { resultadoMigracion } from "./unidad-migracion.js";
 import { resultadoSQL } from "./unidad-sqlite.js";
 import { resultadoTurno } from "./unidad-repositorio.js";
 import { resultadoJSON } from "./unidad-json.js";
@@ -500,12 +501,16 @@ function fichaPersistencia(curso){
     descripcion:"Relaciona las tareas con sus talleres en SQLite. Consulta las pendientes sin perder las que aún no tienen taller.",
     ejemplo:"Dos tareas se llaman Revisar diseño. La consulta conserva la 72 sin taller y muestra el nombre del taller de la 81.",
     terminal:resultadoSQL};
-  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta],leerPrefs().ppRuta,{
+  const quinta={id:"05",titulo:curso.etapas[4].titulo,base:"#/persistencia/05/",
+    descripcion:"Importa tres tareas desde JSON. Revierte el lote si hay un conflicto y repite la importación sin duplicar registros.",
+    ejemplo:"La tarea 81 ya existía. Al corregir el ID, la agenda pasa de cinco a ocho tareas. El segundo intento con el mismo archivo añade cero filas.",
+    terminal:resultadoMigracion};
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta,quinta],leerPrefs().ppRuta,{
     numero:"03", requisito:"Data Structures o una agenda con operaciones por ID",
     preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
     anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
-    cierre:"En la unidad 04 usas el repositorio para completar una tarea en SQLite y comprobar qué queda pendiente al reabrir. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
-    enlaceFinal:cuarta.base+"practica/4", accionFinal:"Ver la misión de la unidad 04 →"
+    cierre:"En la unidad 05 recuperas la agenda después de una importación fallida. En la entrega final demostrarás con pruebas que la agenda conserva sus datos al cerrar, reabrir y repetir la migración.",
+    enlaceFinal:quinta.base+"practica/4", accionFinal:"Ver la misión de la unidad 05 →"
   });
 }
 

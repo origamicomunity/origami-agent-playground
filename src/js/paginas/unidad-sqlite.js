@@ -225,5 +225,6 @@ function contenido(g,k){
 export const unidadSQLite={
   curso:"python-persistence", titulo:"SQLite y relaciones", proyecto:"Knowledge Vault", archivo:"sqlite_agenda.py",
   visor, lecciones:temasSQLite, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["4.1","4.2","4.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["4.1","4.2","4.3"], conectar,
+  siguiente:"#/persistencia/05/teoria", tituloSiguiente:"Unidad 05 · Migración y recuperación"
 };
