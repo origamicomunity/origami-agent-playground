@@ -74,6 +74,18 @@ Abre el enlace que imprime, o pega su código en «Prepara tu entorno → 7». `
 
 `npm run dev` hace el build y sirve en un paso (usa `ORIGAMI_REPO_URL` si está exportada).
 
+### Python Persistence · Unidad 01
+
+Abre `#/cursos/python-persistence` desde el curso 04 del mapa. En `#/persistencia/01/practica`
+descarga `src/persistencia-01.zip`, la base de `origami-python-persistence`, y extráela en una carpeta nueva.
+El estudiante puede continuar su entrega de Data Structures o usar la agenda incluida.
+
+Desde la carpeta extraída ejecuta `python3 comprobar.py entorno`. Para ver el código y los resultados
+en la guía, inicia `python3 visualizer/server.py --origen http://127.0.0.1:5173` con el origen exacto
+del frontend local. Abre el enlace que imprime. La conexión usa el puerto 8795 y es independiente
+de los otros cursos. En otra terminal ejecuta `python3 comprobar.py 1.1` después de editar `centro/archivos.py`.
+Las pruebas de `tests/persistencia.test.mjs` verifican la unidad y el ZIP en una carpeta temporal.
+
 ## 4. Pruebas
 
 ```bash

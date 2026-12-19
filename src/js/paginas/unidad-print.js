@@ -207,18 +207,19 @@ function contenido(g,k){
 
 export function unidadPrint(g,k,u=1,ds=null){
   const curso=ds??cursos[u]??null;
+  const persistencia=ds?.curso==="python-persistence";
   const siguiente=u===6?"Python Foundations II":["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Unidad 10 · Validación y errores","Unidad 11 · Calidad y módulos","Unidad 12 · Entrega final","Volver al curso"][u];
   const destino=u===6||u===12?"#/cursos/python-foundations-ii":"#/foundations/"+String(u+1).padStart(2,"0")+"/teoria";
   const id=String(u).padStart(2,"0");
-  const enlace=(h,i=0)=>(ds?"#/estructuras/":"#/foundations/")+id+"/"+base[h]+(i?"/"+i:"");
+  const enlace=(h,i=0)=>(persistencia?"#/persistencia/":ds?"#/estructuras/":"#/foundations/")+id+"/"+base[h]+(i?"/"+i:"");
   const titulos=curso?.lecciones.map(l=>l.titulo);
   const secciones=curso?[
     ["Mapa de teoría",...titulos,ds?ds.visor:u===12?"Visor de la entrega":u===11?"Visor de módulos":u===10?"Visor de errores":u===9?"Visor de funciones":u===8?"Visor de bucles":u===7?"Visor de decisiones":u===6?"Visor de entrada":u===5?"Visor de expresiones":u===4?"Visor de conversiones":u===3?"Visor de variables":"Visor de formato","Glosario"],
     ["Continuar el proyecto",...curso.retos,ds?ds.mision:u>=4?curso.mision:u===3?"Misión final · Cambia de equipo":"Entrega completa",...titulos,"Desafío de transferencia"],
     ["Diagnóstico y repaso",...titulos,"Predicciones","Evaluación final"]
   ]:nombres;
-  const ficha=ds?"#/cursos/python-data-structures":u<=6?"#/cursos/python-foundations":"#/cursos/python-foundations-ii";
-  const nombreCurso=ds?"Python Data Structures":u<=6?"Python Foundations I":"Python Foundations II";
+  const ficha=persistencia?"#/cursos/python-persistence":ds?"#/cursos/python-data-structures":u<=6?"#/cursos/python-foundations":"#/cursos/python-foundations-ii";
+  const nombreCurso=persistencia?"Python Persistence":ds?"Python Data Structures":u<=6?"Python Foundations I":"Python Foundations II";
   const lista=secciones[g];
   const movil=window.matchMedia("(max-width:860px)").matches;
   const temas=el("button",{class:"pf-temas",type:"button","aria-expanded":"false","aria-controls":"indice-unidad"},"Temas de la unidad "+id);
@@ -243,15 +244,15 @@ export function unidadPrint(g,k,u=1,ds=null){
   }
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
     el("a",{class:"item-nav pf-volver",href:ficha},
-      el("img",{src:ds?"/cursos/origami-pez.webp":u<=6?"/cursos/origami-barco.webp":"/cursos/origami-avion.webp",alt:"",width:228,height:104}),
+      persistencia?el("span",{class:"pp-tortuga","aria-hidden":"true"}):el("img",{src:ds?"/cursos/origami-pez.webp":u<=6?"/cursos/origami-barco.webp":"/cursos/origami-avion.webp",alt:"",width:228,height:104}),
       el("span",null,"← "+nombreCurso)),
     el("p",{class:"pf-unidad"},ds?"Unidad "+id+" · "+ds.titulo:u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
     ds?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver misión final →"):u===6?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega de Foundations I →"):u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
     el("p",{class:"antetitulo"}, "Unidad "+id+"   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio "+id+"."+(k-4):"")),
-    cabecera(ds?"Smart Task Manager":"Python Command Center",lista[k]),
-    g===1?el("div",{id:"pf-estado","data-unidad":u,"aria-live":"polite"},"Buscando servidor…"):null,
+    cabecera(ds?.proyecto??(ds?"Smart Task Manager":"Python Command Center"),lista[k]),
+    g===1?el("div",{id:"pf-estado","data-unidad":u,"data-curso":ds?.curso,"aria-live":"polite"},"Buscando servidor…"):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,nombreCurso],
       (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,ds.tituloSiguiente]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));

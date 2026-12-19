@@ -18,6 +18,7 @@ function rutaDeCurso(curso, ruta) {
 
 function continuarCurso(curso) {
   const prefs = leerPrefs();
+  if(curso.id==="python-persistence"&&rutaDeCurso(curso,prefs.ppRuta)&&paginaDe(prefs.ppRuta))return {ruta:prefs.ppRuta,titulo:prefs.ppTitulo};
   if(curso.id==="python-data-structures"&&rutaDeCurso(curso,prefs.dsRuta)&&paginaDe(prefs.dsRuta))return {ruta:prefs.dsRuta,titulo:prefs.dsTitulo};
   const propia=prefs.pfCursos?.[curso.id];
   if(curso.parte && rutaDeCurso(curso,propia?.ruta) && paginaDe(propia.ruta))return propia;
@@ -345,6 +346,7 @@ export function paginaCurso(id) {
   const P = estado.cursos.portada;
   const T = P.pagina_curso;
   const curso = estado.cursos.cursos.find((c) => c.id === id);
+  if(curso?.id==="python-persistence")return fichaPersistencia(curso);
   if(curso?.id==="python-data-structures")return fichaDatos(curso);
   const disponible = curso.estado === "disponible";
   const python = Boolean(curso.parte);
@@ -468,31 +470,60 @@ function fichaDatos(curso){
     descripcion:"Añade la agenda al menú de tu terminal. Completa una lectura por ID, filtra por taller y entrega la aplicación con pruebas.",
     ejemplo:"La 49 y la 63 comparten título. Solo completas la 49. Al volver al menú y entrar de nuevo, la 63 sigue pendiente.",
     terminal:"6. Agenda\nCompletar #49: completada\n#63 | Leer notas | T02 · Agentes | alta\n#47 | Leer guía | T03 · Datos | media\nFahrenheit: 77.0\nAcciones: 3\nÚltima: Agenda"};
-  const ruta=leerPrefs().dsRuta;
-  const unidades=[unidad,segunda,tercera,cuarta,quinta,sexta];
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta,quinta,sexta],leerPrefs().dsRuta,{
+    numero:"02", requisito:"Foundations II o experiencia equivalente",
+    preparacion:"Necesitas manejar listas, módulos y funciones que devuelven valores. La descarga incluye la terminal anterior. Si ya tienes tu propia entrega, úsala sobre una copia.",
+    anterior:"Foundations II", enlaceAnterior:"#/foundations/12/practica/4",
+    cierre:"Comprueba las seis unidades y extrae tu aplicación en otra carpeta. El ZIP incluye la terminal, la colección de ejemplo, las pruebas y una guía para ejecutarla.",
+    enlaceFinal:sexta.base+"practica/4", accionFinal:"Ver ensayo y entrega →",
+    continuar:"#/cursos/python-persistence"
+  });
+}
+
+function fichaPersistencia(curso){
+  const unidad={id:"01",titulo:curso.etapas[0].titulo,base:"#/persistencia/01/",proyecto:"Knowledge Vault",
+    descripcion:"Escribe las fichas en datos/agenda.txt. Cierra el programa y lee el informe desde otra carpeta.",
+    ejemplo:"La agenda del segundo turno reemplaza a la primera. El ID distingue dos tareas con el mismo título.",
+    terminal:"Informe guardado · 2 tareas.\n#81 | Revisar diseño | media | Pendiente | T03\n#72 | Revisar diseño | alta | Hecha | Sin taller"};
+  return fichaProyecto(curso,[unidad],leerPrefs().ppRuta,{
+    numero:"03", requisito:"Data Structures o una agenda con operaciones por ID",
+    preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
+    anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
+    cierre:"En la unidad 01 conservas un informe de texto. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
+    enlaceFinal:unidad.base+"practica/4", accionFinal:"Ver la misión de la unidad 01 →"
+  });
+}
+
+function fichaProyecto(curso,unidades,ruta,info){
+  const base=unidades[0].base;
+  const nombre=unidades[0].proyecto;
+  const portada=curso.id==="python-persistence"
+    ? el("div",{class:"pf-portada pp-tortuga",role:"img","aria-label":curso.imagen.alt})
+    : el("img",{class:"pf-portada",src:curso.imagen.src,alt:curso.imagen.alt,width:curso.imagen.ancho,height:curso.imagen.alto});
   const practicaActual=(unidades.find(u=>ruta?.startsWith(u.base))?.base||base)+"practica";
   const {lista,proyecto}=recorridoPython(unidades,curso.etapas,ruta);
   const titulo=el("h2",{id:"titulo-etapas",tabindex:-1},"Tu recorrido");
   navPortada(el("a",{href:"#/"},"← Todos los cursos"),el("button",{type:"button",onclick:irA(titulo)},"Recorrido"),el("a",{href:practicaActual},"Conectar proyecto →"));
-  const avance=el("p",{class:"nota-taller"},"Python 3.11+ · Foundations II o experiencia equivalente");
+  const avance=el("p",{class:"nota-taller"},"Python 3.11+ · "+info.requisito);
   const nodo=el("div",{class:"portada pagina-curso ficha-python"},
     el("section",{class:"portada-seccion portada-hero"},el("div",{class:"ficha-curso"},el("div",{class:"pf-hero"},
-      el("div",null,el("p",{class:"rotulo"},"Curso 03 / Intermedio"),el("h1",null,"Python ",el("span",{class:"acento-agente"},"Data Structures")),
+      el("div",null,el("p",{class:"rotulo"},curso.numero+" / "+curso.tarjeta.nivel),el("h1",null,"Python ",el("span",{class:"acento-agente"},curso.titulo.replace(/^Python /,""))),
       el("p",{class:"portada-lead"},curso.resumen),
       accesoCurso(curso,{inicio:"Empezar la unidad 01",junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(titulo)},"Ver recorrido ↓")}),
-      el("div",{class:"pf-paso"},el("strong",null,"Proyecto 02 · Smart Task Manager"),el("a",{href:practicaActual},"Traer mi entrega o descargar la base →")),avance),
-      el("img",{class:"pf-portada",src:curso.imagen.src,alt:curso.imagen.alt,width:1440,height:655})))),
+      el("div",{class:"pf-paso"},el("strong",null,"Proyecto "+info.numero+" · "+nombre),el("a",{href:practicaActual},"Traer mi entrega o descargar la base →")),avance),
+      portada))),
     el("section",{class:"portada-seccion recorrido-taller"},el("div",{class:"pf-programa"},
       el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},unidades.length+" de "+curso.etapas.length+" unidades disponibles")),
       el("div",{class:"curso-proyecto"},lista,proyecto))),
     el("section",{class:"portada-seccion recursos-taller"},el("h2",null,"Material del curso"),
       el("details",{class:"recurso-taller"},el("summary",null,"Antes de empezar"),el("div",{class:"detalle-taller"},
-        el("p",null,"Necesitas manejar listas, módulos y funciones que devuelven valores. La descarga incluye la terminal anterior. Si ya tienes tu propia entrega, úsala sobre una copia."),
-        el("a",{href:"#/foundations/12/practica/4"},"Revisar la entrega de Foundations II →"))),
+        el("p",null,info.preparacion),
+        el("a",{href:info.enlaceAnterior},"Revisar la entrega de "+info.anterior+" →"))),
       el("details",{class:"recurso-taller"},el("summary",null,"Archivos y prácticas"),el("div",{class:"detalle-taller"},el("p",null,"Cada unidad incluye ocho microlecciones, un visor, tres retos, una misión, ocho laboratorios y un desafío de transferencia. Comprueba cada cambio en tu terminal."),
         el("a",{href:practicaActual},"Preparar el proyecto →"))),
-      el("details",{class:"recurso-taller"},el("summary",null,"Entrega final · Smart Task Manager"),el("div",{class:"detalle-taller"},
-        el("p",null,"Comprueba las seis unidades y extrae tu aplicación en otra carpeta. El ZIP incluye la terminal, la colección de ejemplo, las pruebas y una guía para ejecutarla."),
-        el("a",{href:sexta.base+"practica/4"},"Ver ensayo y entrega →")))),piePortada());
+      el("details",{class:"recurso-taller"},el("summary",null,"Entrega final · "+nombre),el("div",{class:"detalle-taller"},
+        el("p",null,info.cierre),
+        el("a",{href:info.enlaceFinal},info.accionFinal),
+        info.continuar?el("p",null,el("a",{href:info.continuar},"Continuar con mi agenda en Python Persistence →")):null))),piePortada());
   return {titulo:curso.titulo,nodo};
 }

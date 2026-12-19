@@ -646,6 +646,65 @@
           "estado": "disponible"
         }
       ]
+    },
+    {
+      "id": "python-persistence",
+      "numero": "Curso 04",
+      "titulo": "Python Persistence",
+      "estado": "disponible",
+      "entrada": "#/persistencia/01/teoria",
+      "rutas": [
+        "#/persistencia/01"
+      ],
+      "tarjeta": {
+        "orden": 1.875,
+        "titulo": "Python Persistence",
+        "nivel": "Intermedio",
+        "tema": "Python",
+        "accion": "Explorar la persistencia",
+        "resumen": "Conserva tu agenda entre sesiones y comprueba qué recuperas al volver a abrirla.",
+        "src": "/cursos/coleccion.webp",
+        "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
+      },
+      "imagen": {
+        "ancho": 1536,
+        "alto": 1024,
+        "src": "/cursos/coleccion.webp",
+        "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
+      },
+      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Empieza por guardar un informe y leerlo desde otra carpeta. Después recuperarás tareas editables con JSON y SQLite.",
+      "etapas": [
+        {
+          "id": "01",
+          "titulo": "Archivos y rutas",
+          "estado": "disponible"
+        },
+        {
+          "id": "02",
+          "titulo": "Guardar y recuperar JSON",
+          "estado": "proximamente"
+        },
+        {
+          "id": "03",
+          "titulo": "Diseñar el almacenamiento",
+          "estado": "proximamente"
+        },
+        {
+          "id": "04",
+          "titulo": "SQLite y relaciones",
+          "estado": "proximamente"
+        },
+        {
+          "id": "05",
+          "titulo": "Migración y recuperación",
+          "estado": "proximamente"
+        },
+        {
+          "id": "06",
+          "titulo": "Pruebas de persistencia",
+          "estado": "proximamente"
+        }
+      ]
     }
   ]
 }

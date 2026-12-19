@@ -6,8 +6,19 @@ import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
 const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones","terminal"];
+const perfiles = {
+  foundations:{curso:"python-foundations",pref:"conexionPF"},
+  estructuras:{curso:"python-data-structures",pref:"conexionDS"},
+  persistencia:{curso:"python-persistence",pref:"conexionPP"}
+};
 export function enlacePF(){
   const nombre=new URLSearchParams(location.search).get("curso");
+  if(nombre==="persistencia"){
+    const c=leerCodigo(location.hash);
+    if(c)guardarPrefs({conexionPP:c});
+    history.replaceState(null,"",location.pathname+"#/persistencia/01/practica");
+    return true;
+  }
   if(nombre==="estructuras"){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionDS:c});
@@ -42,7 +53,8 @@ async function verificar(c,curso="python-foundations"){
 }
 const fallo=e=>e.name==="Error"?e.message:"Servidor sin respuesta. Inicia visualizer/server.py y deja la terminal abierta.";
 export function panelConexion(unidad=1,ds=false){
-  const curso=ds?"python-data-structures":"python-foundations",pref=ds?"conexionDS":"conexionPF";
+  const pp=ds==="persistencia";
+  const {curso,pref}=perfiles[pp?"persistencia":ds?"estructuras":"foundations"];
   const campo=el("input",{type:"password",placeholder:"Puerto y código, o enlace completo","aria-label":"Código de conexión",autocomplete:"off"});
   const aviso=el("p",{role:"status",class:"nota"});
   const boton=el("button",{type:"button",class:"boton-suave",onclick:async()=>{
@@ -70,13 +82,17 @@ export function panelConexion(unidad=1,ds=false){
       comando(servidor),
       el("details",null,el("summary",null,"¿Aparece «Puerto ocupado»?"),
         el("p",null,"Si el servidor de este proyecto ya está abierto, usa su enlace privado. Si estás trabajando con otra copia, inicia la nueva en otro puerto."),
-        comando(servidor+(ds?" --puerto 8794":" --puerto 8772"))),
+        comando(servidor+(pp?" --puerto 8796":ds?" --puerto 8794":" --puerto 8772"))),
       el("p",null,"Abre el enlace privado que imprime el servidor o pega aquí el código completo y pulsa Conectar. Cuando veas «Conectado», continúa. El navegador recordará la conexión. No compartas el enlace ni el código."),
       el("div",{class:"u-tools"},campo,boton),aviso,
       leerPrefs()[pref]?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({[pref]:null});location.reload();}},"Olvidar conexión en este navegador"):null),
     bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
+  if(pp)return [panel[2],
+    bloque("prueba","04 · Terminal 2","Trabaja en persistencia-01",
+      el("p",null,"Deja el servidor abierto. Abre una segunda terminal en la raíz del proyecto. Edita centro/archivos.py y guarda cada cambio antes de comprobarlo."),
+      el("a",{class:"chip-python",href:"#/persistencia/01/practica/1"},"Empezar el reto 1.1 →"))];
   if(ds&&unidad>1)return [panel[2],
     bloque("prueba","04 · Terminal 2","Trabaja en la misma carpeta",
       el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/"+modulosDS[unidad-1]+".py."),
@@ -90,9 +106,10 @@ export function panelConexion(unidad=1,ds=false){
 }
 
 export async function leerPuente(zona,ds=false){
-  const c=leerPrefs()[ds?"conexionDS":"conexionPF"];
+  const {curso,pref}=perfiles[zona.dataset.curso==="python-persistence"?"persistencia":ds?"estructuras":"foundations"];
+  const c=leerPrefs()[pref];
   if(!c)throw Error("Sin conectar");
-  await verificar(c,ds?"python-data-structures":"python-foundations");
+  await verificar(c,curso);
   if(ds&&Number(zona.dataset.unidad)>1&&zona.dataset.servidor!==String(c.puerto)){
     const catalogo=await get(c,"curso/retos");
     if(!catalogo.archivos?.[modulosDS[Number(zona.dataset.unidad)-1]])throw Error("Este servidor no incluye la unidad "+zona.dataset.unidad.padStart(2,"0")+". Abre la carpeta actualizada y reinicia el servidor.");
@@ -133,7 +150,7 @@ export function desconectado(zona,e,ds=false){
   if(caja){delete caja.dataset.copia;caja.textContent="Conecta tu servidor para ver el código guardado.";}
 }
 
-const rutaDatos=zona=>"#/estructuras/"+zona.dataset.unidad.padStart(2,"0")+"/practica";
+const rutaDatos=zona=>(zona.dataset.curso==="python-persistence"?"#/persistencia/":"#/estructuras/")+zona.dataset.unidad.padStart(2,"0")+"/practica";
 export const panelDatos=(unidad=1)=>panelConexion(unidad,true);
 export async function avanceDatos(){
   const zona=document.getElementById("pf-estado");
@@ -154,7 +171,7 @@ export async function avanceDatos(){
     }
     for(const r of document.querySelectorAll("[data-prueba],[data-lab]")){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
-      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="6"?"✓ Entrega verificada. Busca el ZIP indicado en tu terminal y extrae el proyecto en otra carpeta.":id==="5"?"✓ Misión superada. Relacionaste las lecturas con el catálogo sin perder ninguna tarea.":id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
+      poner(r,!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":!d.ok?d.pendientes.join(" "):id==="1"&&zona.dataset.curso==="python-persistence"?"✓ Misión superada. El segundo proceso recuperó las fichas desde otra carpeta.":id==="6"?"✓ Entrega verificada. Busca el ZIP indicado en tu terminal y extrae el proyecto en otra carpeta.":id==="5"?"✓ Misión superada. Relacionaste las lecturas con el catálogo sin perder ninguna tarea.":id==="4"?"✓ Misión superada. Ordenaste las pendientes y verificaste las consultas por ID.":id==="3"?"✓ Misión superada. La agenda responde por ID y conserva la versión inicial.":id==="2"?"✓ Misión superada. Conservaste la primera versión y detectaste la coincidencia.":id==="1"?"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.":"✓ Superado");
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
     }

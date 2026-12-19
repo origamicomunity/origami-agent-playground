@@ -141,7 +141,8 @@ test("el mapa incluye cada curso publicado una sola vez y conserva el workshop p
 test("la disponibilidad la determina el catálogo, no una posición fija del mapa", () => {
   const plan=CURSOS.portada.cursos;
   const cuarto={...CURSOS.cursos[1],id:plan.recorrido[3].id,titulo:"Nuevo curso",estado:"proximamente"};
-  const progreso=()=>recorridoFormacion(plan,[...CURSOS.cursos,cuarto])[3];
+  const otros=CURSOS.cursos.filter(c=>c.id!==cuarto.id);
+  const progreso=()=>recorridoFormacion(plan,[...otros,cuarto])[3];
   assert.equal(progreso().disponible,false);
   cuarto.estado="disponible";
   assert.equal(progreso().disponible,true);

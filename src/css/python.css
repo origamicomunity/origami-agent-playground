@@ -253,3 +253,15 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .ds-operaciones {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:1rem 0}
 .ds-operaciones .ds-filtros {display:grid;gap:.55rem;margin:0;min-width:0}
 .ds-operaciones .u-tools {margin:0}
+
+/* Curso 04 · Reutiliza la tortuga de la primera fila del mapa. */
+.pp-tortuga {
+  display:block; aspect-ratio:284/216; border-radius:10px;
+  background:#575c62 url(/cursos/coleccion.webp) 73.4824% 25.37% / 540.845% auto no-repeat;
+}
+.ficha-curso .pf-portada.pp-tortuga {max-width:29rem;justify-self:center;border-radius:16px}
+.pp-rutas article {overflow-wrap:anywhere}
+.pp-rutas article:nth-child(2) {background:linear-gradient(125deg,#142c2b,#131a1c);border-color:#265955}
+.pp-rutas article:nth-child(2) small {color:#79e2c2}
+@media(max-width:860px){.u-indice .pf-volver .pp-tortuga {display:none}}
+@media(max-width:720px){.ficha-curso .pf-portada.pp-tortuga {max-width:21rem}}
