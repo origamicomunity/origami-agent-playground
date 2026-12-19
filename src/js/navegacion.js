@@ -1,4 +1,5 @@
 import { unidadPrint } from "./paginas/unidad-print.js";
+import { unidadSQLite } from "./paginas/unidad-sqlite.js";
 import { unidadRepositorio } from "./paginas/unidad-repositorio.js";
 import { unidadJSON } from "./paginas/unidad-json.js";
 import { unidadArchivos } from "./paginas/unidad-archivos.js";
@@ -32,11 +33,11 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
-  const ds=hash.match(/^#\/(?:estructuras\/(0[1-6])|persistencia\/(0[1-3]))\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  const ds=hash.match(/^#\/(?:estructuras\/(0[1-6])|persistencia\/(0[1-4]))\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(ds){
     const g=["teoria","practica","repaso"].indexOf(ds[3]),k=Number(ds[4]||0);
     const u=Number(ds[1]||ds[2]);
-    const tema=ds[2]?[unidadArchivos,unidadJSON,unidadRepositorio][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
+    const tema=ds[2]?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
     if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,u,tema);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);

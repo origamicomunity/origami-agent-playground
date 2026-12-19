@@ -308,3 +308,39 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .pp-ramas :is(small,span) {font-size:.72rem}
   .pp-origen code {font-size:.7rem}
 }
+
+/* Persistence 04 · la fila libre queda visible aun cuando la consulta la excluye. */
+.pp-sql {margin:1.25rem 0;border:1px solid #384550;border-radius:14px;padding:clamp(.75rem,3vw,1.4rem);background:radial-gradient(ellipse at 50% 0,#1b2935,transparent 66%),#111417}
+.pp-diagrama {display:grid;grid-template-columns:1fr minmax(2.2rem,14%) 1fr;align-items:end;isolation:isolate}
+.pp-tabla {min-width:0;border-radius:10px;box-shadow:0 0 0 1px #42505c;background:#171c21}
+.pp-tabla>strong {display:block;padding:.8rem 1rem;font:600 1rem/1.3 var(--mono);color:#ecf5ff}
+.pp-campos,.pp-registro {display:flex;justify-content:space-between;align-items:center;padding:0 1rem;font:500 .9rem/1.3 var(--mono)}
+.pp-campos {background:#222c35;color:#b6c4d2;height:2rem;font-size:.78rem}
+.pp-registro {height:3rem;border-top:1px solid #323e49;color:#ebf2fa}
+.pp-sql .pp-registro code,.pp-sql .pp-consulta strong {background:none;color:#82c0ff;padding:0;font-weight:600}
+.pp-registro[data-libre=true] code {color:#c1c9d3;font-weight:400}
+.pp-enlaces {display:grid;grid-template-rows:repeat(2,3rem);align-items:center}
+.pp-vinculo {position:relative;border-top:2px solid #58a6f7}
+.pp-vinculo::before,.pp-vinculo::after {position:absolute;content:"";width:6px;height:6px;top:-4px;background:#83c1ff;border-radius:50%;box-shadow:0 0 9px #3f9aff88}
+.pp-vinculo::before {left:-3px}
+.pp-vinculo::after {right:-3px}
+.pp-vinculo[data-libre=true] {border-top:1px dashed #7a8793;width:48%}
+.pp-vinculo[data-libre=true]::before {background:#98a4b0;box-shadow:none}
+.pp-vinculo[data-libre=true]::after {background:transparent;border:1px solid #98a4b0;box-shadow:none}
+.pp-modos {display:flex;justify-content:center;margin:1.4rem auto 1rem}
+.pp-modos button {border:1px solid #46525f;border-radius:8px 0 0 8px;padding:.65rem 1.15rem;background:#191d21;color:#bdc9d6;font:600 .88rem/1.4 var(--mono);cursor:pointer}
+.pp-modos button+button {border-radius:0 8px 8px 0}
+.pp-modos button[aria-pressed=true] {background:#163250;color:#d9edff;border-color:#68b1ff}
+.pp-modos button:hover,.pp-modos button:focus-visible {outline:2px solid #99caff;outline-offset:2px}
+.pp-sql .pp-consulta {margin:0;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;background:none;color:#c8d1da;font:500 .82rem/1.7 var(--mono)}
+.pp-conteo {display:flex;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:wrap;margin:1.25rem 0 .6rem;color:#b9c8d6;font:500 .83rem/1.5 var(--mono)}
+.pp-conteo b {color:#95d6c6}
+.pp-sql .u-terminal.pp-salida-turno {margin:0;min-height:5.1rem}
+@media(max-width:580px){
+  .pp-tabla>strong {font-size:.85rem;padding:.6rem .4rem}
+  .pp-campos,.pp-registro {padding:0 .4rem;font-size:clamp(.68rem,2.95vw,.85rem)}
+  .pp-campos {font-size:.65rem}
+  .pp-modos button {padding:.6rem .75rem;font-size:.78rem}
+  .pp-sql .pp-consulta,.pp-conteo {font-size:.72rem}
+  .pp-diagrama {grid-template-columns:minmax(0,1fr) 10% minmax(0,1fr)}
+}

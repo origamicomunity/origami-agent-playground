@@ -234,5 +234,6 @@ function contenido(g,k){
 export const unidadRepositorio={
   curso:"python-persistence", titulo:"Diseñar el almacenamiento", proyecto:"Knowledge Vault", archivo:"repositorio.py",
   visor, lecciones:temasRepo, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["3.1","3.2","3.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["3.1","3.2","3.3"], conectar,
+  siguiente:"#/persistencia/04/teoria", tituloSiguiente:"Unidad 04 · SQLite y relaciones"
 };

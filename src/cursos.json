@@ -656,7 +656,8 @@
       "rutas": [
         "#/persistencia/01",
         "#/persistencia/02",
-        "#/persistencia/03"
+        "#/persistencia/03",
+        "#/persistencia/04"
       ],
       "tarjeta": {
         "orden": 1.875,
@@ -674,7 +675,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
-      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda un informe, recupera tus tareas y talleres con JSON y ensaya cambios en memoria antes de aplicarlos al archivo.",
+      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda un informe, ensaya cambios en memoria y JSON y relaciona tareas con talleres en SQLite.",
       "etapas": [
         {
           "id": "01",
@@ -694,7 +695,7 @@
         {
           "id": "04",
           "titulo": "SQLite y relaciones",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "05",

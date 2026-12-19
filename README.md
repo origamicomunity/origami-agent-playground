@@ -104,6 +104,14 @@ referencias de las unidades 01 y 02 y la plantilla de `centro/repositorio.py`. P
 El visor y el proyecto usan el mismo turno de cuatro solicitudes. Las pruebas de
 `tests/persistencia-repositorio.test.mjs` comparan los resultados de memoria y JSON.
 
+### Python Persistence · Unidad 04
+
+La práctica en `#/persistencia/04/practica` usa `src/persistencia-04.zip` con referencias de la 01 a la 03
+y los cuatro bloques de `centro/sqlite_agenda.py`. El servidor se inicia con
+`python3 visualizer/server.py --unidad 04 --origen http://127.0.0.1:5173`, ajustando el origen a la guía.
+El visor simula las uniones de las pendientes 72 y 81. Las pruebas de `tests/persistencia-sqlite.test.mjs`
+comparan su salida con SQLite, el turno de la unidad 03 y el informe al reabrir el archivo.
+
 ## 4. Pruebas
 
 ```bash

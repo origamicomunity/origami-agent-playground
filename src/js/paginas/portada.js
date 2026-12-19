@@ -1,4 +1,5 @@
 import { leerPuente } from "../puente.js";
+import { resultadoSQL } from "./unidad-sqlite.js";
 import { resultadoTurno } from "./unidad-repositorio.js";
 import { resultadoJSON } from "./unidad-json.js";
 import { proyectoPython } from "./proyecto-python.js";
@@ -495,12 +496,16 @@ function fichaPersistencia(curso){
     descripcion:"Crea un repositorio de tareas. Ensaya un turno en memoria y aplícalo a JSON con las mismas operaciones.",
     ejemplo:"Procesas cuatro pedidos. Solo el primero cambia una tarea. Al reabrir el archivo, la 47 sigue hecha.",
     terminal:resultadoTurno};
-  return fichaProyecto(curso,[unidad,segunda,tercera],leerPrefs().ppRuta,{
+  const cuarta={id:"04",titulo:curso.etapas[3].titulo,base:"#/persistencia/04/",
+    descripcion:"Relaciona las tareas con sus talleres en SQLite. Consulta las pendientes sin perder las que aún no tienen taller.",
+    ejemplo:"Dos tareas se llaman Revisar diseño. La consulta conserva la 72 sin taller y muestra el nombre del taller de la 81.",
+    terminal:resultadoSQL};
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta],leerPrefs().ppRuta,{
     numero:"03", requisito:"Data Structures o una agenda con operaciones por ID",
     preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
     anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
-    cierre:"En la unidad 03 separas las operaciones de la agenda de su almacenamiento. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
-    enlaceFinal:tercera.base+"practica/4", accionFinal:"Ver la misión de la unidad 03 →"
+    cierre:"En la unidad 04 usas el repositorio para completar una tarea en SQLite y comprobar qué queda pendiente al reabrir. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
+    enlaceFinal:cuarta.base+"practica/4", accionFinal:"Ver la misión de la unidad 04 →"
   });
 }
 

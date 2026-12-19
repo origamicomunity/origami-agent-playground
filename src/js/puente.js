@@ -5,7 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
-const modulosPP=["archivos","boveda","repositorio"];
+const modulosPP=["archivos","boveda","repositorio","sqlite_agenda"];
 const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones","terminal"];
 const perfiles = {
   foundations:{curso:"python-foundations",pref:"conexionPF"},
@@ -18,7 +18,7 @@ export function enlacePF(){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionPP:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=["01","02","03"].includes(pedida)?pedida:"01";
+    const unidad=["01","02","03","04"].includes(pedida)?pedida:"01";
     history.replaceState(null,"",location.pathname+"#/persistencia/"+unidad+"/practica");
     return true;
   }
@@ -159,7 +159,8 @@ export const panelDatos=(unidad=1)=>panelConexion(unidad,true);
 const mensajesPP={
   "1":"✓ Misión superada. El segundo proceso recuperó las fichas desde otra carpeta.",
   "2":"✓ Misión superada. La agenda recuperó el cambio por ID y conservó el catálogo.",
-  "3":"✓ Misión superada. Los dos turnos coinciden y la 47 sigue hecha al reabrir JSON."
+  "3":"✓ Misión superada. Los dos turnos coinciden y la 47 sigue hecha al reabrir JSON.",
+  "4":"✓ Misión superada. SQLite conservó la 72 sin taller y la 81 hecha al reabrir."
 };
 const mensajesDS={
   "1":"✓ Misión superada. Conservaste el programa y creaste dos tareas independientes.",
