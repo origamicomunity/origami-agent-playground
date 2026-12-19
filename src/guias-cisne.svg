@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 540" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="trazos"><stop stop-color="#9bafc5" stop-opacity="0"/><stop offset=".24" stop-color="#829dbd" stop-opacity=".38"/><stop offset=".48" stop-color="#87b8ec" stop-opacity=".1"/><stop offset=".76" stop-color="#829dbd" stop-opacity=".38"/><stop offset="1" stop-color="#9bafc5" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g stroke="url(#trazos)" stroke-width=".9" fill="none">
+    <path d="M5 116L904 480M430 532L1433 132M48 466H1392" />
+    <path stroke-dasharray="3 6" d="M5 315H1435M235 535L931 91M711 460L293 73M1439 508L675 202"/>
+  </g>
+  <g stroke="#aac9e6" stroke-width=".95" opacity=".7" class="cruces">
+    <path d="M166 315h13m-6.5-6.5v13M1261 315h13m-6.5-6.5v13M166 466h13m-6.5-6.5v13M1261 466h13m-6.5-6.5v13"/>
+  </g>
+</svg>

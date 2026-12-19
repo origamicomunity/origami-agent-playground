@@ -2,16 +2,15 @@
 // 21st.dev, reescritos sin React, sin Tailwind y sin dependencias:
 //   · «Blur Fade» (Magic UI): cada bloque aparece al entrar en pantalla con opacidad, un desenfoque corto y una subida.
 //   · «Text Reveal (Mask)» (soralabs): las palabras de cada título suben, una tras otra, desde detrás de una máscara.
-// Los bloques que entran juntos (dos tarjetas en una fila, los tres pasos) aparecen escalonados, en orden de lectura.
-// El paso del hero a la sección siguiente (el texto se aleja y el fondo queda atrás) está en css/portada.css, sin JavaScript.
+// Los bloques que entran juntos (por ejemplo, los tres pasos) aparecen escalonados, en orden de lectura.
+// La salida del cisne está en css/portada.css. El botón del hero aparece al cargar, incluso en pantallas bajas.
 // Son decorativas: el texto está en la página desde el principio, así que lectores de pantalla, «buscar en la página» y
 // las pruebas lo leen igual. Sin JavaScript, al imprimir o con «menos movimiento» en el sistema, nada se oculta ni se mueve.
 
 // Lo que se revela, por su clase en js/paginas/portada.js. Un bloque dentro de otro bloque no se marca: entra con el de afuera.
 const TITULOS = [".portada-hero h1", ".seccion-cabecera h2", ".portada-cierre h2"].join(", ");
 const BLOQUES = [
-  ".hero-centro .portada-lead", ".hero-centro .acceso-fila",
-  ".portada-kicker", ".seccion-lead", ".catalogo > li", ".paso-como",
+  ".portada-kicker", ".seccion-lead", ".paso-como",
   ".pf-hero .portada-lead", ".pf-portada", ".portada-clonar", ".portada-metricas > li",
   ".curso-proyecto > *", ".panel-etapas", ".cierre-texto", ".cierre-accion",
 ].join(", ");

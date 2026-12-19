@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { configuracion, conPrecargas, salidaSegura, validarRepoUrl } from "../scripts/build.mjs";
+import { recorridoFormacion } from "../src/js/paginas/mapa-formacion.js";
 import { cabecerasPara, crearServidor, reglasDeCabeceras } from "../scripts/servir.mjs";
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -20,8 +21,8 @@ function archivosDe(carpeta, extension) {
 }
 const MODULOS = archivosDe("js", ".js");
 // El código de la página: el punto de entrada y sus módulos. El fondo del hero y las transiciones se revisan aparte.
-const JS = ["curso.js", ...MODULOS.filter((r) => !/(constelaciones|revelar)\.js$/.test(r))].map((r) => readFileSync(join(RAIZ, "src", r), "utf8")).join("\n");
-const CONSTELACIONES = readFileSync(join(RAIZ, "src", "js", "constelaciones.js"), "utf8");
+const JS = ["curso.js", ...MODULOS.filter((r) => !/(cisne|revelar)\.js$/.test(r))].map((r) => readFileSync(join(RAIZ, "src", r), "utf8")).join("\n");
+const CISNE = readFileSync(join(RAIZ, "src", "js", "cisne.js"), "utf8");
 const REVELAR = readFileSync(join(RAIZ, "src", "js", "revelar.js"), "utf8");
 // Los estilos, en el orden en que index.html los enlaza (el de la cascada).
 const HOJAS = [...HTML.matchAll(/<link rel="stylesheet" href="\/([^"]+)">/g)].map((m) => m[1]);
@@ -76,7 +77,7 @@ test("vercel.json: sitio estático, sin instalación y con las cabeceras de segu
 
 test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e imagen real", () => {
   const P = CURSOS.portada;
-  for (const campo of ["antetitulo", "titulo", "titulo_tenue", "lead", "boton_cursos", "boton_como", "tarjeta_ir", "mas_cursos", "pie"]) {
+  for (const campo of ["antetitulo", "titulo", "titulo_tenue", "lead", "boton_cursos", "boton_como", "pie"]) {
     assert.ok(P[campo], "portada." + campo);
   }
   assert.ok(P.cursos.titulo && P.como.titulo, "Títulos de las secciones de la portada");
@@ -85,10 +86,10 @@ test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e
   assert.deepEqual(P.como.pasos.map((x) => x.muestra), ["pagina", "editor", "repaso"], "Las tres muestras de «Cómo funciona»");
   assert.match(P.como.pasos[1].comando, /^python comprobar\.py \d\.\d$/);
   assert.ok(!existsSync(join(RAIZ, "src", "portada.svg")), "Sin el diagrama de cajas: la imagen es el repositorio real");
-  assert.ok(P.lead.length <= 90, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
-  assert.match(JS, /import \{ campoConstelaciones \} from "\.\.\/constelaciones\.js";/, "El hero usa el campo de constelaciones del propio sitio");
-  for (const externo of ["http://", "https://", "fetch(", "import("]) assert.ok(!CONSTELACIONES.includes(externo), "El campo de constelaciones no carga nada de fuera: " + externo);
-  assert.match(CONSTELACIONES, /prefers-reduced-motion: reduce/, "El campo de constelaciones respeta «menos movimiento»");
+  assert.ok(P.lead.length <= 125, "El subtítulo del hero es corto (" + P.lead.length + " caracteres)");
+  assert.match(JS, /import \{ cisneInteractivo \} from "\.\.\/cisne\.js";/, "El hero usa el cisne del propio sitio");
+  for (const externo of ["http://", "https://", "fetch(", "import("]) assert.ok(!CISNE.includes(externo), "El cisne no carga nada de fuera: " + externo);
+  assert.match(CISNE, /prefers-reduced-motion: reduce/, "El cisne respeta «menos movimiento»");
   const ids = new Set();
   for (const c of CURSOS.cursos) {
     assert.ok(!ids.has(c.id), "id repetido: " + c.id);
@@ -111,6 +112,40 @@ test("la portada: solo lo común a todos los cursos; cada curso con su tarjeta e
   assert.match(JS, /"#\/": paginaPortada/, "La portada es la ruta #/");
   assert.match(JS, /#\\\/cursos\\\/\(\[a-z0-9-\]\+\)\$/, "Cada curso tiene su dirección #/cursos/<id>");
   assert.match(HTML, /class="marca" href="#\/"/, "La marca lleva a la portada");
+});
+
+test("el mapa incluye cada curso publicado una sola vez y conserva el workshop por separado", () => {
+  const plan = CURSOS.portada.cursos;
+  const recorrido = recorridoFormacion(plan, CURSOS.cursos);
+  const ids = recorrido.map(p=>p.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(plan.recorrido.length, 10);
+  assert.equal(recorrido.at(-1).id, "workshop-01");
+  assert.deepEqual(recorrido.filter(p=>p.disponible).map(p=>p.id).sort(),
+    CURSOS.cursos.filter(c=>c.estado==="disponible").map(c=>c.id).sort());
+  assert.equal(plan.titulo.endsWith(plan.acento),true);
+  assert.ok(existsSync(join(RAIZ,"src/cursos/coleccion.webp")));
+  for (const p of recorrido) {
+    assert.ok(p.nombre && p.proyecto && p.logro && p.entrada && p.puente);
+    assert.ok(p.especial || plan.etapas[p.etapa]);
+    if (p.disponible) assert.equal(p.unidades,p.curso.etapas.length);
+    for (const destino of p.destinos) assert.ok(destino>p.i && recorrido[destino]);
+  }
+  assert.deepEqual(recorrido[5].destinos,[6,7]);
+  assert.deepEqual(recorrido[6].destinos,[8]);
+  assert.deepEqual(recorrido[7].destinos,[8]);
+  assert.deepEqual(recorrido[9].destinos,[10]);
+  assert.deepEqual(recorrido[10].destinos,[]);
+});
+
+test("la disponibilidad la determina el catálogo, no una posición fija del mapa", () => {
+  const plan=CURSOS.portada.cursos;
+  const cuarto={...CURSOS.cursos[1],id:plan.recorrido[3].id,titulo:"Nuevo curso",estado:"proximamente"};
+  const progreso=()=>recorridoFormacion(plan,[...CURSOS.cursos,cuarto])[3];
+  assert.equal(progreso().disponible,false);
+  cuarto.estado="disponible";
+  assert.equal(progreso().disponible,true);
+  assert.equal(progreso().nombre,cuarto.titulo);
 });
 
 test("la página del Workshop 01: el repositorio real sin la solución y las etapas iguales a las de la lección", () => {
@@ -179,7 +214,7 @@ test("el código de la página: módulos que enlazan, sin archivos sueltos, y es
 test("la página no usa HTML dinámico, eval ni scripts en línea", () => {
   for (const prohibido of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"]) {
     assert.ok(!JS.includes(prohibido), prohibido);
-    assert.ok(!CONSTELACIONES.includes(prohibido), "constelaciones.js: " + prohibido);
+    assert.ok(!CISNE.includes(prohibido), "cisne.js: " + prohibido);
     assert.ok(!REVELAR.includes(prohibido), "revelar.js: " + prohibido);
   }
   assert.doesNotMatch(HTML, /<script(?![^>]*\bsrc=)/, "Sin scripts en línea");

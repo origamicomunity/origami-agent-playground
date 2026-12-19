@@ -96,6 +96,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   const paso = location.hash.match(/^#\/preparar\/(\d)$/);
   if (paso) cambio.preparar = { ...(prefs.preparar || {}), [paso[1]]: true };
   guardarPrefs(cambio);
+  estado.pagina?.soltar?.();
   const pagina = paginaDe(location.hash)();
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
   if(datos) guardarPrefs({dsRuta:location.hash,dsTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});

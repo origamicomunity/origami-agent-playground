@@ -3,18 +3,149 @@
   "nota": "Catálogo de la portada (#/) y página de cada curso (#/cursos/<id>). La portada solo lleva lo común a todos los cursos; cada curso es una entrada de «cursos» con su tarjeta (titulo, resumen, imagen) y su página. estado: disponible o proximamente. entrada: la primera pantalla del curso. rutas: las direcciones que son de ese curso (para ofrecer «Continuar donde quedaste»). Las etapas del Workshop 01 deben coincidir con leccion_w01.json. Su ventana «ide» copia datos reales del repositorio de ejercicios: las líneas de provider.py sin resolver, los archivos de su raíz, el payload que arma construir_payload() ya resuelta y la salida de comprobar.py 1.1 antes de empezar; su imagen es una captura de esa ventana. La prueba de punta a punta compara todo con el repositorio.",
   "portada": {
     "antetitulo": "Ruta de aprendizaje",
-    "titulo": "De tu primera línea de código",
-    "titulo_tenue": "a tu primer agente.",
-    "lead": "Aprende Python en tu editor. Cada reto que resuelves se convierte en parte de tu proyecto.",
+    "titulo": "Tu código",
+    "titulo_tenue": "toma forma.",
+    "lead": "Aprendé Python desde cero y construí tu primer agente de IA.",
     "boton_cursos": "Cursos",
     "boton_como": "Cómo funciona",
     "cursos": {
-      "antetitulo": "Catálogo",
-      "titulo": "¿Qué quieres construir?",
-      "lead": "Elige un proyecto. Trabajarás en tu editor y comprobarás cada reto desde la terminal."
+      "titulo": "De Python a los agentes de IA.",
+      "acento": "agentes de IA.",
+      "lead": "Elegí un curso en el mapa para ver qué vas a construir.",
+      "etapas": [
+        "Programación",
+        "Ingeniería de software",
+        "Aplicaciones de IA"
+      ],
+      "recorrido": [
+        {
+          "id": "python-foundations",
+          "proyecto": "Terminal interactiva",
+          "corto": "Terminal",
+          "logro": "Pedí dos cantidades y mostrá un informe distinto para cada persona.",
+          "entrada": "Empezás desde cero. Solo necesitás saber abrir y guardar archivos.",
+          "puente": "Tu informe se convierte en una herramienta dentro de un menú.",
+          "etapa": 0
+        },
+        {
+          "id": "python-foundations-ii",
+          "proyecto": "Python Command Center",
+          "corto": "Menú",
+          "logro": "Reuní el saludo, la calculadora y el conversor en una terminal que se recupera de errores.",
+          "entrada": "Traés la terminal interactiva del curso 01 o una base equivalente.",
+          "puente": "Tu menú recibe una sexta opción para gestionar tareas.",
+          "etapa": 0
+        },
+        {
+          "id": "python-data-structures",
+          "proyecto": "Smart Task Manager",
+          "corto": "Agenda",
+          "logro": "Sumá una agenda a tu terminal. Ordená tareas, completá una por ID y filtrá por taller.",
+          "entrada": "Traés el menú y las funciones del curso 02. También podés usar la base incluida.",
+          "puente": "Al cerrar se pierde la sesión. En el siguiente curso vas a recuperarla.",
+          "etapa": 0
+        },
+        {
+          "id": "python-persistence",
+          "nombre": "Python Persistence",
+          "nivel": "Intermedio",
+          "unidades": 6,
+          "proyecto": "Knowledge Vault",
+          "corto": "Persistencia",
+          "logro": "Guardá la agenda y recuperá cada tarea con su ID y estado después de reiniciar.",
+          "entrada": "Partís de las tareas y las pruebas de Smart Task Manager.",
+          "puente": "Vas a importar nuevos talleres sin perder las relaciones que ya guardaste.",
+          "etapa": 1
+        },
+        {
+          "id": "python-data-processing",
+          "nombre": "Python Data Processing",
+          "nivel": "Intermedio",
+          "unidades": 6,
+          "proyecto": "Data Explorer",
+          "corto": "Datos",
+          "logro": "Importá un catálogo, detectá filas defectuosas y buscá talleres con cupo suficiente.",
+          "entrada": "Recuperás la agenda y los talleres que guardaste en Knowledge Vault.",
+          "puente": "Tu búsqueda y tus cálculos quedan disponibles para otras aplicaciones.",
+          "etapa": 1
+        },
+        {
+          "id": "apis-backend-engineering",
+          "nombre": "APIs & Backend Engineering",
+          "nivel": "Intermedio",
+          "unidades": 6,
+          "proyecto": "API Gateway",
+          "corto": "API",
+          "logro": "Publicá la búsqueda y la cotización como un servicio. Probá qué ocurre si deja de responder.",
+          "entrada": "Usás el catálogo validado y las operaciones de Data Explorer.",
+          "puente": "Se abren dos caminos. Podés estudiar conversación y búsqueda en cualquier orden.",
+          "etapa": 1,
+          "siguientes": [
+            7,
+            8
+          ]
+        },
+        {
+          "id": "llm-engineering",
+          "nombre": "LLM Engineering",
+          "nivel": "Intermedio",
+          "unidades": 6,
+          "proyecto": "LLM Assistant",
+          "corto": "Conversación",
+          "logro": "Creá un asistente que sostenga una conversación y se recupere de una respuesta vacía.",
+          "entrada": "Reutilizás el cliente del curso 06. Podés cursar 08 en paralelo.",
+          "puente": "En el curso 09 vas a combinar el diálogo con las fuentes que encuentra el buscador.",
+          "etapa": 2,
+          "siguientes": [
+            9
+          ]
+        },
+        {
+          "id": "semantic-search",
+          "nombre": "Semantic Search",
+          "nivel": "Intermedio",
+          "unidades": 6,
+          "proyecto": "Semantic Search Engine",
+          "corto": "Búsqueda",
+          "logro": "Encontrá el fragmento que responde una pregunta, aunque la persona la formule con otras palabras.",
+          "entrada": "Usás los documentos del curso 05 tras el tramo común. Podés cursar 07 en paralelo.",
+          "puente": "Tu buscador se une al asistente del curso 07 para ofrecer respuestas verificables.",
+          "etapa": 2
+        },
+        {
+          "id": "retrieval-engineering",
+          "nombre": "Retrieval Engineering",
+          "nivel": "Avanzado",
+          "unidades": 6,
+          "proyecto": "Knowledge Assistant",
+          "corto": "Fuentes",
+          "logro": "Combiná conversación y búsqueda. Citá la fuente y detectá cuándo falta evidencia para responder.",
+          "entrada": "Necesitás las entregas de los cursos 07 y 08. Las dos ramas se reúnen acá.",
+          "puente": "Vas a recordar preferencias sin confundirlas con los datos actuales del catálogo.",
+          "etapa": 2
+        },
+        {
+          "id": "ai-memory-systems",
+          "nombre": "AI Memory Systems",
+          "nivel": "Avanzado",
+          "unidades": 6,
+          "proyecto": "Persistent Memory",
+          "corto": "Memoria",
+          "logro": "Recordá una preferencia con permiso, aislá los perfiles y comprobá que se pueda olvidar.",
+          "entrada": "Sumás el almacenamiento del curso 04 al asistente con fuentes del 09.",
+          "puente": "La prueba de acceso te pide resolver un caso nuevo y explicar las decisiones de tu programa.",
+          "etapa": 2
+        }
+      ],
+      "especializacion": {
+        "id": "workshop-01",
+        "proyecto": "Workshop de agentes",
+        "corto": "Workshop",
+        "logro": "Pasá de programar cada paso a construir un ciclo en el que el modelo elige herramientas.",
+        "entrada": "La ruta propuesta termina con una prueba de acceso. Si ya tenés experiencia, podés evaluar tu base directamente.",
+        "puente": "Es una especialización independiente de los diez cursos. El workshop actual ya está disponible."
+      }
     },
-    "tarjeta_ir": "Ver el curso →",
-    "mas_cursos": "Más cursos en preparación",
     "como": {
       "antetitulo": "Método Origami",
       "titulo": "Cómo funciona",

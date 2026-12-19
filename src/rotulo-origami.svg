@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 202">
+<defs>
+  <linearGradient id="metal" x2="0.08" y2="1">
+    <stop stop-color="#faf9f5"/><stop stop-color="#e1e1df" offset=".52"/><stop stop-color="#91959b" offset="1"/>
+  </linearGradient>
+  <linearGradient id="plata" x2=".85" y2=".45">
+    <stop stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#12181f" stop-opacity=".23"/>
+  </linearGradient>
+  <path id="letras" clip-rule="evenodd" fill-rule="evenodd" d="M100 0C40 0 0 39 0 101S40 202 100 202S200 163 200 101 160 0 100 0ZM100 44C127 44 145 64 145 101S127 158 100 158 55 138 55 101 73 44 100 44Z
+  M214 4H306C357 4 382 31 382 71C382 98 370 117 346 129L392 198H331L293 137H268V198H214ZM268 47V96H305C320 96 329 86 329 71S320 47 304 47Z
+  M402 4H456V198H402Z
+  M668 86V112C668 168 628 202 573 202C510 202 470 162 470 101C470 40 512 0 572 0C621 0 659 27 665 67H609C602 52 590 44 572 44C544 44 525 65 525 102S544 160 574 160C594 160 610 151 615 125H574V86Z
+  M740 4H805L876 198H820L809 163H735L724 198H668ZM772 48L748 121H796Z
+  M885 198V4H951L992 107L1033 4H1099V198H1048V81L1009 177H975L936 81V198Z
+  M1114 4H1168V198H1114Z"/>
+  <clipPath id="recorte"><use href="#letras" clip-rule="evenodd"/></clipPath>
+</defs>
+<use href="#letras" fill="url(#metal)"/>
+<g clip-path="url(#recorte)">
+  <path fill="url(#plata)" d="M-10 201 140 201 168 -10ZM214 4 268 137 335 198H214ZM292 137 388 192 343 121ZM402 4V198H456ZM470 200H674L654 32ZM668 198H806L740 4ZM885 4 936 81V198H885ZM1099 4 1048 81V198H1099ZM1114 4V198H1168Z"/>
+  <path fill="#ffffff" opacity=".19" d="M740 4 822 198H876L805 4ZM885 4H950L1009 177Z M1114 4H1168V198Z"/>
+</g>
+</svg>

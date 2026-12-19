@@ -7,7 +7,8 @@ import { el, irA, marca, poner, rico } from "../dom.js";
 import { adaptar, conexion, estado, leerPrefs } from "../estado.js";
 import { paginaDe } from "../navegacion.js";
 import { cumplido, retosW01 } from "../progreso.js";
-import { campoConstelaciones } from "../constelaciones.js";
+import { cisneInteractivo } from "../cisne.js";
+import { mapaFormacion } from "./mapa-formacion.js";
 
 // El catálogo sale de cursos.json: un curso nuevo es una entrada más. El avance que muestra es el mismo de la cabecera
 // (lo que leyó de tu terminal, o el último estado conocido sin conexión); la portada no aprueba ni guarda nada.
@@ -126,21 +127,6 @@ function pintorConFirma(pintar) {
   };
 }
 
-function tarjetaCatalogo(curso, zonaPie) {
-  const ficha = curso.tarjeta || curso.imagen;
-  const titulo = "tarjeta-" + curso.id;
-  return el("a", {class:"tarjeta-curso", href:rutaPaginaCurso(curso), "aria-labelledby":titulo},
-    ficha && el("div", {class:"tarjeta-imagen"},
-      el("img", {src:ficha.src, alt:ficha.alt, decoding:"async"}),
-      el("span", {class:"esquina"}, curso.id==="python-data-structures"?"PYTHON  /  03":curso.tarjeta ? curso.parte ? "PYTHON  /  " + (curso.parte===1?"I":"II") : String(ficha.orden).padStart(2,"0") + " / " + ficha.tema : curso.numero),
-      el("span", {class:"salto", "aria-hidden":"true"}, "↗")),
-    el("div", {class:"tarjeta-cuerpo"},
-      el("p", {class:"curso-numero"}, curso.id==="python-data-structures"?"Intermedio · "+curso.etapas.filter(e=>e.estado==="disponible").length+" unidades disponibles":curso.estado === "disponible" ? curso.parte ? curso.tarjeta.nivel+" · "+curso.etapas.length+" unidades" : curso.tarjeta?.nivel || curso.numero : "Próximamente"),
-      el("h3", {id:titulo}, curso.tarjeta?.titulo || curso.titulo),
-      el("p", {class:"tarjeta-resumen"}, rico(curso.tarjeta?.resumen || curso.resumen)),
-      zonaPie));
-}
-
 function metodo(P, titulo) {
   const panel = el("div", {id:"muestra-metodo", "aria-live":"polite"});
   const pasos = P.pasos.map((paso, i) => el("button", {type:"button", class:"paso-como",
@@ -165,12 +151,47 @@ function metodo(P, titulo) {
     el("div",null, cabeceraSeccion(P.antetitulo,titulo), el("div",{class:"pasos-como"},pasos)), panel);
 }
 
+function trazoHero(d) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const trazo = document.createElementNS(svg.namespaceURI, "path");
+  trazo.setAttribute("d", d);
+  svg.append(trazo);
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  return svg;
+}
+
+function heroPortada(P, destino) {
+  const canvas = el("canvas", { role: "img",
+    "aria-label": "El cisne de Origami se pliega a partir de una silueta de código Python.",
+    title: "Arrastrá hacia los lados para plegar o desplegar el cisne" });
+  const codigo = el("button", {type:"button", title:"Mostrar la silueta de código"},
+    trazoHero("m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"), "Código");
+  const papel = el("button", {type:"button", title:"Plegar el cisne"},
+    "Papel", trazoHero("M3 2h11l7 7v13H3ZM14 2v7h7"));
+  const regla = el("input", {type:"range", min:0, max:100, value:100,
+    "aria-label":"Plegar el cisne desde el código hasta el papel"});
+  const escena = el("div", {class:"escena-cisne"},
+    el("img", {class:"rotulo-origami", src:"/rotulo-origami.svg", alt:"", width:1168, height:202}),
+    el("div", {class:"pieza-cisne"}, canvas));
+  const titulo = el("h1", {id:"titulo-portada"}, P.titulo, " ", el("span", {class:"tenue"}, P.titulo_tenue));
+  const nodo = el("section", {class:"portada-hero hero-cisne", "aria-labelledby":titulo.id, tabindex:"-1"},
+    escena,
+    el("div", {class:"hero-centro"},
+      el("div", {class:"mezcla-cisne"}, codigo, el("div", {class:"regla-cisne"}, regla), papel),
+      titulo,
+      el("p", {class:"portada-lead"}, P.lead),
+      el("div", {class:"acceso-fila"}, el("a", {class:"boton-principal", href:destino},
+        "Empezar desde cero", trazoHero("M3 12h18m-7-7 7 7-7 7")))));
+  return { nodo, soltar: cisneInteractivo(canvas, regla, codigo, papel) };
+}
+
 export function paginaPortada() {
   const P = estado.cursos.portada;
-  const cursos = [...estado.cursos.cursos].sort((a,b)=>(a.tarjeta?.orden ?? Infinity)-(b.tarjeta?.orden ?? Infinity));
-  const tituloCursos = el("h2", {id:"titulo-cursos",tabindex:"-1"}, P.cursos.titulo);
+  const cursos = estado.cursos.cursos;
+  const tituloCursos = el("h2", {id:"titulo-cursos",tabindex:"-1"},
+    P.cursos.titulo.slice(0,-P.cursos.acento.length),el("em",null,P.cursos.acento));
   const tituloComo = el("h2", {id:"titulo-como",tabindex:"-1"}, P.como.titulo);
-  const titulo = el("h1",{id:"titulo-portada",tabindex:"-1"},el("span",{class:"premisa"},P.titulo)," ",el("span",{class:"tenue"},P.titulo_tenue));
   const enlaces = () => [el("button",{type:"button",onclick:irA(tituloCursos)},P.boton_cursos),
     el("button",{type:"button",onclick:irA(tituloComo)},P.boton_como)];
   const menu = el("div",{class:"destinos",id:"destinos"},enlaces(),
@@ -188,30 +209,19 @@ export function paginaPortada() {
   navPortada(toggle,menu);
   const inicio = cursos.find(c=>c.id==="python-foundations") || cursos[0];
   const empezar = texto => el("a",{class:"boton-principal",href:rutaPaginaCurso(inicio)},texto,"  →");
-  const pies = cursos.map(c=>[c,el("div",{class:"tarjeta-pie"})]);
-  const pintar = pintorConFirma(()=>{
-    for (const [curso,zona] of pies) poner(zona, avanceCurso(curso),
-      el("span",{class:"tarjeta-ir"},curso.estado==="disponible" ? curso.tarjeta?.accion || P.tarjeta_ir : "Ver programa",
-        el("span",{"aria-hidden":"true"},"→")));
-  });
-  const pausa = el("button",{type:"button",class:"pausa","aria-label":"Pausar animación",title:"Pausar animación"},"Ⅱ");
+  const hero = heroPortada(P, rutaPaginaCurso(inicio));
+  const mapa = mapaFormacion(P.cursos,cursos,tituloCursos,rutaPaginaCurso,avanceCurso);
+  const pintar = pintorConFirma(mapa.refrescar);
   const nodo = el("div",{class:"portada inicio"},
-    el("section",{class:"portada-seccion portada-hero relieve","aria-labelledby":titulo.id},
-      el("div",{class:"hero-centro"},el("p",{class:"rotulo"},P.antetitulo),titulo,
-        el("p",{class:"portada-lead"},P.lead),el("div",{class:"acceso-fila"},empezar("Empezar desde cero"))),
-      el("div",{class:"mapa-relieve"}, campoConstelaciones(pausa),
-        cursos.filter(c=>c.tarjeta&&c.parte!==2&&c.id!=="python-data-structures").slice(0,2).map(c=>el("a",{class:"cumbre",href:rutaPaginaCurso(c)},
-          el("span",null,String(c.tarjeta.orden).padStart(2,"0")),c.tarjeta.tema)),pausa)),
-    el("section",{class:"portada-seccion portada-cursos","aria-labelledby":tituloCursos.id},
-      el("header",{class:"seccion-cabecera"},tituloCursos,el("p",{class:"seccion-lead"},P.cursos.lead)),
-      el("ul",{class:"catalogo"},pies.map(([curso,zona])=>el("li",null,tarjetaCatalogo(curso,zona))))),
+    hero.nodo,
+    mapa.nodo,
     metodo(P.como,tituloComo),
     el("section",{class:"portada-seccion invitacion"},el("h2",null,"Tu primera línea empieza aquí."),empezar("Empezar con Python")),
-    el("footer",{class:"fin-portada"},el("a",{href:"#/",class:"marca",onclick:irA(titulo)},
+    el("footer",{class:"fin-portada"},el("a",{href:"#/",class:"marca",onclick:irA(hero.nodo)},
       el("img",{class:"logo",src:"/origami.png",alt:""}),el("strong",null,"ORIGAMI")),
-      enlaces(),el("button",{type:"button",onclick:irA(titulo)},"Volver arriba ↑")));
+      enlaces(),el("button",{type:"button",onclick:irA(hero.nodo)},"Volver arriba ↑")));
   pintar();
-  return {titulo:"Cursos",nodo,refrescar:async()=>pintar()};
+  return {titulo:"Cursos",nodo,refrescar:async()=>pintar(),soltar(){hero.soltar();mapa.soltar();}};
 }
 
 // La tabla de etapas del curso. En la etapa disponible de W01 se ven sus microdesafíos (de la lección).

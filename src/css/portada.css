@@ -25,8 +25,6 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 .portada-cuadro { width: .42rem; height: .42rem; background: var(--t-acento); }
 .portada-mini { margin: 0 0 .55rem; font: .68rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--t-texto-3); }
 
-/* Hero de la portada (D-147): título y subtítulo centrados sobre el campo de constelaciones (constelaciones.js). */
-.constelaciones { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; animation:rv-aparecer 1s ease-out both }
 .hero-centro {display:flex;flex-direction:column}
 
 /* Transiciones entre secciones (D-149). Al entrar en pantalla (revelar.js, adaptado de «Blur Fade» y «Text Reveal (Mask)» de
@@ -41,16 +39,20 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 .rv-activo .rv-fin .rv-palabra { overflow: visible; }
 @keyframes rv-aparecer { from { opacity: 0; } }
 
-/* Del hero a la sección siguiente, al ritmo del desplazamiento: el texto se aleja y se desvanece, y el fondo queda atrás
-   (se mueve más lento). Solo en navegadores con «animation-timeline»; en los demás, el hero se desplaza como siempre. */
+/* Se retira solo la ilustración al salir de pantalla. El enlace sigue legible hasta el mapa. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .relieve { view-timeline: --rv-hero block; }
-    @media(min-width:761px){.hero-centro { animation: rv-hero-texto linear both; animation-timeline: --rv-hero; animation-range: exit 18% exit 85%; }}
+    .escena-cisne {
+      animation: rv-cisne linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
   }
 }
-@keyframes rv-hero-texto { to { opacity: 0; transform: translateY(4vh) scale(.98); } }
-@keyframes rv-hero-fondo { to { transform: translateY(30%); } }
+@keyframes rv-cisne {
+  17% { opacity: 1; }
+  to { opacity: 0; transform: translateY(13.5%) scale(.83); }
+}
 .portada-hero-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 4vw, 4rem); align-items: end; }
 .portada-hero h1 { margin: 0; font-size: clamp(2.6rem, 1.1rem + 4.7vw, 5.4rem); font-weight: 400; line-height: .98; letter-spacing: -.045em; color: var(--t-texto); text-wrap: balance; }
 .portada-hero h1 .tenue { color: var(--t-gris-titular); }
@@ -125,24 +127,6 @@ body.en-portada .nav-portada { display: flex; align-items: center; gap: 1.8rem; 
 .seccion-cabecera { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 5vw, 5rem); align-items: end; margin-bottom: clamp(2.2rem, 4vw, 3.4rem); }
 .seccion-cabecera h2 { margin: 0; font-size: clamp(2.3rem, 1.3rem + 2.9vw, 3.9rem); font-weight: 400; line-height: 1; letter-spacing: -.04em; color: var(--t-texto); }
 .seccion-lead { margin: 0; max-width: 30rem; color: var(--t-texto-2); font-size: 1.02rem; line-height: 1.6; }
-
-/* El catálogo: una tarjeta por curso (imagen, número, título, resumen) que lleva a la página del curso */
-.catalogo { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 1.2rem; margin: 0; padding: 0; }
-.catalogo > li { display: flex; margin: 0; }
-.tarjeta-curso { display: flex; flex-direction: column; width: 100%; border: 1px solid var(--t-linea-2); border-radius: 10px; background: var(--t-1); color: inherit; text-decoration: none; overflow: hidden; transition: border-color .15s ease; }
-.tarjeta-curso:hover { border-color: var(--t-texto-3); }
-.tarjeta-curso:focus-visible { outline: 2px solid var(--t-acento); outline-offset: 3px; }
-.tarjeta-imagen { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--t-linea); background: var(--t-0); overflow: hidden; }
-.tarjeta-imagen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.tarjeta-cuerpo { display: flex; flex-direction: column; flex: 1; padding: clamp(1.2rem, 2.5vw, 1.8rem); }
-.tarjeta-cuerpo h3 { margin: 0 0 .6rem; font-size: clamp(1.5rem, 1.1rem + 1vw, 1.95rem); font-weight: 400; line-height: 1.08; letter-spacing: -.03em; color: var(--t-texto); }
-.tarjeta-resumen { margin: 0 0 1.4rem; color: var(--t-texto-2); font-size: .95rem; line-height: 1.55; }
-.tarjeta-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--t-linea); }
-.tarjeta-ir { margin-left: auto; font: 500 .8rem/1 var(--mono); color: var(--t-texto); }
-.tarjeta-curso:hover .tarjeta-ir { color: var(--t-acento); }
-.catalogo-proximo { flex-direction: column; align-items: center; justify-content: center; gap: .9rem; min-height: 14rem; border: 1px dashed var(--t-linea-2); border-radius: 10px; text-align: center; }
-.catalogo-proximo p { margin: 0; font: .76rem/1.4 var(--mono); color: var(--t-texto-3); }
-.mas-icono { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px dashed var(--t-linea-2); border-radius: 6px; font: 1rem/1 var(--mono); color: var(--t-texto-3); }
 
 /* La página del curso */
 .curso-numero { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin: 0 0 1rem; font: .7rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--t-texto-3); }

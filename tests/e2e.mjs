@@ -60,7 +60,7 @@ const MAPA = JSON.parse(readFileSync(join(WORKSHOP, "tests", "microdesafios.json
 const LECCION = JSON.parse(readFileSync(join(RAIZ, "src", "leccion_w01.json"), "utf8"));
 const CURSOS = JSON.parse(readFileSync(join(RAIZ, "src", "cursos.json"), "utf8"));
 const taller = CURSOS.cursos.find(c => c.id === "workshop-01");
-const catalogo = [...CURSOS.cursos].sort((a,b)=>a.tarjeta.orden-b.tarjeta.orden);
+const catalogo = CURSOS.cursos.filter(c=>c.estado==="disponible");
 
 let fallas = 0;
 let paso = 0;
@@ -339,22 +339,34 @@ try {
   await pag.esperar("document.documentElement.scrollWidth <= document.documentElement.clientWidth",
     "La portada no se desborda hacia los lados");
   await pag.esperar("document.getElementById('error-conexion').hidden", "La portada no muestra el aviso «Sin conexión»: todavía no hay nada que conectar");
-  await pag.esperar("document.querySelectorAll('.catalogo .tarjeta-curso').length === " + CURSOS.cursos.length + " && " + contiene(taller.tarjeta.titulo),
-    "La portada lista los cursos de cursos.json como tarjetas (" + CURSOS.cursos.length + ")");
-  await pag.esperar("[...document.querySelectorAll('.catalogo .tarjeta-curso')].map((a) => a.getAttribute('href')).join(' ') === " +
-    JSON.stringify(catalogo.map((c) => "#/cursos/" + c.id).join(" ")), "Cada tarjeta lleva a la página de su curso (#/cursos/<id>)");
-  await pag.esperar("[...document.querySelectorAll('.tarjeta-imagen img')].every((i) => i.complete && i.naturalWidth > 0 && i.alt.length > 40)",
-    "La imagen de cada tarjeta carga bajo la política de seguridad y describe lo que muestra", 8000);
+  await pag.esperar("document.querySelectorAll('.formacion .pin').length === " + (CURSOS.portada.cursos.recorrido.length+1) +
+    " && document.querySelectorAll('.formacion .pin.open').length === " + catalogo.length,
+    "El mapa incluye la ruta y distingue las ofertas disponibles");
+  await pag.esperar("document.querySelector('.formacion .detail a').hash === '#/cursos/python-foundations' && document.querySelector('.formacion .detail img').naturalWidth > 0",
+    "La ficha inicial muestra su portada y enlaza a Foundations I");
   await pag.esperar("document.querySelectorAll('.pasos-como .paso-como').length === " + CURSOS.portada.como.pasos.length +
     " && document.querySelector('#muestra-metodo').innerText.includes('comprobar.py 1.1')",
     "Cómo funciona muestra la práctica de Python y su comando");
-  await pag.esperar("document.querySelectorAll('.cumbre').length === 2 && document.querySelector('.hero-centro a').getAttribute('href') === '#/cursos/python-foundations' && getComputedStyle(document.querySelector('.hero-centro h1')).textAlign !== 'center'",
-    "La ruta incluye los dos cursos y permite empezar desde cero");
-  await pag.esperar("(() => { const c = document.querySelector('.mapa-relieve canvas.constelaciones'); if (!c || c.getAttribute('aria-hidden') !== 'true') return false;" +
+  await pag.esperar("document.querySelector('.hero-centro a').hash === '#/cursos/python-foundations' && document.querySelectorAll('.hero-cisne a').length === 1",
+    "El hero tiene una sola acción principal, empezar desde cero con Python Foundations I");
+  await pag.esperar("document.querySelector('.rotulo-origami')?.naturalWidth > 0 && document.querySelector('.mezcla-cisne input').value === '100'",
+    "La entrada muestra el nombre de Origami y termina con el cisne plegado", 4000);
+  await pag.esperar(`(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const portada = rect('.hero-cisne');
+    const centro = portada.left + portada.width / 2;
+    return ['.rotulo-origami', '.pieza-cisne', '.mezcla-cisne', '.hero-centro h1', '.hero-centro a'].every(selector => {
+      const r = rect(selector);
+      return Math.abs(r.left + r.width / 2 - centro) < 2;
+    }) && rect('.pieza-cisne').bottom < rect('.hero-centro h1').top;
+  })()`, "El nombre, el cisne, los controles y el título comparten el centro sin tapar el texto");
+  await pag.esperar("(() => { const c = document.querySelector('.pieza-cisne canvas'); if (!c || !c.getAttribute('aria-label')) return false;" +
     " const r = c.getBoundingClientRect(), h = c.parentElement.getBoundingClientRect(); return Math.abs(r.width-h.width)<1 && Math.abs(r.height-h.height)<1 && c.width >= r.width;" +
-    " })()", "El relieve cubre el hero, a resolución nítida y oculto para lectores de pantalla");
-  await pag.esperar("(() => { const c = document.querySelector('canvas.constelaciones'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;" +
-    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "El relieve está dibujado");
+    " })()", "El cisne ocupa su espacio y tiene descripción accesible");
+  const pintado = selector => "(() => { const c = document.querySelector("+JSON.stringify(selector)+"); const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;" +
+    " for(let i=3;i<d.length;i+=16)if(d[i]>0)return true;return false;})()";
+  await pag.esperar(pintado(".pieza-cisne canvas"), "Se dibuja el cisne en el hero");
+  await pag.esperar(pintado(".formacion canvas"), "El relieve se dibuja solo en el mapa");
   await pag.esperar("document.querySelector('#muestra-metodo samp').textContent === " + JSON.stringify("✓ " + CURSOS.portada.como.pasos[1].salida_ok), "La demostración muestra la salida de Python Foundations");
   // Las transiciones entre secciones (D-149): el título del hero entra palabra por palabra sin que cambie su texto, y lo
   // que está más abajo espera a entrar en pantalla.
@@ -368,31 +380,63 @@ try {
     "Lo que está más abajo («Cómo funciona») espera a entrar en pantalla");
   const contarCuadros = (ms) => "new Promise((fin) => { const o = window.requestAnimationFrame; let n = 0; window.requestAnimationFrame = (f) => { n++; return o(f); };" +
     " setTimeout(() => { window.requestAnimationFrame = o; fin(n); }, " + ms + "); })";
-  comprobar((await pag.js(contarCuadros(700))) > 5, "En la portada, el relieve se anima");
-  await captura(pag, "Relieve");
-  await pag.pulsar(".pausa","Ⅱ");
-  comprobar((await pag.js(contarCuadros(350))) === 0, "El control pausa el relieve");
-  await pag.pulsar(".pausa","▶");
-  comprobar((await pag.js(contarCuadros(400))) > 1, "El control reanuda el relieve");
+  await pag.pulsar(".mezcla-cisne button","Código");
+  await pag.esperar("document.querySelector('.mezcla-cisne input').value === '0'", "El cisne se convierte en caracteres");
+  await pag.pulsar(".mezcla-cisne button","Papel");
+  await pag.esperar("document.querySelector('.mezcla-cisne input').value === '100'", "El papel queda completo");
+  const punto = await pag.js(`(() => {
+    const c = document.querySelector('.pieza-cisne canvas').getBoundingClientRect();
+    return { x: c.left + c.width / 2, y: c.top + c.height / 2 };
+  })()`);
+  for (const type of ["mousePressed", "mouseReleased"]) {
+    await pag.cdp("Input.dispatchMouseEvent", { type, ...punto, button:"left", clickCount:1 });
+  }
+  comprobar((await pag.js(contarCuadros(500))) > 3, "Al tocar el cisne se anima de nuevo");
+  await pag.esperar("document.querySelector('.mezcla-cisne input').value === '0'", "El toque despliega el papel");
+  await pag.js("document.querySelector('.mezcla-cisne input').focus(); true");
+  for (const [key, code, num, valor] of [["ArrowRight","ArrowRight",39,"1"], ["End","End",35,"100"]]) {
+    await pag.tecla(key, code, num);
+    await pag.esperar("document.querySelector('.mezcla-cisne input').value === " + JSON.stringify(valor),
+      "El teclado ajusta el plegado con " + key);
+  }
+  await captura(pag,"Cisne");
+  await pag.tamano(320, 568, true);
+  await pag.abrir(PLATAFORMA + "/");
+  await pag.esperar(`(() => {
+    const fila = document.querySelector('.hero-centro .acceso-fila');
+    const rect = fila.getBoundingClientRect();
+    return window.scrollY === 0 && rect.bottom <= window.innerHeight && getComputedStyle(fila).opacity === '1'
+      && document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+  })()`, "En 320 × 568 se puede empezar sin desplazar la portada");
+  await pag.tamano(1440, 900);
   await pag.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await pag.abrir(PLATAFORMA + "/");
   await dormir(500);
-  comprobar((await pag.js(contarCuadros(700))) === 0, "Con «menos movimiento» en el sistema, el campo queda quieto");
-  comprobar(await pag.js("!document.querySelector('.rv-activo') && !document.querySelector('.rv-palabra') && getComputedStyle(document.querySelector('.hero-centro')).animationName === 'none'" +
-    " && [...document.querySelectorAll('.paso-como, .catalogo > li')].every((e) => getComputedStyle(e).opacity === '1')"),
+  comprobar((await pag.js(contarCuadros(700))) === 0, "Con «menos movimiento» en el sistema, el cisne queda quieto");
+  comprobar(await pag.js("!document.querySelector('.rv-activo') && !document.querySelector('.rv-palabra') && getComputedStyle(document.querySelector('.escena-cisne')).animationName === 'none'" +
+    " && [...document.querySelectorAll('.paso-como, .formacion .detail')].every((e) => getComputedStyle(e).opacity === '1')"),
     "…y nada se oculta ni entra animado: las secciones se ven quietas desde el principio");
-  await pag.esperar("(() => { const c = document.querySelector('canvas.constelaciones'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;" +
-    " for (let i = 3; i < d.length; i += 16) if (d[i] > 0) return true; return false; })()", "…y sigue dibujado, sin moverse");
+  await pag.esperar(pintado(".pieza-cisne canvas"),"Se dibuja aunque el movimiento esté reducido");
+  await pag.esperar("getComputedStyle(document.querySelector('.formacion .beam')).display==='none'","Sin pulsos en el mapa");
   await pag.cdp("Emulation.setEmulatedMedia", { features: [] });
   await pag.abrir(PLATAFORMA + "/");
   await pag.pulsar("#nav-portada button", "Cursos");
   await pag.esperar("document.activeElement && document.activeElement.id === 'titulo-cursos' && window.scrollY > 0", "«Ver los cursos» baja al catálogo");
-  await pag.esperar("[...document.querySelectorAll('.catalogo > li')].every((li) => li.classList.contains('rv-visible') && getComputedStyle(li).opacity === '1')" +
-    " && document.getElementById('titulo-cursos').classList.contains('rv-fin') && document.getElementById('titulo-cursos').innerText === " + JSON.stringify(CURSOS.portada.cursos.titulo),
-    "Al bajar, el catálogo entra: su título palabra por palabra y las tarjetas escalonadas", 4000);
+  await pag.esperar("document.getElementById('titulo-cursos').classList.contains('rv-fin') && document.getElementById('titulo-cursos').textContent === " + JSON.stringify(CURSOS.portada.cursos.titulo),
+    "La cabecera del mapa conserva el texto durante la transición",4000);
+  await pag.pulsar(".terrain-foot .icon","");
+  await pag.esperar("getComputedStyle(document.querySelector('.formacion .beam')).animationPlayState==='paused'","El mapa se puede pausar");
+  await pag.pulsar(".terrain-foot .icon","");
+  await pag.esperar("getComputedStyle(document.querySelector('.formacion .beam')).animationPlayState==='running'","Los pulsos se reanudan");
+  for (const curso of catalogo) {
+    const selector = ".formacion .pin[data-curso='" + curso.id + "']";
+    const seleccionado = await pag.js("document.querySelector(" + JSON.stringify(selector) + ").getAttribute('aria-pressed') === 'true'");
+    if (!seleccionado) await pag.pulsar(selector, "");
+    await pag.esperar("document.querySelector('.formacion .detail a')?.hash === '#/cursos/" + curso.id + "'", "Acceso al curso " + curso.titulo);
+  }
   if (await pag.js("CSS.supports('animation-timeline: view()')")) {
-    comprobar(Number(await pag.js("getComputedStyle(document.querySelector('.hero-centro')).opacity")) < 0.2,
-      "Del hero al catálogo, el texto del hero se aleja y se desvanece al ritmo del desplazamiento");
+    comprobar(Number(await pag.js("getComputedStyle(document.querySelector('.escena-cisne')).opacity")) < 0.2,
+      "El cisne se desvanece al pasar del hero al mapa");
   }
   await captura(pag, "A · Portada");
   await pag.pulsar(".paso-como","Teoría");
@@ -404,7 +448,7 @@ try {
   await pag.esperar("document.querySelector('#muestra-metodo samp').innerText.includes('superado')", "Se recupera el ejemplo de práctica");
 
   titulo("A · La página del curso, en su propia dirección");
-  await pag.pulsar(".catalogo .tarjeta-curso", taller.tarjeta.titulo);
+  await pag.pulsar(".formacion .extras a", "Workshop");
   await pag.esperar("location.hash === '#/cursos/" + taller.id + "' && document.querySelector('#contenido h1').innerText === " + JSON.stringify(taller.titulo) +
     " && document.title.startsWith(" + JSON.stringify(taller.titulo) + ") && window.scrollY === 0",
     "La tarjeta abre la página del curso arriba de todo, con su título en la pestaña");
@@ -413,7 +457,7 @@ try {
   await pag.esperar("document.querySelector('.pagina-curso').classList.contains('rv-activo') && document.querySelector('.pagina-curso .portada-hero h1').classList.contains('rv-fin')" +
     " && document.querySelector('.pagina-curso .pf-portada')?.naturalWidth > 0 && getComputedStyle(document.querySelector('.pagina-curso .ide')).opacity === '1'", "La página del curso entra con las mismas transiciones", 4000);
   await dormir(300);
-  comprobar(!(await pag.js("!!document.querySelector('canvas.constelaciones')")) && (await pag.js(contarCuadros(700))) === 0,
+  comprobar(!(await pag.js("!!document.querySelector('.pieza-cisne canvas, .formacion .terrain')")) && (await pag.js(contarCuadros(700))) === 0,
     "Fuera de la portada no queda el relieve ni su animación");
   await pag.esperar("[...document.querySelectorAll('#nav-portada a')].some((a) => a.getAttribute('href') === '#/' && a.innerText.includes(" + JSON.stringify(CURSOS.portada.pagina_curso.volver) + "))",
     "El menú ofrece «" + CURSOS.portada.pagina_curso.volver + "»");
@@ -647,9 +691,9 @@ try {
   // ==============================================================================================================
   titulo("D · Persistencia, ventana privada y reinicios");
   await pag.abrir(PLATAFORMA + "/");
-  await pag.esperar("location.hash === '#/' && document.querySelector('.catalogo [href$=workshop-01] .tarjeta-pie').innerText.includes('3 de 3')",
-    "Al volver a abrir, la tarjeta del curso en la portada muestra el avance que leyó de la terminal: 3 de 3", 8000);
-  await pag.pulsar(".catalogo .tarjeta-curso", taller.tarjeta.titulo);
+  await pag.esperar("location.hash === '#/' && document.querySelector('.formacion .progreso-especializacion').innerText.includes('3 de 3')",
+    "Al volver a abrir, la portada muestra el avance que leyó de la terminal: 3 de 3", 8000);
+  await pag.pulsar(".formacion .extras a", "Workshop");
   await pag.esperar("location.hash === '#/cursos/" + taller.id + "' && document.querySelector('.portada-hero .boton-principal').getAttribute('href') === '#/w01/cierre'",
     "La página del curso ofrece «Continuar» en la última pantalla (#/w01/cierre)");
   await pag.esperar("document.querySelector('.pagina-curso .zona-avance').innerText.includes('3 de 3')", "La página del curso también muestra 3 de 3");
