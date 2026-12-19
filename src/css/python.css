@@ -265,3 +265,20 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .pp-rutas article:nth-child(2) small {color:#79e2c2}
 @media(max-width:860px){.u-indice .pf-volver .pp-tortuga {display:none}}
 @media(max-width:720px){.ficha-curso .pf-portada.pp-tortuga {max-width:21rem}}
+
+/* Unidad 02 · Comparación de la sesión con el documento almacenado. */
+.pp-documento {margin:1.2rem 0;border:1px solid #38444e;border-radius:12px;background:#131619;overflow:hidden}
+.pp-documento .pp-fila {display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr));align-items:center;gap:.5rem;padding:.85rem 1rem;border-bottom:1px solid #30363c}
+.pp-fila strong,.pp-fila small {display:block;overflow-wrap:anywhere}
+.pp-fila small,.pp-fila span,.pp-documento .pp-pie {font:500 .88rem/1.55 var(--mono);color:#b8c4cc}
+.pp-fila small {margin-top:.15rem}
+.pp-fila .pp-hecha {color:#82e2bc}
+.pp-fila[data-cambio=si] {background:linear-gradient(90deg,#17202b,#16324f 55%,#172027);box-shadow:inset 3px 0 #51a4f9}
+.pp-documento .pp-cabecera {background:#1a2129}
+.pp-cabecera span,.pp-documento .pp-pie b {color:var(--hielo)}
+.pp-documento .pp-pie {display:flex;gap:.4rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:.85rem 1rem}
+@media(max-width:560px){
+  .pp-documento .pp-fila {padding:.7rem .45rem;gap:.3rem;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .pp-fila :is(small,span),.pp-documento .pp-pie {font-size:clamp(.66rem,2.95vw,.8rem);overflow-wrap:anywhere}
+  .pp-fila strong {font-size:.9rem;line-height:1.45}
+}

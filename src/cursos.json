@@ -654,7 +654,8 @@
       "estado": "disponible",
       "entrada": "#/persistencia/01/teoria",
       "rutas": [
-        "#/persistencia/01"
+        "#/persistencia/01",
+        "#/persistencia/02"
       ],
       "tarjeta": {
         "orden": 1.875,
@@ -672,7 +673,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
-      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Empieza por guardar un informe y leerlo desde otra carpeta. Después recuperarás tareas editables con JSON y SQLite.",
+      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda un informe y recupera las tareas y sus talleres desde JSON. Más adelante llevarás esos datos a SQLite.",
       "etapas": [
         {
           "id": "01",
@@ -682,7 +683,7 @@
         {
           "id": "02",
           "titulo": "Guardar y recuperar JSON",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "03",

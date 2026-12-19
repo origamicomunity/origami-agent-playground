@@ -167,5 +167,6 @@ function contenido(g,k){
 export const unidadArchivos={
   curso:"python-persistence", titulo:"Archivos y rutas", proyecto:"Knowledge Vault", archivo:"archivos.py",
   visor, lecciones:archivos, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["1.1","1.2","1.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["1.1","1.2","1.3"], conectar,
+  siguiente:"#/persistencia/02/teoria", tituloSiguiente:"Unidad 02 · Guardar y recuperar JSON"
 };

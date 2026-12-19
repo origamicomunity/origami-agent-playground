@@ -28,13 +28,13 @@ test("Persistence · Rutas para la unidad 01, repaso propio y acceso desde el ma
   const curso=JSON.parse(leer(new URL("../src/cursos.json",import.meta.url))).cursos.find(c=>c.id===unidadArchivos.curso);
   assert.equal(curso.entrada,"#/persistencia/01/teoria");
   assert.equal(curso.etapas.length,6);
-  assert.deepEqual(curso.etapas.filter(e=>e.estado==="disponible").map(e=>e.id),["01"]);
+  assert.deepEqual(curso.etapas.filter(e=>e.estado==="disponible").map(e=>e.id),["01","02"]);
   for(const [grupo,tope] of [["teoria",10],["practica",13],["repaso",10]]){
     const raiz="#/persistencia/01/"+grupo;
     assert.equal(typeof paginaDe(raiz),"function");
     for(let i=1;i<=tope;i++) assert.equal(typeof paginaDe(raiz+"/"+i),"function");
     assert.equal(paginaDe(raiz+"/"+(tope+1)),null);
-    assert.equal(paginaDe("#/persistencia/02/"+grupo),null);
+    assert.equal(paginaDe("#/persistencia/03/"+grupo),null);
   }
 });
 

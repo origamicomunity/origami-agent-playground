@@ -86,6 +86,15 @@ del frontend local. Abre el enlace que imprime. La conexión usa el puerto 8795 
 de los otros cursos. En otra terminal ejecuta `python3 comprobar.py 1.1` después de editar `centro/archivos.py`.
 Las pruebas de `tests/persistencia.test.mjs` verifican la unidad y el ZIP en una carpeta temporal.
 
+### Python Persistence · Unidad 02
+
+En `#/persistencia/02/practica` se descarga `src/persistencia-02.zip` con la 01 de referencia.
+El proyecto original conserva sus plantillas. Para continuar con una entrega propia, traslada
+`centro/archivos.py` y los módulos anteriores a una copia nueva y comprueba `python3 comprobar.py 1`.
+Ejecuta `python3 visualizer/server.py --unidad 02 --origen http://127.0.0.1:5173` con la URL local adecuada.
+Las pruebas de `tests/persistencia-json.test.mjs` verifican los ejemplos, la guía y la recuperación
+de la agenda en otro proceso.
+
 ## 4. Pruebas
 
 ```bash

@@ -1,4 +1,5 @@
 import { leerPuente } from "../puente.js";
+import { resultadoJSON } from "./unidad-json.js";
 import { proyectoPython } from "./proyecto-python.js";
 // La portada (#/): lo primero que se ve, antes de cualquier curso. Y la página de cada curso (#/cursos/<id>).
 
@@ -485,12 +486,16 @@ function fichaPersistencia(curso){
     descripcion:"Escribe las fichas en datos/agenda.txt. Cierra el programa y lee el informe desde otra carpeta.",
     ejemplo:"La agenda del segundo turno reemplaza a la primera. El ID distingue dos tareas con el mismo título.",
     terminal:"Informe guardado · 2 tareas.\n#81 | Revisar diseño | media | Pendiente | T03\n#72 | Revisar diseño | alta | Hecha | Sin taller"};
-  return fichaProyecto(curso,[unidad],leerPrefs().ppRuta,{
+  const segunda={id:"02",titulo:curso.etapas[1].titulo,base:"#/persistencia/02/",
+    descripcion:"Guarda las tareas y los talleres en JSON. Vuelve a abrir la agenda y completa una tarea por ID.",
+    ejemplo:"La 49 ya estaba hecha. Completas la 63 y compruebas desde otra terminal que se conservan los cuatro talleres.",
+    terminal:resultadoJSON};
+  return fichaProyecto(curso,[unidad,segunda],leerPrefs().ppRuta,{
     numero:"03", requisito:"Data Structures o una agenda con operaciones por ID",
     preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
     anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
-    cierre:"En la unidad 01 conservas un informe de texto. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
-    enlaceFinal:unidad.base+"practica/4", accionFinal:"Ver la misión de la unidad 01 →"
+    cierre:"En la unidad 02 recuperas una agenda editable. Al terminar las seis unidades deberás migrar tres tareas a SQLite y demostrar que puedes recuperarlas tras una interrupción.",
+    enlaceFinal:segunda.base+"practica/4", accionFinal:"Ver la misión de la unidad 02 →"
   });
 }
 
