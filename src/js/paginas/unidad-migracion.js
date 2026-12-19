@@ -277,5 +277,6 @@ function contenido(g,k){
 export const unidadMigracion={
   curso:"python-persistence", titulo:"Migración y recuperación", proyecto:"Knowledge Vault", archivo:"migracion.py",
   visor, lecciones:temasMigracion, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["5.1","5.2","5.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["5.1","5.2","5.3"], conectar,
+  siguiente:"#/persistencia/06/teoria", tituloSiguiente:"Unidad 06 · Pruebas de persistencia"
 };

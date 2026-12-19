@@ -658,7 +658,8 @@
         "#/persistencia/02",
         "#/persistencia/03",
         "#/persistencia/04",
-        "#/persistencia/05"
+        "#/persistencia/05",
+        "#/persistencia/06"
       ],
       "tarjeta": {
         "orden": 1.875,
@@ -676,7 +677,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
-      "resumen": "Haz que tu agenda sobreviva al cierre de Python. Guarda tareas y talleres en JSON, pásalos a SQLite y recupera el turno si falla una importación.",
+      "resumen": "Guarda tareas y talleres en JSON, migra la agenda a SQLite y demuestra con pruebas que puedes recuperarla después de un fallo.",
       "etapas": [
         {
           "id": "01",
@@ -706,7 +707,7 @@
         {
           "id": "06",
           "titulo": "Pruebas de persistencia",
-          "estado": "proximamente"
+          "estado": "disponible"
         }
       ]
     }

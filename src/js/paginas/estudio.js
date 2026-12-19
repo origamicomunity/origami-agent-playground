@@ -57,13 +57,13 @@ export function clase(n,temas=lecciones,proyecto="Python Command Center"){
     bloque("aplicacion","05 · En el proyecto",proyecto,p(l.puente))];
   return [indiceNiveles(items.map((t,i)=>["v"+i,t])),bloque("problema","El problema",l.pregunta,p(l.problema)),secciones.map((s,i)=>conId("v"+i,s))];
 }
-export function practica(n,temas=lecciones,unidad="01",carpeta="origami-python-foundations"){
+export function practica(n,temas=lecciones,unidad="01",carpeta="origami-python-foundations",interprete="python"){
   const l=temas[n-1],id=/^extra[0-9]{2}$/.test(unidad)?unidad:unidad+"."+n,archivo="labs/"+id+".py";
   return bloque("turno","Laboratorio "+id,"Practica en "+archivo,
       p("Abre "+archivo+" en el editor. Trabaja en ese archivo y guarda los cambios."),p(l.lab),vistaArchivo(id),respuestas(l.datos),
       el("p",{class:"codigo-titulo"},"Salida esperada"),terminal(l.meta),
       p("En la segunda terminal de "+carpeta+" ejecuta primero tu archivo y después la prueba."),
-      comando("python "+archivo),l.datos?p("La prueba siguiente envía las respuestas automáticamente."):null,comando("python comprobar.py lab "+id),lab(id),
+      comando(interprete+" "+archivo),l.datos?p("La prueba siguiente envía las respuestas automáticamente."):null,comando(interprete+" comprobar.py lab "+id),lab(id),
       abre("Pista 1 · Dónde mirar",p(l.orientacion||pistas[n-1]),abre("Pista 2 · Qué cambiar",p(l.pista))),
       solucion("Comparar con una solución",code(l.sol),p("Vuelve a escribir el ejemplo sin mirar.")));
 }

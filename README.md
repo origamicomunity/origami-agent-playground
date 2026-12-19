@@ -121,6 +121,19 @@ El visor simula las altas provisionales, la reversión y el reintento sobre una 
 `tests/persistencia-migracion.test.mjs` contrasta las salidas con la terminal, comprueba que la base original
 se conserve y repite la importación desde otra carpeta.
 
+### Python Persistence · Unidad 06
+
+En `#/persistencia/06/practica` descarga `src/persistencia-06.zip`. Incluye las referencias hasta la 05.
+Usa Python 3.11 o posterior, crea un entorno virtual con `python3 -m venv .venv` e instala los
+requisitos con `.venv/bin/python -m pip install -r requirements-dev.txt` desde la carpeta extraída.
+La conexión usa `python3 visualizer/server.py --unidad 06 --origen http://127.0.0.1:5173` con el origen de la guía.
+La entrega de `centro/test_persistencia.py` se verifica con `.venv/bin/python comprobar.py 6`.
+El ensayo y las seis pruebas trabajan con muestras aisladas. El ZIP final excluye el entorno y la agenda personal.
+
+Para incluir las pruebas de integración con pytest en este frontend, ejecuta
+`PYTHON=/ruta/absoluta/a/.venv/bin/python npm test`. Si el intérprete carece de pytest, se omiten
+solo las comprobaciones que necesitan ese paquete.
+
 ## 4. Pruebas
 
 ```bash
