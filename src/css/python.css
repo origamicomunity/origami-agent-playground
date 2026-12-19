@@ -254,3 +254,10 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 @media (max-width:540px) {
   .ds-catalogo {grid-template-columns:1fr}
 }
+.ds-sesion {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:.85rem 1rem;margin:1rem 0;background:#141619;border:1px solid #35494f;border-radius:10px}
+.ds-sesion strong {color:var(--hielo)}
+.ds-sesion small {font:500 .83rem/1.5 var(--mono);color:var(--secundario)}
+.ds-sesion ~ .u-tools[hidden] {display:none}
+.ds-operaciones {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:1rem 0}
+.ds-operaciones .ds-filtros {display:grid;gap:.55rem;margin:0;min-width:0}
+.ds-operaciones .u-tools {margin:0}

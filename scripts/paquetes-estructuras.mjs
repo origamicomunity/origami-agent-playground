@@ -4,16 +4,17 @@ import {readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {resolve,join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {soluciones as soluciones05} from "../src/js/paginas/unidad-relaciones.js";
 import {soluciones as soluciones04} from "../src/js/paginas/unidad-busqueda.js";
 import {soluciones as soluciones03} from "../src/js/paginas/unidad-agenda.js";
 import {soluciones as soluciones02} from "../src/js/paginas/unidad-colecciones.js";
 import {soluciones} from "../src/js/paginas/unidad-registros.js";
 const repo=resolve(process.argv[2]||"../origami-python-data-structures");
 const src=fileURLToPath(new URL("../src/",import.meta.url));
-const archivos=[".gitignore","README.md","comprobar.py","comprobar_colecciones.py","comprobar_agenda.py","comprobar_busqueda.py","comprobar_relaciones.py","laboratorios.json","plataforma.json","visualizer/server.py",
-  ...["__init__","__main__","menu","operaciones","pruebas","validaciones","tareas","colecciones","agenda","busqueda","relaciones"].map(m=>"centro/"+m+".py"),
+const archivos=[".gitignore","README.md","comprobar.py","comprobar_colecciones.py","comprobar_agenda.py","comprobar_busqueda.py","comprobar_relaciones.py","comprobar_terminal.py","GUIA_ENTREGA.md","laboratorios.json","plataforma.json","visualizer/server.py",
+  ...["__init__","__main__","menu","operaciones","pruebas","validaciones","tareas","colecciones","agenda","busqueda","relaciones","terminal","pruebas_agenda"].map(m=>"centro/"+m+".py"),
   ...Object.keys(JSON.parse(readFileSync(join(repo,"laboratorios.json"),"utf8"))).map(id=>{
-    if(!/^(0[1-5]\.[1-8]|extra0[1-5])$/.test(id))throw Error("Laboratorio desconocido");
+    if(!/^(0[1-6]\.[1-8]|extra0[1-6])$/.test(id))throw Error("Laboratorio desconocido");
     return "labs/"+id+".py";
   })];
 function referencia(archivo, funciones){
@@ -24,28 +25,23 @@ function referencia(archivo, funciones){
   }
   return texto;
 }
-const referencias=[referencia("tareas",soluciones),referencia("colecciones",soluciones02),referencia("agenda",soluciones03),referencia("busqueda",soluciones04)];
+const anteriores={tareas:soluciones,colecciones:soluciones02,agenda:soluciones03,busqueda:soluciones04,relaciones:soluciones05};
+const referencias=Object.entries(anteriores).map(([nombre,funciones])=>["centro/"+nombre+".py",referencia(nombre,funciones)]);
 const empaquetar=`
 from pathlib import Path
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 import json,sys
 base,destino=map(Path,sys.argv[1:])
 archivos,referencias=json.load(sys.stdin)
-for i,nombre in enumerate(("estructuras-01","estructuras-02","estructuras-03","estructuras-04","estructuras-05")):
+for i in range(len(referencias)+1):
+    nombre=f"estructuras-{i+1:02d}"
+    resueltos=dict(referencias[:i])
     with ZipFile(destino/(nombre+".zip"),"w") as z:
         for ruta in archivos:
             archivo=base/ruta
             if archivo.resolve()!=archivo:
                 raise ValueError("Revisa los enlaces del proyecto")
-            datos=archivo.read_bytes()
-            if i>=1 and ruta=="centro/tareas.py":
-                datos=referencias[0].encode("utf8")
-            if i>=2 and ruta=="centro/colecciones.py":
-                datos=referencias[1].encode("utf8")
-            if i>=3 and ruta=="centro/agenda.py":
-                datos=referencias[2].encode("utf8")
-            if i>=4 and ruta=="centro/busqueda.py":
-                datos=referencias[3].encode("utf8")
+            datos=resueltos[ruta].encode("utf8") if ruta in resueltos else archivo.read_bytes()
             z.writestr(ZipInfo(nombre+"/"+ruta),datos,compress_type=ZIP_DEFLATED)
 `;
 const result=spawnSync(process.env.PYTHON||(process.platform==="win32"?"python":"python3"),

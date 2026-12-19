@@ -463,7 +463,8 @@
         "#/estructuras/02",
         "#/estructuras/03",
         "#/estructuras/04",
-        "#/estructuras/05"
+        "#/estructuras/05",
+        "#/estructuras/06"
       ],
       "tarjeta": {
         "orden": 1.75,
@@ -471,7 +472,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar la agenda",
-        "resumen": "Ordena tus tareas por prioridad y conecta cada lectura con su taller.",
+        "resumen": "Crea tu agenda de terminal, organiza tareas por prioridad y filtra por taller.",
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
@@ -481,7 +482,7 @@
         "src": "/cursos/origami-pez.webp",
         "alt": "Pez de origami turquesa hecho de pliegues triangulares sobre fondo gris."
       },
-      "resumen": "Convierte tu Python Command Center en una agenda. Organiza tus tareas, detecta duplicados y trabaja por ID. Filtra las pendientes, ordénalas por prioridad y relaciona las lecturas con un catálogo de talleres.",
+      "resumen": "Convierte tu Python Command Center en una agenda. Organiza tareas por ID, ordena las pendientes y consulta cada taller desde el menú. Entrega tu Smart Task Manager con su guía y sus pruebas.",
       "etapas": [
         {
           "id": "01",
@@ -511,7 +512,7 @@
         {
           "id": "06",
           "titulo": "Una agenda dentro de la terminal",
-          "estado": "proximamente"
+          "estado": "disponible"
         }
       ]
     }

@@ -454,8 +454,12 @@ function fichaDatos(curso){
     descripcion:"Vincula tareas con talleres por su código y distingue una lectura libre de una referencia desconocida.",
     ejemplo:"La 47 pasa al taller de Datos. La 58 sigue libre y la 71 conserva un código que tienes que revisar.",
     terminal:"Cambio #47: vinculada\n#49 | Leer notas | T01 · Python\n#63 | Leer notas | T02 · Agentes\n#47 | Leer guía | T03 · Datos\n#58 | Leer | Sin taller\n#71 | Leer temario | Revisar T99"};
+  const sexta={id:"06",titulo:curso.etapas[5].titulo,base:"#/estructuras/06/",
+    descripcion:"Añade la agenda al menú de tu terminal. Completa una lectura por ID, filtra por taller y entrega la aplicación con pruebas.",
+    ejemplo:"La 49 y la 63 comparten título. Solo completas la 49. Al volver al menú y entrar de nuevo, la 63 sigue pendiente.",
+    terminal:"6. Agenda\nCompletar #49: completada\n#63 | Leer notas | T02 · Agentes | alta\n#47 | Leer guía | T03 · Datos | media\nFahrenheit: 77.0\nAcciones: 3\nÚltima: Agenda"};
   const ruta=leerPrefs().dsRuta;
-  const unidades=[unidad,segunda,tercera,cuarta,quinta];
+  const unidades=[unidad,segunda,tercera,cuarta,quinta,sexta];
   const practicaActual=(unidades.find(u=>ruta?.startsWith(u.base))?.base||base)+"practica";
   const {lista,proyecto}=recorridoPython(unidades,curso.etapas,ruta);
   const titulo=el("h2",{id:"titulo-etapas",tabindex:-1},"Tu recorrido");
@@ -476,6 +480,9 @@ function fichaDatos(curso){
         el("p",null,"Necesitas manejar listas, módulos y funciones que devuelven valores. La descarga incluye la terminal anterior. Si ya tienes tu propia entrega, úsala sobre una copia."),
         el("a",{href:"#/foundations/12/practica/4"},"Revisar la entrega de Foundations II →"))),
       el("details",{class:"recurso-taller"},el("summary",null,"Archivos y prácticas"),el("div",{class:"detalle-taller"},el("p",null,"Cada unidad incluye ocho microlecciones, un visor, tres retos, una misión, ocho laboratorios y un desafío de transferencia. Comprueba cada cambio en tu terminal."),
-        el("a",{href:practicaActual},"Preparar el proyecto →")))),piePortada());
+        el("a",{href:practicaActual},"Preparar el proyecto →"))),
+      el("details",{class:"recurso-taller"},el("summary",null,"Entrega final · Smart Task Manager"),el("div",{class:"detalle-taller"},
+        el("p",null,"Comprueba las seis unidades y extrae tu aplicación en otra carpeta. El ZIP incluye la terminal, la colección de ejemplo, las pruebas y una guía para ejecutarla."),
+        el("a",{href:sexta.base+"practica/4"},"Ver ensayo y entrega →")))),piePortada());
   return {titulo:curso.titulo,nodo};
 }

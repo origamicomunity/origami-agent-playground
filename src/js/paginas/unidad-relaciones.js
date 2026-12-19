@@ -175,7 +175,7 @@ function proyecto(k){
       el("div",{"data-prueba":id,class:"v-res","aria-live":"polite"}),
       abrir("Pista",p(pistas[k-1]),el("a",{href:enlace([5,6,7,8][k-1])},"Repasar el concepto →")),
       p("La comparación se habilita después del primer intento."),ayuda,
-      fin?p("Conserva relaciones.py. En la unidad 06 integrarás la agenda y los talleres en el menú de tu aplicación."):null)];
+      fin?el("a",{href:"#/estructuras/06/teoria"},"Continuar a la unidad 06 · Una agenda dentro de la terminal →"):null)];
 }
 export const examen=[
  [2,'refs = ["T01", "T01", None, "T03"]\nprint(refs.count("T01"))',"¿Cuántas tareas apuntan al taller T01?",["1","2","3"],1,"Hay una sola identidad de taller y dos referencias a ella."],
@@ -227,4 +227,4 @@ function contenido(g,k){
   return repaso(k,relaciones,"DS05",enlace);
 }
 export const unidadRelaciones={lecciones:relaciones,contenido,retos,mision,claves:["5.1","5.2","5.3"],conectar,
-  titulo:"Datos relacionados",visor:"Visor de relaciones",archivo:"relaciones.py"};
+  titulo:"Datos relacionados",siguiente:"#/estructuras/06/teoria",tituloSiguiente:"Unidad 06 · Una agenda dentro de la terminal",visor:"Visor de relaciones",archivo:"relaciones.py"};
