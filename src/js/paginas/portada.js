@@ -527,12 +527,16 @@ function fichaProcesamiento(curso){
     descripcion:"Reconstruye la procedencia de un dato a partir de un catálogo CSV, un índice JSON y un texto con secciones.",
     ejemplo:"Dos tareas se llaman Revisar diseño. Solo la 81 tiene un taller asociado.",
     terminal:"#81 · Revisar diseño · T03\ntalleres.csv · registro 3 · Datos\nindice.json · documentos[0] · POL-D v02\npoliticas.txt · línea 3 · Materiales\nTrae tu computadora.\nEl taller incluye los datos de práctica."};
-  return fichaProyecto(curso,[unidad],leerPrefs().dpRuta,{
+  const segunda={id:"02",titulo:curso.etapas[1].titulo,base:"#/procesamiento/02/",proyecto:"Data Explorer",
+    descripcion:"Limpia los nombres y los códigos, distingue un cupo vacío de cero y conserva cada registro original.",
+    ejemplo:"El nuevo envío escribe « t03 » y « 08 ». La agenda necesita el código T03 y el informe necesita una cantidad.",
+    terminal:"#81 · turno.csv · registro 2\n' t03 ' → T03 · Datos · presencial · inicial\nPrecio 100 MXN · cupos ' 08 ' → 8\nPOL-D v02 · Materiales"};
+  return fichaProyecto(curso,[unidad,segunda],leerPrefs().dpRuta,{
     numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
     preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
     anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
-    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. En la primera unidad vas a demostrar de dónde salió cada dato antes de transformarlo.",
-    enlaceFinal:unidad.base+"practica/4", accionFinal:"Ver la misión de la unidad 01 →"
+    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. En las dos primeras unidades vas a rastrear el origen de los datos y a preparar una versión limpia que puedas verificar.",
+    enlaceFinal:segunda.base+"practica/4", accionFinal:"Ver la misión de la unidad 02 →"
   });
 }
 

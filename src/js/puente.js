@@ -5,6 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
+const modulosDP=["fuentes","normalizacion"];
 const modulosPP=["archivos","boveda","repositorio","sqlite_agenda","migracion","test_persistencia"];
 const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones","terminal"];
 const perfiles = {
@@ -18,7 +19,8 @@ export function enlacePF(){
   if(nombre==="procesamiento"){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionDP:c});
-    history.replaceState(null,"",location.pathname+"#/procesamiento/01/practica");
+    const unidad=new URLSearchParams(location.search).get("unidad")==="02"?"02":"01";
+    history.replaceState(null,"",location.pathname+"#/procesamiento/"+unidad+"/practica");
     return true;
   }
   if(nombre==="persistencia"){
@@ -101,7 +103,7 @@ export function panelConexion(unidad=1,ds=false){
       comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
   if(pp||dp)return [panel[2],
     bloque("prueba","04 · Terminal 2","Trabaja en "+(dp?"procesamiento-":"persistencia-")+id,
-      el("p",null,"Deja el servidor abierto. Abre una segunda terminal en la raíz del proyecto. Edita centro/"+(dp?"fuentes":modulosPP[unidad-1])+".py y guarda cada cambio antes de comprobarlo."),
+      el("p",null,"Deja el servidor abierto. Abre una segunda terminal en la raíz del proyecto. Edita centro/"+(dp?modulosDP[unidad-1]:modulosPP[unidad-1])+".py y guarda cada cambio antes de comprobarlo."),
       el("a",{class:"chip-python",href:(dp?"#/procesamiento/":"#/persistencia/")+id+"/practica/1"},"Empezar el reto "+unidad+".1 →"))];
   if(ds&&unidad>1)return [panel[2],
     bloque("prueba","04 · Terminal 2","Trabaja en la misma carpeta",
@@ -122,7 +124,7 @@ export async function leerPuente(zona,ds=false){
   await verificar(c,curso);
   if(ds&&Number(zona.dataset.unidad)>1&&zona.dataset.servidor!==String(c.puerto)){
     const catalogo=await get(c,"curso/retos");
-    const modulos=curso==="python-persistence"?modulosPP:modulosDS;
+    const modulos=curso==="python-data-processing"?modulosDP:curso==="python-persistence"?modulosPP:modulosDS;
     if(!catalogo.archivos?.[modulos[Number(zona.dataset.unidad)-1]])throw Error("Este servidor no incluye la unidad "+zona.dataset.unidad.padStart(2,"0")+". Abre la carpeta actualizada y reinicia el servidor.");
     zona.dataset.servidor=String(c.puerto);
   }
@@ -163,7 +165,9 @@ export function desconectado(zona,e,ds=false){
 
 const rutaDatos=zona=>(zona.dataset.curso==="python-data-processing"?"#/procesamiento/":zona.dataset.curso==="python-persistence"?"#/persistencia/":"#/estructuras/")+zona.dataset.unidad.padStart(2,"0")+"/practica";
 export const panelDatos=(unidad=1)=>panelConexion(unidad,true);
-const mensajesDP={"1":"✓ Misión superada. Rastreaste la tarea 81 hasta Materiales y conservaste la 72 sin taller."};
+const mensajesDP={
+  "2":"✓ Misión superada. Reconociste T03 en el nuevo envío y conservaste los datos que justifican cada cambio.",
+  "1":"✓ Misión superada. Rastreaste la tarea 81 hasta Materiales y conservaste la 72 sin taller."};
 const mensajesPP={
   "1":"✓ Misión superada. El segundo proceso recuperó las fichas desde otra carpeta.",
   "2":"✓ Misión superada. La agenda recuperó el cambio por ID y conservó el catálogo.",

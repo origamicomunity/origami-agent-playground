@@ -145,6 +145,10 @@ y la biblioteca estándar. Con la guía en el puerto 5401 ejecuta
 Prueba la interfaz en `#/procesamiento/01/teoria/9` y el recorrido completo del ZIP con
 `node --test tests/procesamiento.test.mjs`.
 
+### Python Data Processing · Unidad 02
+
+Abre `#/procesamiento/02/teoria` y el visor en `teoria/9`. La descarga de Práctica incluye el lector de referencia de la unidad 01 y los cuatro bloques por completar en `centro/normalizacion.py`. Puedes sustituir el lector por tu entrega. Desde la carpeta extraída ejecuta `python3 comprobar.py 1` y después `python3 visualizer/server.py --unidad 02 --origen http://127.0.0.1:5402`, ajustando el puerto al de la guía. Los resultados de la 02 se guardan por separado.
+
 ## 4. Pruebas
 
 ```bash

@@ -718,7 +718,8 @@
       "estado": "disponible",
       "entrada": "#/procesamiento/01/teoria",
       "rutas": [
-        "#/procesamiento/01"
+        "#/procesamiento/01",
+        "#/procesamiento/02"
       ],
       "tarjeta": {
         "orden": 1.9375,
@@ -726,7 +727,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar las fuentes",
-        "resumen": "Sigue una tarea hasta el registro del catálogo y la política que la explica.",
+        "resumen": "Rastrea una tarea y normaliza su ficha sin perder los datos originales.",
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
@@ -736,7 +737,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
-      "resumen": "Convierte archivos externos en un catálogo confiable. Empieza por rastrear una tarea de tu agenda hasta el taller, la versión del documento y la sección que le corresponde.",
+      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza el nuevo envío y conserva una copia que explique cada cambio.",
       "etapas": [
         {
           "id": "01",
@@ -746,7 +747,7 @@
         {
           "id": "02",
           "titulo": "Normalizar sin inventar",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "03",

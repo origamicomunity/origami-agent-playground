@@ -210,5 +210,6 @@ function contenido(g,k){
 export const unidadFuentes={
   curso:"python-data-processing", titulo:"Reconocer las fuentes", proyecto:"Data Explorer", archivo:"fuentes.py",
   visor, lecciones:fuentes, contenido, retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre, claves:["1.1","1.2","1.3"], conectar
+  mision:"Misión final · "+pasos[3].nombre, claves:["1.1","1.2","1.3"], conectar,
+  siguiente:"#/procesamiento/02/teoria",tituloSiguiente:"Unidad 02 · Normalizar sin inventar"
 };
