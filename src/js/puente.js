@@ -5,7 +5,7 @@ import {leerPrefs,guardarPrefs} from "./estado.js";
 import {leerCodigo,pedirLocal} from "./conexion.js";
 
 export const conectar="#/foundations/01/practica";
-const modulosDP=["fuentes","normalizacion","lotes","documentos","consultas"];
+const modulosDP=["fuentes","normalizacion","lotes","documentos","consultas","entrega"];
 const modulosPP=["archivos","boveda","repositorio","sqlite_agenda","migracion","test_persistencia"];
 const modulosDS=["tareas","colecciones","agenda","busqueda","relaciones","terminal"];
 const perfiles = {
@@ -20,7 +20,7 @@ export function enlacePF(){
     const c=leerCodigo(location.hash);
     if(c)guardarPrefs({conexionDP:c});
     const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=["01","02","03","04","05"].includes(pedida)?pedida:"01";
+    const unidad=["01","02","03","04","05","06"].includes(pedida)?pedida:"01";
     history.replaceState(null,"",location.pathname+"#/procesamiento/"+unidad+"/practica");
     return true;
   }
@@ -167,6 +167,7 @@ export function desconectado(zona,e,ds=false){
 const rutaDatos=zona=>(zona.dataset.curso==="python-data-processing"?"#/procesamiento/":zona.dataset.curso==="python-persistence"?"#/persistencia/":"#/estructuras/")+zona.dataset.unidad.padStart(2,"0")+"/practica";
 export const panelDatos=(unidad=1)=>panelConexion(unidad,true);
 const mensajesDP={
+  "6":"✓ Entrega superada. Verificaste cuatro talleres y dos rechazos al repetir el lote. Genera tu ZIP con python exportar.py entregar.",
   "5":"✓ Misión superada. T01 y T02 tienen cupo para dos. Con 500 MXN puedes recomendar T01 y explicar las dos cotizaciones.",
   "4":"✓ Misión superada. Preparaste cuatro documentos y conservaste el vínculo entre la tarea 81 y Materiales.",
   "3":"✓ Misión superada. Cuatro talleres admitidos, dos rechazos explicados y la tarea 81 sigue vinculada a T03.",

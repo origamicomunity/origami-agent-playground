@@ -525,3 +525,22 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .dp-tarifa>div:last-child {text-align:left}
   .dp-pedido :is(select,input) {padding-inline:.35rem}
 }
+/* Data Explorer · auditoría de la entrega. */
+.u-print .dp-auditoria {padding:0;list-style:none;margin:1.25rem 0}
+.u-print .dp-auditoria li {position:relative;display:grid;grid-template-columns:1.75rem minmax(0,1fr);gap:.85rem;padding:0 0 1.3rem;margin:0;overflow-wrap:anywhere}
+.u-print .dp-auditoria li:last-child {padding-bottom:0}
+.dp-auditoria li:not(:last-child)::before {content:"";position:absolute;top:1.85rem;bottom:.1rem;left:.85rem;width:1px;background:var(--linea)}
+.dp-auditoria li>span {display:grid;place-items:center;align-self:start;aspect-ratio:1;color:var(--secundario);background:var(--arena-suave);font-weight:650;clip-path:polygon(0 0,72% 0,100% 28%,100% 100%,0 100%)}
+.dp-auditoria li[data-estado="ok"]>span {color:var(--exito);background:var(--exito-suave)}
+.dp-auditoria li[data-estado="error"]>span {color:var(--ambar);background:var(--miel-suave)}
+.dp-auditoria li[data-estado="error"] strong {color:var(--ambar)}
+.dp-auditoria li[data-estado="espera"] strong {color:var(--secundario)}
+.dp-auditoria strong {font-size:1rem;line-height:1.5}
+.dp-auditoria small {margin-top:.2rem;font-variant-numeric:tabular-nums}
+.dp-archivos>div {display:grid;grid-template-columns:10rem minmax(0,1fr);gap:.5rem;padding:.75rem 0;border-top:1px solid var(--linea);font-size:.88rem;overflow-wrap:anywhere}
+.dp-archivos strong {font:500 .85rem/1.6 ui-monospace,monospace;color:var(--modelo)}
+.dp-archivos span {white-space:pre-line;color:var(--secundario);line-height:1.6}
+@media(max-width:600px) {
+  .dp-archivos>div {grid-template-columns:1fr;gap:.2rem}
+  .u-print .dp-auditoria li {gap:.55rem}
+}

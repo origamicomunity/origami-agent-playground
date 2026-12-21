@@ -249,7 +249,7 @@ export function unidadPrint(g,k,u=1,ds=null){
       el("span",null,"← "+nombreCurso)),
     el("p",{class:"pf-unidad"},ds?"Unidad "+id+" · "+ds.titulo:u===12?"Unidad 12 · Entrega final":u===11?"Unidad 11 · Calidad y módulos":u===10?"Unidad 10 · Validación y errores":u===9?"Unidad 09 · Funciones":u===8?"Unidad 08 · Listas y bucles":u===7?"Unidad 07 · Condicionales":u===6?"Unidad 06 · Entrada de datos":u===5?"Unidad 05 · Operadores":u===4?"Unidad 04 · Tipos y conversiones":u===3?"Unidad 03 · Variables":u===2?"Unidad 02 · Texto y formato":"Unidad 01 · print()"),
     grupos.map(seccion),
-    ds?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},persistencia&&u===6?"Ver entrega final →":"Ver misión final →"):u===6?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega de Foundations I →"):u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
+    ds?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},(persistencia||procesamiento)&&u===6?"Ver entrega final →":"Ver misión final →"):u===6?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega de Foundations I →"):u===12?el("a",{class:"item-nav pf-plan",href:enlace(1,4)},"Ver entrega final →"):el("a",{class:"item-nav pf-plan",href:destino},siguiente+" →")));
   const nodo=el("div",{class:"pagina-lectura pagina-concepto u-print"},
     el("p",{class:"antetitulo"}, "Unidad "+id+"   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio "+id+"."+(k-4):"")),
     cabecera(ds?.proyecto??(ds?"Smart Task Manager":"Python Command Center"),lista[k]),

@@ -250,5 +250,6 @@ function contenido(g,k){
 export const unidadConsultas={
   curso:"python-data-processing",titulo:"Consultar el catálogo",proyecto:"Data Explorer",archivo:"consultas.py",
   visor,lecciones:temasConsultas,contenido,retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre,claves:["5.1","5.2","5.3"],conectar
+  mision:"Misión final · "+pasos[3].nombre,claves:["5.1","5.2","5.3"],conectar,
+  siguiente:"#/procesamiento/06/teoria",tituloSiguiente:"Unidad 06 · Exportar y auditar"
 };

@@ -722,7 +722,8 @@
         "#/procesamiento/02",
         "#/procesamiento/03",
         "#/procesamiento/04",
-        "#/procesamiento/05"
+        "#/procesamiento/05",
+        "#/procesamiento/06"
       ],
       "tarjeta": {
         "orden": 1.9375,
@@ -730,7 +731,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar las fuentes",
-        "resumen": "Consulta talleres por cupos, presupuesto y modalidad. Verifica sus políticas de inscripción.",
+        "resumen": "Importa, consulta y audita un catálogo de talleres con sus políticas de inscripción.",
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
@@ -740,7 +741,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
-      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza y valida cada lote. Vincula las instrucciones con su fuente y cotiza las opciones para un grupo.",
+      "resumen": "Convierte archivos externos en un catálogo de talleres. Valida cada lote, vincula sus políticas y cotiza opciones para un grupo. Entrega los datos en JSON con una auditoría que otra persona pueda repetir.",
       "etapas": [
         {
           "id": "01",
@@ -770,7 +771,7 @@
         {
           "id": "06",
           "titulo": "Exportar y auditar",
-          "estado": "proximamente"
+          "estado": "disponible"
         }
       ]
     }

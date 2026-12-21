@@ -543,12 +543,16 @@ function fichaProcesamiento(curso){
     descripcion:"Busca talleres por modalidad, nivel y plazas. Calcula el importe del grupo y muestra la política de cada opción.",
     ejemplo:"Dos personas buscan un taller virtual de nivel inicial. Ambas opciones tienen cupo y solo una entra en los 500 MXN.",
     terminal:"T01 · 180 × 2 = 360 MXN · Con cupo · Dentro del presupuesto\n  POL-P v03 · Acceso\nT02 · 300 × 2 = 600 MXN · Con cupo · Supera el presupuesto\n  POL-A v01 · Acceso\nRecomendadas · T01"};
-  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta,quinta],leerPrefs().dpRuta,{
+  const sexta={id:"06",titulo:curso.etapas[5].titulo,base:"#/procesamiento/06/",proyecto:"Data Explorer",
+    descripcion:"Exporta el catálogo y sus políticas. Explica los rechazos y comprueba que repetir el lote conserva los mismos talleres.",
+    ejemplo:"Otra persona abre la entrega y recupera la consulta de Ana desde los archivos guardados.",
+    terminal:"6 recibidas = 4 aceptadas + 2 rechazadas\ntalleres.csv · registro 5 · Negativo en cupos\ntalleres.csv · registro 6 · Falta nombre\n5 tareas · 4 talleres · 4 políticas\nCon cupo · T01, T02\nCon 500 MXN · T01"};
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta,quinta,sexta],leerPrefs().dpRuta,{
     numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
     preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
     anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
-    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Ya puedes recomendar un taller según las plazas y el presupuesto del grupo y justificar qué política de inscripción le corresponde.",
-    enlaceFinal:quinta.base+"practica/4", accionFinal:"Ver la misión de la unidad 05 →"
+    cierre:"Tu entrega incluye el código de Data Explorer, las fuentes de muestra y cuatro archivos JSON. Otra persona podrá revisar los rechazos, repetir la importación y cotizar los talleres desde una carpeta nueva.",
+    enlaceFinal:sexta.base+"practica/4", accionFinal:"Ver la entrega final →"
   });
 }
 
