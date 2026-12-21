@@ -499,3 +499,29 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .u-print :is(.dp-doc-tareas,.dp-ensayos) button {min-height:44px;padding:.4rem;font-size:.84rem;white-space:normal;overflow-wrap:anywhere}
   .u-print .dp-pasaje li {grid-template-columns:1.15rem minmax(0,1fr);padding-left:.25rem;gap:.4rem;font-size:.9rem}
 }
+/* Data Explorer · consulta de plazas y tarifas del grupo. */
+.dp-pedido {display:grid;align-items:end;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.dp-pedido label {display:grid;gap:.35rem;color:var(--secundario);font-size:.86rem;line-height:1.4}
+.dp-pedido :is(select,input) {
+  box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.55rem .65rem;
+  color:var(--tinta);background:var(--fondo);border:1px solid var(--linea);border-radius:.5rem;
+  font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;color-scheme:dark
+}
+.dp-pedido :is(select,input):focus-visible {outline:2px solid var(--python);outline-offset:2px}
+.dp-consulta {margin:1rem 0;overflow-wrap:anywhere}
+.dp-tarifa {display:flex;justify-content:space-between;align-items:start;gap:.7rem;padding:.75rem 0;border-bottom:1px solid var(--linea);font-variant-numeric:tabular-nums}
+.dp-tarifa>div,.dp-excluidas {display:grid;gap:.18rem;font-size:.93rem;line-height:1.5}
+.dp-tarifa span,.dp-excluidas span,.dp-consulta small {font-size:.86rem;color:var(--secundario)}
+.dp-tarifa>div:last-child {text-align:right}
+.dp-tarifa>div:last-child span {color:var(--ambar)}
+.dp-tarifa.dp-dentro>div:last-child span {color:var(--exito)}
+.dp-excluidas {padding:.75rem 0}
+.dp-consulta details small {display:block;margin-bottom:1rem}
+@media(max-width:800px) {
+  .dp-pedido {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px) {
+  .dp-tarifa {display:grid;gap:.3rem}
+  .dp-tarifa>div:last-child {text-align:left}
+  .dp-pedido :is(select,input) {padding-inline:.35rem}
+}

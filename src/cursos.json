@@ -721,7 +721,8 @@
         "#/procesamiento/01",
         "#/procesamiento/02",
         "#/procesamiento/03",
-        "#/procesamiento/04"
+        "#/procesamiento/04",
+        "#/procesamiento/05"
       ],
       "tarjeta": {
         "orden": 1.9375,
@@ -729,7 +730,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar las fuentes",
-        "resumen": "Prepara un catálogo de talleres y vincula cada política con su texto original.",
+        "resumen": "Consulta talleres por cupos, presupuesto y modalidad. Verifica sus políticas de inscripción.",
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
@@ -739,7 +740,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
-      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza y valida cada lote. Prepara las instrucciones de inscripción con su versión y la ubicación exacta del texto.",
+      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza y valida cada lote. Vincula las instrucciones con su fuente y cotiza las opciones para un grupo.",
       "etapas": [
         {
           "id": "01",
@@ -764,7 +765,7 @@
         {
           "id": "05",
           "titulo": "Consultar el catálogo",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "06",

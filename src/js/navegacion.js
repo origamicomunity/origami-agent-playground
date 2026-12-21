@@ -11,6 +11,7 @@ import { unidadRelaciones } from "./paginas/unidad-relaciones.js";
 import { unidadBusqueda } from "./paginas/unidad-busqueda.js";
 import { unidadAgenda } from "./paginas/unidad-agenda.js";
 import { unidadColecciones } from "./paginas/unidad-colecciones.js";
+import { unidadConsultas } from "./paginas/unidad-consultas.js";
 import { unidadDocumentos } from "./paginas/unidad-documentos.js";
 import { unidadLotes } from "./paginas/unidad-lotes.js";
 import { unidadNormalizacion } from "./paginas/unidad-normalizacion.js";
@@ -43,7 +44,7 @@ export function paginaDe(hash) {
   if(ds){
     const g=["teoria","practica","repaso"].indexOf(ds[3]),k=Number(ds[4]||0);
     const u=Number(ds[2]);
-    const tema=ds[1]==="procesamiento"?[unidadFuentes,unidadNormalizacion,unidadLotes,unidadDocumentos][u-1]:ds[1]==="persistencia"?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite,unidadMigracion,unidadPruebas][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
+    const tema=ds[1]==="procesamiento"?[unidadFuentes,unidadNormalizacion,unidadLotes,unidadDocumentos,unidadConsultas][u-1]:ds[1]==="persistencia"?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite,unidadMigracion,unidadPruebas][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
     if(tema && k<=[10,13,10][g])return ()=>unidadPrint(g,k,u,tema);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);

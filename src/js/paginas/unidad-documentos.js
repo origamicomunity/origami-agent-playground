@@ -256,5 +256,6 @@ function contenido(g,k){
 export const unidadDocumentos={
   curso:"python-data-processing",titulo:"Preparar documentos",proyecto:"Data Explorer",archivo:"documentos.py",
   visor,lecciones:temasDocumentos,contenido,retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre,claves:["4.1","4.2","4.3"],conectar
+  mision:"Misión final · "+pasos[3].nombre,claves:["4.1","4.2","4.3"],conectar,
+  siguiente:"#/procesamiento/05/teoria",tituloSiguiente:"Unidad 05 · Consultar el catálogo"
 };

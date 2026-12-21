@@ -539,12 +539,16 @@ function fichaProcesamiento(curso){
     descripcion:"Prepara una política por taller admitido. Conserva su edición, las instrucciones y la ubicación del texto original.",
     ejemplo:"Cuatro documentos usan tres secciones. La tarea 81 recupera las dos instrucciones de Materiales.",
     terminal:"4 documentos preparados\n#81 · T03 · POL-D v02\npoliticas.txt · línea 3 · Materiales\nTrae tu computadora.\nEl taller incluye los datos de práctica."};
-  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta],leerPrefs().dpRuta,{
+  const quinta={id:"05",titulo:curso.etapas[4].titulo,base:"#/procesamiento/05/",proyecto:"Data Explorer",
+    descripcion:"Busca talleres por modalidad, nivel y plazas. Calcula el importe del grupo y muestra la política de cada opción.",
+    ejemplo:"Dos personas buscan un taller virtual de nivel inicial. Ambas opciones tienen cupo y solo una entra en los 500 MXN.",
+    terminal:"T01 · 180 × 2 = 360 MXN · Con cupo · Dentro del presupuesto\n  POL-P v03 · Acceso\nT02 · 300 × 2 = 600 MXN · Con cupo · Supera el presupuesto\n  POL-A v01 · Acceso\nRecomendadas · T01"};
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta,quinta],leerPrefs().dpRuta,{
     numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
     preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
     anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
-    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Ya puedes validar talleres y demostrar qué edición y qué pasaje respaldan las indicaciones de la agenda.",
-    enlaceFinal:cuarta.base+"practica/4", accionFinal:"Ver la misión de la unidad 04 →"
+    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Ya puedes recomendar un taller según las plazas y el presupuesto del grupo y justificar qué política de inscripción le corresponde.",
+    enlaceFinal:quinta.base+"practica/4", accionFinal:"Ver la misión de la unidad 05 →"
   });
 }
 

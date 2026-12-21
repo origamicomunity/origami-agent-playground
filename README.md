@@ -157,6 +157,10 @@ Abre `#/procesamiento/03/teoria` y el visor en `teoria/9`. El ZIP de Práctica i
 
 Abre `#/procesamiento/04/teoria` y el visor en `teoria/9`. El ZIP de Práctica incluye la referencia de las tres unidades anteriores y los cuatro bloques por completar en `centro/documentos.py`. Para usar tu entrega, sustituye los tres módulos anteriores en centro y comprueba las misiones 1, 2 y 3. Conecta con `python3 visualizer/server.py --unidad 04 --origen http://127.0.0.1:5404` ajustando el puerto al de la guía. Ejecuta `node --test tests/procesamiento-documentos.test.mjs` para verificar ejemplos, visor, entregas y laboratorios.
 
+### Python Data Processing · Unidad 05
+
+Abre `#/procesamiento/05/teoria` y el simulador en `teoria/9`. Descarga el ZIP desde Práctica. Puedes sustituir sus cuatro módulos de referencia por los de tu entrega de la unidad 04. Comprueba las misiones anteriores y ejecuta `python3 visualizer/server.py --unidad 05 --origen http://127.0.0.1:5405` con el origen de la guía local. Completa los cuatro bloques de `centro/consultas.py`. Ejecuta `node --test tests/procesamiento-consultas.test.mjs` en el frontend para comparar el simulador con las consultas de Python y verificar los ensayos y laboratorios.
+
 ## 4. Pruebas
 
 ```bash

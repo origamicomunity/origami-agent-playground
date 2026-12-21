@@ -30,13 +30,13 @@ test("Data Processing · Rutas para la unidad 03, repaso propio y acceso desde e
   assert.equal(curso.entrada,"#/procesamiento/01/teoria");
   assert.equal(curso.etapas[2].titulo,unidadLotes.titulo);
   assert.ok(curso.rutas.includes("#/procesamiento/03"));
-  assert.deepEqual(curso.etapas.filter(e=>e.estado==="disponible").map(e=>e.id),["01","02","03","04"]);
+  assert.deepEqual(curso.etapas.filter(e=>e.estado==="disponible").map(e=>e.id),["01","02","03","04","05"]);
   for(const [grupo,tope] of [["teoria",10],["practica",13],["repaso",10]]){
     const raiz="#/procesamiento/03/"+grupo;
     assert.equal(typeof paginaDe(raiz),"function");
     for(let i=1;i<=tope;i++) assert.equal(typeof paginaDe(raiz+"/"+i),"function");
     assert.equal(paginaDe(raiz+"/"+(tope+1)),null);
-    assert.equal(paginaDe("#/procesamiento/05/"+grupo),null);
+    assert.equal(paginaDe("#/procesamiento/06/"+grupo),null);
   }
 });
 
