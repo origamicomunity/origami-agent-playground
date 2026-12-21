@@ -172,6 +172,7 @@ export function mapaFormacion(plan, cursos, titulo, rutaPaginaCurso, avanceCurso
       [1,"Ya escribo programas simples","Puedo pedir datos y operar con ellos."],
       [2,"Ya uso funciones y menús","Quiero organizar tareas y trabajar con datos."],
       [3,"Ya manejo colecciones","Quiero recuperar la agenda después de cerrar la terminal."],
+      [4,"Ya guardo y recupero datos","Quiero convertir archivos externos en un catálogo confiable."],
       [6,"Ya construyo servicios y APIs","Quiero combinar modelos de lenguaje y búsqueda."],
       [cantidad,"Ya trabajo con modelos de lenguaje","Quiero conocer la especialización en agentes."]
     ];

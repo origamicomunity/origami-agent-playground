@@ -134,6 +134,17 @@ Para incluir las pruebas de integración con pytest en este frontend, ejecuta
 `PYTHON=/ruta/absoluta/a/.venv/bin/python npm test`. Si el intérprete carece de pytest, se omiten
 solo las comprobaciones que necesitan ese paquete.
 
+### Python Data Processing · Unidad 01
+
+En `#/procesamiento/01/practica` descarga `src/procesamiento-01.zip`. La carpeta incluye la entrega
+de referencia de Knowledge Vault y las tres fuentes de Data Explorer. Para continuar tu entrega
+copia los módulos y las muestras equivalentes desde tu ZIP anterior. Conserva `centro/fuentes.py`.
+Comprueba el enlace con `python3 comprobar.py entorno`. La práctica de esta unidad usa Python 3.11+
+y la biblioteca estándar. Con la guía en el puerto 5401 ejecuta
+`python3 visualizer/server.py --origen http://127.0.0.1:5401`. Usa el origen exacto de tu guía.
+Prueba la interfaz en `#/procesamiento/01/teoria/9` y el recorrido completo del ZIP con
+`node --test tests/procesamiento.test.mjs`.
+
 ## 4. Pruebas
 
 ```bash

@@ -254,17 +254,19 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 .ds-operaciones .ds-filtros {display:grid;gap:.55rem;margin:0;min-width:0}
 .ds-operaciones .u-tools {margin:0}
 
-/* Curso 04 · Reutiliza la tortuga de la primera fila del mapa. */
-.pp-tortuga {
+/* Cursos 04 y 05 · Figuras de la primera fila del mapa. */
+.pp-tortuga, .dp-grulla {
   display:block; aspect-ratio:284/216; border-radius:10px;
   background:#575c62 url(/cursos/coleccion.webp) 73.4824% 25.37% / 540.845% auto no-repeat;
 }
-.ficha-curso .pf-portada.pp-tortuga {max-width:29rem;justify-self:center;border-radius:16px}
+.dp-grulla {background-position:97.2843% 22.7%;aspect-ratio:284/300}
+.u-indice .pf-volver .dp-grulla {width:68%;align-self:center}
+.ficha-curso .pf-portada:is(.pp-tortuga,.dp-grulla) {max-width:29rem;justify-self:center;border-radius:16px}
 .pp-rutas article {overflow-wrap:anywhere}
 .pp-rutas article:nth-child(2) {background:linear-gradient(125deg,#142c2b,#131a1c);border-color:#265955}
 .pp-rutas article:nth-child(2) small {color:#79e2c2}
-@media(max-width:860px){.u-indice .pf-volver .pp-tortuga {display:none}}
-@media(max-width:720px){.ficha-curso .pf-portada.pp-tortuga {max-width:21rem}}
+@media(max-width:860px){.u-indice .pf-volver :is(.pp-tortuga,.dp-grulla) {display:none}}
+@media(max-width:720px){.ficha-curso .pf-portada:is(.pp-tortuga,.dp-grulla) {max-width:21rem}}
 
 /* Unidad 02 · Comparación de la sesión con el documento almacenado. */
 .pp-documento {margin:1.2rem 0;border:1px solid #38444e;border-radius:12px;background:#131619;overflow:hidden}
@@ -402,3 +404,22 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .pp-casos small,.pp-casos b {font-size:.72rem}
   .pp-pruebas .pp-balances strong {font-size:.86rem}
 }
+
+/* Curso 05 · Procedencia de la tarea seleccionada. */
+.u-print :is(.dp-tareas,.dp-opciones) button[aria-pressed="true"] {
+  background:var(--python-suave);border-color:var(--python);color:var(--python);font-weight:600;
+}
+.dp-tareas button[aria-pressed="true"]::before {content:"✓ ";}
+@media(max-width:600px){
+  .u-print .dp-tareas {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .u-print .dp-opciones button {width:100%}
+  .u-print :is(.dp-tareas,.dp-opciones) button {min-height:44px}
+}
+.dp-rastro {list-style:none;margin:1.4rem 0;padding:0}
+.dp-rastro li {display:grid;grid-template-columns:2.3rem minmax(0,1fr);gap:.9rem;position:relative}
+.dp-rastro li:not(:last-child) {padding-bottom:1.1rem}
+.dp-rastro li:not(:last-child)::before {content:"";position:absolute;left:1.12rem;top:2.3rem;bottom:0;border-left:1px dashed var(--linea-fuerte)}
+.dp-rastro li>span {display:grid;place-items:center;height:2.3rem;background:var(--exito-suave);color:var(--exito);font:600 .8rem ui-monospace,monospace;clip-path:polygon(0 0,74% 0,100% 26%,100% 100%,0 100%)}
+.dp-rastro small {display:block;color:var(--modelo);font:500 .82rem/1.5 ui-monospace,monospace}
+.dp-rastro strong {display:block;font-size:1.13rem;overflow-wrap:anywhere}
+.dp-rastro li p {margin:.2rem 0 0;white-space:pre-line;overflow-wrap:anywhere}

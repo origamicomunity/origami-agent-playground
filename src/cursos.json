@@ -710,6 +710,65 @@
           "estado": "disponible"
         }
       ]
+    },
+    {
+      "id": "python-data-processing",
+      "numero": "Curso 05",
+      "titulo": "Python Data Processing",
+      "estado": "disponible",
+      "entrada": "#/procesamiento/01/teoria",
+      "rutas": [
+        "#/procesamiento/01"
+      ],
+      "tarjeta": {
+        "orden": 1.9375,
+        "titulo": "Python Data Processing",
+        "nivel": "Intermedio",
+        "tema": "Python",
+        "accion": "Explorar las fuentes",
+        "resumen": "Sigue una tarea hasta el registro del catálogo y la política que la explica.",
+        "src": "/cursos/coleccion.webp",
+        "alt": "Grulla de origami verde menta con las alas desplegadas."
+      },
+      "imagen": {
+        "ancho": 1536,
+        "alto": 1024,
+        "src": "/cursos/coleccion.webp",
+        "alt": "Grulla de origami verde menta con las alas desplegadas."
+      },
+      "resumen": "Convierte archivos externos en un catálogo confiable. Empieza por rastrear una tarea de tu agenda hasta el taller, la versión del documento y la sección que le corresponde.",
+      "etapas": [
+        {
+          "id": "01",
+          "titulo": "Reconocer las fuentes",
+          "estado": "disponible"
+        },
+        {
+          "id": "02",
+          "titulo": "Normalizar sin inventar",
+          "estado": "proximamente"
+        },
+        {
+          "id": "03",
+          "titulo": "Validar por lotes",
+          "estado": "proximamente"
+        },
+        {
+          "id": "04",
+          "titulo": "Preparar documentos",
+          "estado": "proximamente"
+        },
+        {
+          "id": "05",
+          "titulo": "Consultar el catálogo",
+          "estado": "proximamente"
+        },
+        {
+          "id": "06",
+          "titulo": "Exportar y auditar",
+          "estado": "proximamente"
+        }
+      ]
     }
   ]
 }

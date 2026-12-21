@@ -253,7 +253,7 @@ function contenido(g,k){
     bloque("aplicacion","Cierre de Python Persistence","Tu agenda ya se puede recuperar",
       p("Antes de cerrar el curso, comprueba que puedes extraer knowledge-vault.zip en otra carpeta, instalar los requisitos y repetir los seis casos. Explica por qué la 81 sigue siendo Revisar diseño."),
       p("Conserva el ZIP para Python Data Processing. Allí vas a transformar datos externos y usar estas operaciones para incorporarlos sin perder la relación entre cada tarea y su taller."),
-      el("div",{class:"u-tools"},el("a",{class:"chip-python",href:conectar+"/4"},"Revisar mi entrega →"),el("a",{href:"#/"},"Volver al mapa de formación →")))];
+      el("div",{class:"u-tools"},el("a",{class:"chip-python",href:conectar+"/4"},"Revisar mi entrega →"),el("a",{href:"#/cursos/python-data-processing"},"Continuar con Data Explorer →"),el("a",{href:"#/"},"Volver al mapa de formación →")))];
   return repaso(k,temasPruebas,"PP06",enlace);
 }
 export const unidadPruebas={

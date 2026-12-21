@@ -23,6 +23,7 @@ function rutaDeCurso(curso, ruta) {
 
 function continuarCurso(curso) {
   const prefs = leerPrefs();
+  if(curso.id==="python-data-processing"&&rutaDeCurso(curso,prefs.dpRuta)&&paginaDe(prefs.dpRuta))return {ruta:prefs.dpRuta,titulo:prefs.dpTitulo};
   if(curso.id==="python-persistence"&&rutaDeCurso(curso,prefs.ppRuta)&&paginaDe(prefs.ppRuta))return {ruta:prefs.ppRuta,titulo:prefs.ppTitulo};
   if(curso.id==="python-data-structures"&&rutaDeCurso(curso,prefs.dsRuta)&&paginaDe(prefs.dsRuta))return {ruta:prefs.dsRuta,titulo:prefs.dsTitulo};
   const propia=prefs.pfCursos?.[curso.id];
@@ -351,6 +352,7 @@ export function paginaCurso(id) {
   const P = estado.cursos.portada;
   const T = P.pagina_curso;
   const curso = estado.cursos.cursos.find((c) => c.id === id);
+  if(curso?.id==="python-data-processing")return fichaProcesamiento(curso);
   if(curso?.id==="python-persistence")return fichaPersistencia(curso);
   if(curso?.id==="python-data-structures")return fichaDatos(curso);
   const disponible = curso.estado === "disponible";
@@ -515,15 +517,30 @@ function fichaPersistencia(curso){
     preparacion:"Trabaja sobre una copia de Smart Task Manager o usa la agenda de referencia. Antes de empezar, comprueba que puedes completar la tarea 49 sin cambiar la 63.",
     anterior:"Data Structures", enlaceAnterior:"#/estructuras/06/practica/4",
     cierre:"Tu entrega incluye el código de Knowledge Vault, el esquema de las tablas, datos de muestra y seis casos de prueba. Otra persona podrá repetir la migración y recuperar la agenda desde una copia.",
-    enlaceFinal:sexta.base+"practica/4", accionFinal:"Ver la entrega final →"
+    enlaceFinal:sexta.base+"practica/4", accionFinal:"Ver la entrega final →",
+    continuar:"#/cursos/python-data-processing", textoContinuar:"Continuar con Data Explorer →"
+  });
+}
+
+function fichaProcesamiento(curso){
+  const unidad={id:"01",titulo:curso.etapas[0].titulo,base:"#/procesamiento/01/",proyecto:"Data Explorer",
+    descripcion:"Reconstruye la procedencia de un dato a partir de un catálogo CSV, un índice JSON y un texto con secciones.",
+    ejemplo:"Dos tareas se llaman Revisar diseño. Solo la 81 tiene un taller asociado.",
+    terminal:"#81 · Revisar diseño · T03\ntalleres.csv · registro 3 · Datos\nindice.json · documentos[0] · POL-D v02\npoliticas.txt · línea 3 · Materiales\nTrae tu computadora.\nEl taller incluye los datos de práctica."};
+  return fichaProyecto(curso,[unidad],leerPrefs().dpRuta,{
+    numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
+    preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
+    anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
+    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. En la primera unidad vas a demostrar de dónde salió cada dato antes de transformarlo.",
+    enlaceFinal:unidad.base+"practica/4", accionFinal:"Ver la misión de la unidad 01 →"
   });
 }
 
 function fichaProyecto(curso,unidades,ruta,info){
   const base=unidades[0].base;
   const nombre=unidades[0].proyecto;
-  const portada=curso.id==="python-persistence"
-    ? el("div",{class:"pf-portada pp-tortuga",role:"img","aria-label":curso.imagen.alt})
+  const portada=["python-persistence","python-data-processing"].includes(curso.id)
+    ? el("div",{class:"pf-portada "+(curso.id==="python-persistence"?"pp-tortuga":"dp-grulla"),role:"img","aria-label":curso.imagen.alt})
     : el("img",{class:"pf-portada",src:curso.imagen.src,alt:curso.imagen.alt,width:curso.imagen.ancho,height:curso.imagen.alto});
   const practicaActual=(unidades.find(u=>ruta?.startsWith(u.base))?.base||base)+"practica";
   const {lista,proyecto}=recorridoPython(unidades,curso.etapas,ruta);
@@ -538,7 +555,7 @@ function fichaProyecto(curso,unidades,ruta,info){
       el("div",{class:"pf-paso"},el("strong",null,"Proyecto "+info.numero+" · "+nombre),el("a",{href:practicaActual},"Traer mi entrega o descargar la base →")),avance),
       portada))),
     el("section",{class:"portada-seccion recorrido-taller"},el("div",{class:"pf-programa"},
-      el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},unidades.length+" de "+curso.etapas.length+" unidades disponibles")),
+      el("header",{class:"seccion-cabecera"},titulo,el("span",{class:"pf-cuenta"},unidades.length===1?"1 unidad disponible de "+curso.etapas.length:unidades.length+" de "+curso.etapas.length+" unidades disponibles")),
       el("div",{class:"curso-proyecto"},lista,proyecto))),
     el("section",{class:"portada-seccion recursos-taller"},el("h2",null,"Material del curso"),
       el("details",{class:"recurso-taller"},el("summary",null,"Antes de empezar"),el("div",{class:"detalle-taller"},
@@ -549,6 +566,6 @@ function fichaProyecto(curso,unidades,ruta,info){
       el("details",{class:"recurso-taller"},el("summary",null,"Entrega final · "+nombre),el("div",{class:"detalle-taller"},
         el("p",null,info.cierre),
         el("a",{href:info.enlaceFinal},info.accionFinal),
-        info.continuar?el("p",null,el("a",{href:info.continuar},"Continuar con mi agenda en Python Persistence →")):null))),piePortada());
+        info.continuar?el("p",null,el("a",{href:info.continuar},info.textoContinuar||"Continuar con mi agenda en Python Persistence →")):null))),piePortada());
   return {titulo:curso.titulo,nodo};
 }

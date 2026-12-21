@@ -11,6 +11,7 @@ import { unidadRelaciones } from "./paginas/unidad-relaciones.js";
 import { unidadBusqueda } from "./paginas/unidad-busqueda.js";
 import { unidadAgenda } from "./paginas/unidad-agenda.js";
 import { unidadColecciones } from "./paginas/unidad-colecciones.js";
+import { unidadFuentes } from "./paginas/unidad-fuentes.js";
 import { avanceDatos, enlacePF } from "./puente.js";
 // Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
 
@@ -35,12 +36,12 @@ const INTERVALO_MS = 1500;          // Con el servidor conectado: cada cuánto s
 const INTERVALO_BUSQUEDA_MS = 3000; // Sin conexión: cada cuánto se busca el servidor.
 
 export function paginaDe(hash) {
-  const ds=hash.match(/^#\/(?:estructuras\/(0[1-6])|persistencia\/(0[1-6]))\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
+  const ds=hash.match(/^#\/(estructuras|persistencia|procesamiento)\/(0[1-6])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(ds){
     const g=["teoria","practica","repaso"].indexOf(ds[3]),k=Number(ds[4]||0);
-    const u=Number(ds[1]||ds[2]);
-    const tema=ds[2]?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite,unidadMigracion,unidadPruebas][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
-    if(k<=[10,13,10][g])return ()=>unidadPrint(g,k,u,tema);
+    const u=Number(ds[2]);
+    const tema=ds[1]==="procesamiento"?[unidadFuentes][u-1]:ds[1]==="persistencia"?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite,unidadMigracion,unidadPruebas][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
+    if(tema && k<=[10,13,10][g])return ()=>unidadPrint(g,k,u,tema);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){
@@ -91,10 +92,11 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   // Sin dirección (o una que no existe): la portada. Desde allí, «Continuar» lleva a la última pantalla del curso.
   if (!paginaDe(location.hash)) history.replaceState(null, "", location.pathname + "#/");
   const persistencia=location.hash.startsWith("#/persistencia/");
-  const datos=persistencia || location.hash.startsWith("#/estructuras/");
+  const procesamiento=location.hash.startsWith("#/procesamiento/");
+  const datos=procesamiento || persistencia || location.hash.startsWith("#/estructuras/");
   const unidad = datos || /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
   document.body.classList.toggle("unidad-py", unidad);
-  document.body.classList.toggle("curso-python", datos || location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii" || location.hash === "#/cursos/python-data-structures" || location.hash === "#/cursos/python-persistence");
+  document.body.classList.toggle("curso-python", datos || location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii" || location.hash === "#/cursos/python-data-structures" || location.hash === "#/cursos/python-persistence" || location.hash === "#/cursos/python-data-processing");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");
   const taller = !enPortada && !unidad;
   document.body.classList.toggle("taller", taller);
@@ -108,7 +110,8 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   estado.pagina?.soltar?.();
   const pagina = paginaDe(location.hash)();
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
-  if(persistencia) guardarPrefs({ppRuta:location.hash,ppTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
+  if(procesamiento) guardarPrefs({dpRuta:location.hash,dpTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
+  else if(persistencia) guardarPrefs({ppRuta:location.hash,ppTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
   else if(datos) guardarPrefs({dsRuta:location.hash,dsTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
   else if (cursoPF) {
     const ultimo={ruta:location.hash,titulo:pagina.titulo};
@@ -129,7 +132,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   soltarTransiciones();
   soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
   if (unidad) {
-    document.getElementById("marca-sub").textContent = persistencia?"Python Persistence":datos?"Python Data Structures":cursoPF?.titulo || "Python Foundations";
+    document.getElementById("marca-sub").textContent = procesamiento?"Python Data Processing":persistencia?"Python Persistence":datos?"Python Data Structures":cursoPF?.titulo || "Python Foundations";
     const lateral=document.getElementById("lateral");
     lateral.replaceChildren(pagina.indice);
     lateral.scrollTop=0;
@@ -183,7 +186,7 @@ async function leerProgreso(forzar) {
 async function ciclo() {
   clearTimeout(estado.temporizador);
   try {
-    if(location.hash.startsWith("#/estructuras/") || location.hash.startsWith("#/persistencia/"))await avanceDatos();
+    if(/^#\/(estructuras|persistencia|procesamiento)\//.test(location.hash))await avanceDatos();
     else if (location.hash.startsWith("#/foundations/")) {
       await progresoFoundations();
     } else if (conexion.fase !== "conectado") {
