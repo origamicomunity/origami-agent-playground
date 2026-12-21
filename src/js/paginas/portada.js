@@ -1,3 +1,5 @@
+import { solicitar } from "./aula.js";
+import { secuencias, rutaConexion } from "./pasos-foundations.js";
 import { leerPuente } from "../puente.js";
 import { resultadoPruebas } from "./unidad-pruebas.js";
 import { resultadoMigracion } from "./unidad-migracion.js";
@@ -36,14 +38,15 @@ function continuarCurso(curso) {
 function accesoCurso(curso, { conNombre = false, junto = null, inicio = null } = {}) {
   if (curso.estado !== "disponible") return el("p", { class: "nota" }, "Próximamente: todavía no está disponible.");
   const seguir = continuarCurso(curso);
+  const entrada=curso.parte===1 && estado.config?.aulaWeb ? rutaConexion() : curso.entrada;
   const nombre = conNombre ? " el " + curso.numero : "";
   return el("div", { class: "acceso-curso" },
     el("div", { class: "acceso-fila" },
-      el("a", { class: "boton-principal", href: seguir ? seguir.ruta : curso.entrada },
+      el("a", { class: "boton-principal", href: seguir ? seguir.ruta : entrada },
         (seguir ? "Continuar" + (nombre || " donde quedaste") : inicio || "Empezar" + (nombre || " el curso")) + " →"),
       junto),
     seguir ? el("p", { class: "nota" }, seguir.titulo ? ["Te quedaste en «", seguir.titulo, "». "] : null,
-      el("a", { href: curso.entrada }, "Ir al principio del curso")) : null);
+      el("a", { href: entrada }, "Ir al principio del curso")) : null);
 }
 
 function avanceCurso(curso) {
@@ -254,18 +257,23 @@ function tablaEtapas(curso) {
     }))));
 }
 
-const unidadPython = "#/foundations/01/";
+const inicioPython = () => estado.config?.aulaWeb ? rutaConexion() : "#/foundations/00/1";
+
+function inicioUnidad(curso,id){
+  if(curso.parte===1 && estado.config?.aulaWeb)return id==="00"?rutaConexion():secuencias[Number(id)][0].href;
+  return id==="00"?curso.entrada:"#/foundations/"+id+"/teoria";
+}
 
 function materialPython(curso, recurso) {
   const programa = curso.etapas.map(e => {
     const activa = e.estado === "disponible";
-    const href = e.id !== "00" ? "#/foundations/"+e.id+"/teoria" : "#/foundations/"+e.id+"/1";
+    const href = inicioUnidad(curso,e.id);
     return el("a",{class:"pf-fila",href},
       el("span",{class:"pf-id"},e.id),el("strong",null,e.titulo),
       el("span",{class:"pf-ir"},activa ? "Abrir →" : "Ver plan →"));
   });
   return [
-    recurso("Requisitos y herramientas",
+    curso.parte===1 && estado.config?.aulaWeb ? recurso("Empezar desde el navegador",el("p",null,"Conecta un repositorio vacío de GitHub. En las unidades 00 a 06 puedes programar y comprobar las prácticas aquí. Tu entrega final queda en GitHub."),el("a",{href:inicioPython()},"Conectar el proyecto →")) : recurso("Requisitos y herramientas",
       el("dl",{class:"curso-ficha"},curso.ficha.map(f=>[el("dt",null,f.etiqueta),el("dd",null,rico(f.valor))])),
       el("a",{href:curso.entrada},curso.parte===2?"Abrir unidad 07 →":"Preparar mi primera ejecución →")),
     curso.parte===2 ? recurso("Cómo empezar con o sin la entrega anterior",
@@ -273,10 +281,10 @@ function materialPython(curso, recurso) {
       el("p",null,"¿Llegas con experiencia previa? Usa una copia nueva del proyecto. En la práctica 07 encontrarás una base equivalente. No reemplaces código que ya hayas escrito."),
       el("a",{href:"#/foundations/07/practica"},"Abrir la base y conectar →")) :
     recurso("Proyecto y código de partida",
-      el("p",null,"En el primer reto cambiarás el título a mayúsculas. Busca esta línea en tu archivo y conserva las marcas que indican dónde trabajar."),
-      el("div",{class:"pf-consola"},el("span",null,"main.py  /  Reto 1.1"),
+      el("p",null,"Conecta tu propio repositorio. En la unidad 00 vas a añadir una marca al título y a recuperarlo antes de construir la bienvenida."),
+      el("div",{class:"pf-consola"},el("span",null,"main.py  /  Unidad 00"),
         el("pre",{tabindex:"0"},'print("Python Command Center")')),
-      el("a",{href:unidadPython+"practica"},"Conectar el proyecto →")),
+      el("a",{href:inicioPython()},"Conectar el proyecto →")),
     recurso("Programa completo · "+curso.etapas.length+" unidades",
       el("p",null,curso.parte===2?"Desde el menú hasta la entrega de Python Command Center.":"Desde tu primer programa hasta la entrega de la terminal interactiva."),
       el("div",{class:"pf-modulo"},programa))
@@ -286,12 +294,12 @@ function materialPython(curso, recurso) {
 // El recorrido y la vista previa comparten el orden y las rutas del catálogo.
 function unidadesPython(curso) {
   const textos = {
-    "00": ["Ejecuta tu primer programa", "Guarda y ejecuta un archivo de Python para ver tu primer mensaje en la terminal.",
-      "Tu programa muestra su nombre y termina. Así compruebas que Python funciona."],
-    "01": ["Salida con print()", "Construye la pantalla de bienvenida con un título, dos barras y un saludo.",
-      "Con varias llamadas a print() dibujas un marco de 36 signos y añades un saludo."],
-    "02": ["Texto y formato", "Mejora la misma pantalla. Genera las barras y centra el título sin contar espacios a mano.",
-      "El marco pasa de 36 a 44 columnas. El método center() reparte los espacios a ambos lados del título."],
+    "00": ["Ejecuta tu primer programa", estado.config?.aulaWeb?"Descubre qué es Python y usa print() para mostrar tu primer mensaje.":"Conecta tu repositorio vacío. Añade una marca al título, compruébala y recupera el mensaje original.",
+      "Tu primer programa vuelve a mostrar su nombre. Los dos cambios quedan en tu repositorio."],
+    "01": ["Salida con print()", "Usa el título que acabas de guardar para construir una bienvenida de cinco líneas.",
+      "Dos barras de 36 signos enmarcan el título. En la próxima unidad compararás tu programa con esta pantalla."],
+    "02": ["Texto y formato", "Genera las barras sin cambiar la salida. Después centra el título y amplía el marco a 44 columnas.",
+      "El marco mide 44 columnas. La separación y el saludo siguen intactos. En la 03 controlarás el ancho desde un solo lugar."],
     "12": ["Entrega final","Prepara el paquete, comprueba las cinco opciones y entrega tu código con pruebas e instrucciones.",
       "Ana usa las cuatro herramientas y sale. El programa recuerda sus acciones y la entrega queda lista para compartir."],
     "11": ["Calidad y módulos","Separa el menú, las operaciones y las validaciones. Escribe pruebas para comprobar cada herramienta por separado.",
@@ -304,7 +312,7 @@ function unidadesPython(curso) {
       "Ana Sol saluda, consulta la información y sale. El menú vuelve tras cada acción y el cierre muestra qué herramienta abrió al final."],
     "07": ["Condicionales","Abre un menú de cinco opciones y decide qué datos necesita cada herramienta.",
       "Inés elige la opción 3. La terminal convierte 25 °C a 77 °F sin preguntar por las piezas de la calculadora."],
-    "06": ["Entrada y entrega final","Usa input() para personalizar el informe. Valida tres sesiones y entrega tu terminal en un ZIP.",
+    "06": ["Entrada y entrega final",estado.config?.aulaWeb?"Prueba tu terminal con tres personas y guarda la entrega final en tu repositorio.":"Usa input() para personalizar el informe. Valida tres sesiones y entrega tu terminal en un ZIP.",
       "Ana Sol responde desde la terminal. El programa utiliza sus datos para preparar la ficha y calcular el reparto."],
     "05": ["Operadores","Construye una calculadora de ocho operaciones y decide cuándo revisar un reparto.",
       "Con 17 piezas y grupos de 4, la calculadora muestra cuatro grupos y una pieza suelta. El informe pide revisar el reparto."],
@@ -316,7 +324,7 @@ function unidadesPython(curso) {
   return curso.etapas.filter(e=>e.estado==="disponible").map(e=>{
     const [titulo,descripcion,ejemplo]=textos[e.id] || [e.titulo,e.objetivo,e.objetivo];
     const base="#/foundations/"+e.id+"/";
-    return {id:e.id,titulo,descripcion,ejemplo,base,href:e.id==="00"?curso.entrada:base+"teoria"};
+    return {id:e.id,titulo,descripcion,ejemplo,base,href:inicioUnidad(curso,e.id)};
   });
 }
 
@@ -328,7 +336,8 @@ function recorridoPython(unidades,etapas,ruta) {
       el("span",{class:"numero-unidad"},"Unidad "+u.id),el("span",null,u.titulo),
       el("span",{class:"indicador","aria-hidden":"true"}));
     const detalle=el("div",{id,class:"detalle-unidad"},el("p",null,u.descripcion),
-      u.id==="00" ? el("a",{href:u.href},"Abrir unidad 00 →") :
+      u.id==="00" || (estado.config?.aulaWeb && u.base.startsWith("#/foundations/") && Number(u.id)<=6)
+        ? el("a",{href:u.href},"Abrir unidad "+u.id+" →") :
         el("nav",{"aria-label":"Secciones de la unidad "+u.id},
           secciones.map(([ruta,nombre])=>el("a",{href:u.base+ruta,"aria-label":nombre+" de la unidad "+u.id},nombre))));
     return {boton,detalle,fila:el("li",null,el("h3",null,boton),detalle)};
@@ -362,12 +371,12 @@ export function paginaCurso(id) {
   navPortada(
     el("a", { href: "#/" }, el("span", { "aria-hidden": "true" }, "← "), T.volver),
     (curso.etapas || []).length ? el("button", { type: "button", onclick: irA(tituloEtapas) }, "Recorrido") : null,
-    python ? el("a",{href:segunda?"#/foundations/07/practica":unidadPython+"practica"},"Conectar proyecto →") : curso.clonar && estado.config.repo_url ? el("a", { href: estado.config.repo_url, rel: "noopener noreferrer", target: "_blank" }, "Repositorio ↗") : null);
+    python ? el("a",{href:segunda?"#/foundations/07/practica":inicioPython()},"Conectar proyecto →") : curso.clonar && estado.config.repo_url ? el("a", { href: estado.config.repo_url, rel: "noopener noreferrer", target: "_blank" }, "Repositorio ↗") : null);
   const zonaHero = el("div", { class: "acciones" });
   const zonaAvance = el("div", { class: "zona-avance" });
   const zonaCierre = el("div", { class: "acciones" });
   const pintar = pintorConFirma(() => {
-    poner(zonaHero, accesoCurso(curso, {inicio:segunda?"Empezar la unidad 07":python ? "Empezar la unidad 00" : "Empezar con la preparación", junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(tituloEtapas)},"Ver recorrido ↓")}));
+    poner(zonaHero, accesoCurso(curso, {inicio:segunda?"Empezar la unidad 07":python ? estado.config?.aulaWeb?"Paso 0 · Conectar repositorio":"Empezar la unidad 00" : "Empezar con la preparación", junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(tituloEtapas)},"Ver recorrido ↓")}));
     if(!python) poner(zonaAvance, avanceCurso(curso));
     poner(zonaCierre, disponible ? accesoCurso(curso) : null);
   });
@@ -396,7 +405,7 @@ export function paginaCurso(id) {
             python ? el("div",{class:"pf-paso"},
               el("strong",null,segunda?"Unidades 07–12 · Python Command Center":"Unidades 00–06 · Terminal interactiva"),
               el("a",{href:segunda?"#/foundations/07/practica":"#/foundations/06/practica/4"},segunda?"Retomar mi archivo o usar la base →":"Ver la entrega final →")):null,
-            el("p",{class:"nota-taller"},"Python 3.11+  ·  Git  ·  Editor de código")),
+            el("p",{class:"nota-taller"},python && !segunda && estado.config?.aulaWeb?"Unidades 00–06  ·  Editor integrado  ·  GitHub":"Python 3.11+  ·  Git  ·  Editor de código")),
           el("img",{class:"pf-portada",src:curso.tarjeta.src,alt:curso.tarjeta.alt,width:1440,height:655})))),
     el("section",{class:"portada-seccion recorrido-taller","aria-labelledby":"titulo-etapas"},
       el("div",{class:"pf-programa"},
@@ -436,7 +445,16 @@ export function paginaCurso(id) {
         el("div",{class:"cierre-accion"},zonaCierre))),
     piePortada());
   pintar();
-  if(python && leerPrefs().conexionPF) {
+  if(python && !segunda && estado.config?.aulaWeb){
+    solicitar("estado").then(({repo})=>{
+      if(!repo || !zonaAvance.isConnected)return;
+      const pasos=secuencias.flat();
+      const hechos=new Set(repo.historial.map(h=>h.reto));
+      const aprobados=pasos.filter(p=>hechos.has(p.clave)).length;
+      poner(zonaAvance,el("p",{class:"nota-taller"},aprobados+"/"+pasos.length+" pasos completados"+(hechos.has("6")?" · Proyecto entregado ✓":"")));
+    }).catch(()=>{});
+  }
+  if(python && (segunda || !estado.config?.aulaWeb) && leerPrefs().conexionPF) {
     leerPuente(zonaAvance).then(datos=>{
       if(!zonaAvance.isConnected)return;
       const logradas=unidades.filter(({id})=>{

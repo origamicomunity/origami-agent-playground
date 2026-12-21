@@ -20,6 +20,8 @@ import { unidadFuentes } from "./paginas/unidad-fuentes.js";
 import { avanceDatos, enlacePF } from "./puente.js";
 // Rutas de la plataforma, navegación entre páginas, lectura periódica del progreso (polling) y arranque.
 
+import { paginaConexion } from "./paginas/recorrido-foundations.js";
+import { secuencias } from "./paginas/pasos-foundations.js";
 import { foundations, progresoFoundations } from "./paginas/foundations.js";
 import { api, cambiarFase, guardarCache, mostrarError, ocultarError, pintarConexion, progresoDeCache, RE_CONECTAR, revisarConexion, tomarConexionDeHash } from "./conexion.js";
 import { el } from "./dom.js";
@@ -47,6 +49,13 @@ export function paginaDe(hash) {
     const u=Number(ds[2]);
     const tema=ds[1]==="procesamiento"?[unidadFuentes,unidadNormalizacion,unidadLotes,unidadDocumentos,unidadConsultas,unidadEntregaDatos][u-1]:ds[1]==="persistencia"?[unidadArchivos,unidadJSON,unidadRepositorio,unidadSQLite,unidadMigracion,unidadPruebas][u-1]:[estructuras,unidadColecciones,unidadAgenda,unidadBusqueda,unidadRelaciones,unidadIntegracion][u-1];
     if(tema && k<=[10,13,10][g])return ()=>unidadPrint(g,k,u,tema);
+  }
+  const conectarPF=estado.config?.aulaWeb && hash.match(/^#\/foundations\/0([0-6])\/paso\/0$/);
+  if(conectarPF)return ()=>paginaConexion(Number(conectarPF[1]));
+  const ejercicio=estado.config?.aulaWeb && hash.match(/^#\/foundations\/0([1-6])\/paso\/([1-5])$/);
+  if(ejercicio){
+    const u=Number(ejercicio[1]),paso=secuencias[u][Number(ejercicio[2])-1];
+    if(paso)return ()=>foundations(u,1,paso.k,true);
   }
   const seccion=hash.match(/^#\/foundations\/(0[1-9]|1[0-2])\/(teoria|practica|repaso)(?:\/(\d{1,2}))?$/);
   if(seccion){
@@ -99,7 +108,7 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   const persistencia=location.hash.startsWith("#/persistencia/");
   const procesamiento=location.hash.startsWith("#/procesamiento/");
   const datos=procesamiento || persistencia || location.hash.startsWith("#/estructuras/");
-  const unidad = datos || /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
+  const unidad = datos || (estado.config?.aulaWeb && location.hash.startsWith("#/foundations/00/")) || /^#\/foundations\/(?:0[1-9]|1[0-2])\//.test(location.hash);
   document.body.classList.toggle("unidad-py", unidad);
   document.body.classList.toggle("curso-python", datos || location.hash.startsWith("#/foundations/") || location.hash === "#/cursos/python-foundations" || location.hash === "#/cursos/python-foundations-ii" || location.hash === "#/cursos/python-data-structures" || location.hash === "#/cursos/python-persistence" || location.hash === "#/cursos/python-data-processing");
   const enPortada = !unidad && location.hash.startsWith("#/foundations/") || location.hash === "#/" || location.hash.startsWith("#/cursos/");

@@ -544,3 +544,33 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .dp-archivos>div {grid-template-columns:1fr;gap:.2rem}
   .u-print .dp-auditoria li {gap:.55rem}
 }
+/* Foundations I · Prácticas y versiones del proyecto */
+.pf-pedido {display:grid;gap:.75rem;margin:1rem 0 1.4rem}
+.pf-pedido>div {display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.7rem;align-items:baseline}
+.pf-pedido dt {font:500 .78rem/1.6 var(--mono);color:var(--hielo);text-transform:uppercase;letter-spacing:.04em}
+.pf-pedido dd {margin:0;line-height:1.55}
+#pf-repo:empty,[data-piloto]:empty {display:none}
+#pf-repo .pf-git {margin:0 0 1.3rem;border:1px solid var(--linea);border-radius:10px;background:var(--arena-suave);padding:.85rem 1rem;overflow-wrap:anywhere}
+#pf-repo .pf-git summary {font:500 .84rem/1.55 var(--mono);color:var(--hielo);cursor:pointer}
+.pf-git-id {margin-right:.9rem}
+.pf-git-estado {display:inline-block;color:var(--secundario)}
+.pf-git-lista {margin:1rem 0 0;padding:0}
+.pf-git-lista li {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:.4rem;padding:.5rem 0;border-top:1px solid var(--linea);font-size:.92rem}
+.pf-git-lista :is(a,code) {font:.82rem var(--mono);color:var(--hielo)}
+.pf-url {display:grid;gap:.45rem;margin-top:1.15rem;font-weight:600}
+.pf-url input {font:400 1rem/1.5 var(--sans);width:100%;min-width:0;padding:.75rem;background:var(--fondo);border:1px solid var(--linea-fuerte);color:var(--tinta);border-radius:8px}
+.pf-contraste {margin-block:1rem}
+.pf-contraste .u-tools {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.pf-lineas {margin-top:.75rem;padding:.85rem 0;background:var(--terminal);border-radius:10px;overflow:auto;color:var(--terminal-texto);font:.85rem/1.85 var(--mono)}
+.pf-lineas>div {display:flex;align-items:baseline;min-width:max-content;padding-inline:.85rem;gap:1rem}
+.pf-lineas .pf-distinta {background:var(--python-suave)}
+.pf-lineas span {width:7ch;flex:none;text-align:right;color:var(--hielo);font-size:.8rem}
+.pf-lineas code {white-space:pre;background:none;padding:0;color:inherit;font:inherit}
+.proyecto-python .pf-fuente {margin-top:1rem;color:var(--hielo)}
+.pf-leccion .comando code,.pf-leccion .bloque {min-width:0;overflow-wrap:anywhere}
+.pf-leccion textarea,.pf-leccion input {max-width:100%}
+@media(max-width:580px){
+  .pf-pedido>div {grid-template-columns:minmax(0,1fr);gap:.15rem}
+  .pf-leccion article {min-width:0;overflow-wrap:anywhere}
+  .pf-leccion .comando {flex-wrap:wrap}
+}

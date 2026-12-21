@@ -72,7 +72,7 @@ const tareas = [
     pasos:[
       "Antes del primer print, asigna los cinco valores de la tabla. Solo ancho es un número entero.",
       'Forma titulo uniendo nombre, " v" y version. Crea barra con el signo = y separador con el signo -. Repite cada signo según ancho.',
-      "Actualiza el marco usando barra y titulo.center(ancho). En la zona 1.3 conserva la línea vacía y sustituye el saludo por la ficha del sistema. Usa las cuatro variables de texto."
+      "Actualiza el marco usando barra y titulo.center(ancho). Conserva la línea vacía después del marco y sustituye el saludo por la ficha del sistema. Usa las cuatro variables de texto."
     ],
     pista:'En print("Usuario    :", usuario) la etiqueta lleva comillas y la variable se lee sin ellas. La coma añade un espacio.', tema:2
   },
@@ -134,13 +134,19 @@ function proyecto(k){
       abrir("Pista",p(pista),el("a",{href:micro(tema)},"Repasar el concepto →")),
       final?null:[p("La solución aparece después del primer intento."),detalle])];
 }
+const transferenciaWeb={lab:"En labs/extra03.py guarda Norte en sala. Guarda ese valor en anterior antes de cambiar sala a Sur. Muestra las dos variables con una flecha en una sola llamada.",meta:"Norte -> Sur",sol:'sala = "Norte"\nanterior = sala\nsala = "Sur"\nprint(anterior, "->", sala)'};
+function practicaWeb(k){
+  if(k===13)return transferenciaWeb;
+  const {titulo,pasos,pista,tema}=tareas[k-1];
+  return {titulo,pasos,pista,tema,tabla:(k===1||k===4)?tablaConfig(k===4):null,meta:pantalla(k),sol:k===4?null:ejemplo(k)};
+}
 function extra(){
-  const sol=abrir("Comparar después de intentar",codigo('sala = "Norte"\nanterior = sala\nsala = "Sur"\nprint(anterior, "->", sala)'));
+  const sol=abrir("Comparar después de intentar",codigo(transferenciaWeb.sol));
   sol.hidden=true;
   sol.dataset.solucion="";
   return bloque("turno","Transferencia","Anuncia un cambio de sala",
-    p("En labs/extra03.py guarda Norte en sala. Guarda ese valor en anterior antes de cambiar sala a Sur. Muestra las dos variables con una flecha en una sola llamada."),
-    vistaArchivo("extra03"),salida("Norte -> Sur"),comando("python labs/extra03.py"),comando("python comprobar.py lab extra03"),
+    p(transferenciaWeb.lab),
+    vistaArchivo("extra03"),salida(transferenciaWeb.meta),comando("python labs/extra03.py"),comando("python comprobar.py lab extra03"),
     el("div",{class:"v-res","data-lab":"extra03","aria-live":"polite"}),sol);
 }
 const examen=[
@@ -173,4 +179,4 @@ function contenido(g,k){
   return repaso(k,lecciones,"03",micro);
 }
 
-export const variables={lecciones,retos,claves,micro,conectar,contenido};
+export const variables={practicaWeb,lecciones,retos,claves,micro,conectar,contenido};

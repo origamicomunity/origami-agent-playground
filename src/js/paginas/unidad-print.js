@@ -1,3 +1,6 @@
+import { estado } from "../estado.js";
+import { recorrido } from "./recorrido-foundations.js";
+import { pedido, recordar, ayuda, cierre, mostrarPiloto, mostrarRepositorio } from "./piloto-foundations.js";
 import { entrega } from "./unidad-entrega.js";
 import { calidad } from "./unidad-calidad.js";
 import { validacion } from "./unidad-validacion.js";
@@ -10,7 +13,7 @@ import { tipos } from "./unidad-tipos.js";
 import { variables } from "./unidad-variables.js";
 import { formato } from "./unidad-formato.js";
 import { panelConexion, conectar } from "../puente.js";
-import { micro, clase, practica, vistaArchivo, repaso, diagnostico, cierreExtra, mapa, taller, evaluacion, transferencia, glosario } from "./estudio.js";
+import { micro, clase, practica, vistaArchivo, repaso, diagnostico, mapa, taller, evaluacion, transferencia, glosario } from "./estudio.js";
 import { lecciones } from "../microlecciones.js";
 import { el, poner, rico } from "../dom.js";
 import { bloqueCodigo, comando } from "../codigo.js";
@@ -66,7 +69,7 @@ function visor() {
   return bloque("ejemplo","Laboratorio · Salida paso a paso","¿Dónde aparecerá la siguiente palabra?",
     p("Avanza una línea y cambia los dos parámetros. La barra vertical marca el cursor. Compara el espacio entre palabras con el espacio que queda al final."),
     el("div",{class:"u-tools"},sep,end),pantalla,el("div",{class:"u-tools"},atras,sigue,reinicio),
-    el("p",{class:"nota"},"Las nueve combinaciones se ejecutaron previamente con Python. Para probar tu propio código usa la terminal."));
+    el("p",{class:"nota"},estado.config?.aulaWeb?"Puedes probar tu propio código en el editor de Práctica.":"Las nueve combinaciones se ejecutaron previamente con Python. Para probar tu propio código usa la terminal."));
 }
 
 function predice(){
@@ -92,7 +95,11 @@ export function mostrarResultados(zona, datos){
   const final=datos[u];
   const resumen=aprobados+"/3 retos · "+(final?.anterior?"Entrega aprobada · versión anterior":final?.cambio?"Entrega por actualizar":final?.ok?"Entrega aprobada":final?"Revisa tu entrega":"Sin entrega final");
   const labs=cfg.lecciones.filter((_,i)=>datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.ok&&!datos["lab-"+String(u).padStart(2,"0")+"."+(i+1)]?.cambio).length;
-  if(u<3)poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:11,value:labs+aprobados,"aria-label":"Prácticas aprobadas"}),labs+"/8 laboratorios · "+resumen);
+  if(u<3){
+    poner(zona,el("a",{href:cfg.conectar},"● Conectado"),el("progress",{max:3,value:aprobados,"aria-label":"Retos del proyecto"}),resumen+" · "+labs+"/8 laboratorios opcionales");
+    mostrarPiloto(datos);
+    mostrarRepositorio(datos);
+  }
   if(u>=3){
     const completa=final?.ok&&(!final.cambio||final.anterior);
     poner(zona,el("a",{href:cfg.conectar},"● Conectado"),
@@ -139,7 +146,8 @@ export function mostrarResultados(zona, datos){
     final?.anterior?p("Conservas la aprobación de esta unidad. Tu archivo ya cambió para una unidad posterior."):final?.cambio?p("El archivo cambió. Ejecuta de nuevo la entrega completa."):final&&!final.ok?resultado(final,null,cfg,u):null,
     final?.ok&&!final.cambio?el("ul",null,(final.criterios||final.pendientes.map(t=>[false,t])).map(([ok,t])=>
       el("li",{class:ok?"u-ok":"u-fallo"},(ok?"✓ ":"Revisa · ")+t))):final?null:p("Aquí aparecerá el detalle de la primera comprobación completa."),
-    final?.ok&&!final.cambio?el("a",{href:cfg.conectar+"/5"},"Ver laboratorios →"):null,
+    final?.ok&&(!final.cambio||final.anterior)?el("a",{href:"#/foundations/0"+u+"/repaso"},"Explicar mis decisiones en el repaso →"):null,
+    el("p",null,el("a",{href:cfg.conectar+"/5"},"Ver laboratorios opcionales →")),
     u<3&&final?.ok?el("p",null,el("a",{href:"#/foundations/0"+(u+1)+"/teoria"},"Continuar a la unidad 0"+(u+1)+" →")):null);
 }
 
@@ -147,8 +155,12 @@ function resultado(d,lab,cfg,u){
   if(!d)return "Sin intentos · Ejecuta el comprobador para ver el resultado aquí.";
   if(d.anterior)return "✓ Superado en la versión anterior de main.py.";
   if(d.cambio)return "Guardaste cambios desde el último intento. Vuelve a comprobar el archivo.";
-  if(d.ok)return "✓ Superado · Intentos "+d.intentos;
+  if(d.ok)return "✓ Superado · Intentos "+d.intentos+(d.commit?" · Commit enviado "+d.commit.slice(0,8):"");
   const aviso=d.pendientes.join(" ");
+  if(u===2 && !lab && (d.base || /pantalla de partida/.test(aviso))){
+    return [el("strong",{class:"u-fallo"},"Por corregir · Intentos "+d.intentos),p(d.pendientes[0]),
+      el("a",{href:d.base?cfg.micro(3):cfg.conectar},d.base?"Repasar repetición →":"Elegir una base →")];
+  }
   const tema=u===12?(lab?.startsWith("12.")?Number(lab.at(-1)):/README/i.test(aviso)?7:/import/i.test(aviso)?3:/assert/i.test(aviso)?6:8):u===11?(lab?.startsWith("11.")?Number(lab.at(-1)):/import/i.test(aviso)?5:/anota/i.test(aviso)?2:8):u===10?(lab?.startsWith("10.")?Number(lab.at(-1)):/ValueError|temperatura/i.test(aviso)?3:/grupo|reparto/i.test(aviso)?7:8):u===9?(lab?.startsWith("09.")?Number(lab.at(-1)):/mostrar_menu/.test(aviso)?2:/saludar/.test(aviso)?4:/None/.test(aviso)?6:/lista/.test(aviso)?7:8):u===8?(lab?.startsWith("08.")?Number(lab.at(-1)):/IndexError/.test(aviso)?2:/enumerate/.test(aviso)?5:/while|EOFError/.test(aviso)?6:8):u===7?(lab?.startsWith("07.")?Number(lab.at(-1)):/IndentationError|sangría/.test(aviso)?3:/ZeroDivisionError|cantidades/.test(aviso)?7:/EOFError|calculadora/.test(aviso)?8:5):u===6?(lab?.startsWith("06.")?Number(lab.at(-1)):/Error/.test(aviso)?8:/nombre|usuario/i.test(aviso)?3:/entero|int\(/.test(aviso)?5:7):u===5?(lab?.startsWith("05.")?Number(lab.at(-1)):/ZeroDivisionError/.test(aviso)?8:/promedio/i.test(aviso)?5:/disponible|revisar/i.test(aviso)?7:/mayor|exacto/.test(aviso)?6:/grupos|resto|potencia/.test(aviso)?3:1):u===4?(lab?.startsWith("04.")?Number(lab.at(-1)):/ValueError|TypeError|perfil/.test(aviso)?8:/pausa|float/.test(aviso)?4:/historial|ultimo/.test(aviso)?7:/estado|marcha/i.test(aviso)?6:/resumen/i.test(aviso)?5:3):u===3?(lab?.startsWith("03.")?Number(lab.at(-1)):/NameError/.test(aviso)?4:/ancho/.test(aviso)?1:8):u===2?(lab?.startsWith("02.")?Number(lab.at(-1)):/barra|repite/i.test(aviso)?3:6):lab&&lab!=="extra"? Number(lab.at(-1)):lab==="extra"?6:/pegado|vacía|espacios/.test(aviso)?7:/repite/.test(aviso)?1:/Error/.test(aviso)?8:3;
   return [el("strong",{class:"u-fallo"},"Por corregir · Intentos "+d.intentos),p(aviso),
     d.esperado?el("div",{class:"v-compara"},el("div",null,"Ejemplo válido",terminal(d.esperado)),el("div",null,"Tu salida",terminal(d.obtenido||"Sin texto"))):null,
@@ -164,49 +176,56 @@ const nombres=[
   ["Diagnóstico y repaso",...lecciones.map(l=>l.titulo),"Predicciones","Evaluación final"]
 ];
 
-function proyecto(i){
-  const consignas=[
-    ["1.1","En la zona 1.1 de main.py cambia solo el texto de la llamada existente. Escribe las tres palabras en mayúsculas y guarda el archivo. Conserva los comentarios TODO para ubicar los siguientes pasos.",nombre,"Conserva los paréntesis y las comillas. Solo cambia el contenido.",'print("'+nombre+'")'],
-    ["1.2","Conserva el título de 1.1. En 1.2A añade una llamada antes del título y en 1.2B otra después. Cada una debe escribir la misma barra de 36 caracteres. Elige =, - o *. Guarda las dos zonas.",[barra,nombre,barra].join("\n"),"Deja que cada llamada termine su propia línea. Puedes copiar los signos del ejemplo.",'print("'+barra+'")  # En cada una de las dos zonas'],
-    ["1.3","Completa únicamente la zona 1.3. Añade una línea vacía y el saludo exacto con su punto final. Conserva el título y ambas barras. Centrar el nombre es opcional.",objetivo,"La primera llamada de esta zona no necesita argumentos.",solucion.split("\n").slice(3).join("\n")]
+const consignas=[
+    ["El título que recuperaste en la unidad 00.","En la zona 1.1, pasa las tres palabras a mayúsculas y guarda.","Una sola llamada a `print` con el título.",nombre,
+      "Revisa lo que está dentro de las comillas.",'print("'+nombre+'")'],
+    ["El título en mayúsculas.","En 1.2A y 1.2B dibuja dos barras iguales de 36 signos. Elige =, - o *.","El título entre las dos barras, en su propia línea.",[barra,nombre,barra].join("\n"),
+      "Cada llamada a print termina su propia línea. Puedes copiar los signos del ejemplo.",'print("'+barra+'")  # Una vez en cada zona'],
+    ["Un marco de tres líneas.","Completa la zona 1.3. Deja una línea vacía y añade el saludo exacto, con su punto.","El marco y el título. Centrarlo todavía es opcional.",objetivo,
+      "La primera llamada en esta zona no necesita argumentos.",solucion.split("\n").slice(3).join("\n")]
   ];
-  const [id,tarea,salida,pista,respuesta]=consignas[i];
-  const solucionLocal=abrir("Solución de la zona",codigo(respuesta));
-  solucionLocal.dataset.solucion="";solucionLocal.hidden=true;
+function proyecto(i){
+  const id="1."+(i+1);
+  const [base,tarea,conserva,salida,pista,respuesta]=consignas[i];
   return [
-    bloque("turno","Reto "+id+" · main.py","Completa la zona marcada",p(tarea),
-      vistaArchivo("main",id),el("p",{class:"nota"},"Esta vista se actualiza al guardar en tu editor. Las líneas azules señalan la zona del reto.")),
+    bloque("turno","Reto "+id+" · main.py",["Identifica la terminal","Enmarca el título","Saluda al equipo"][i],pedido(base,tarea,conserva),
+      vistaArchivo("main",id),el("p",{class:"nota"},"Las líneas azules señalan la zona editable. Guarda los cambios en tu editor.")),
     bloque("ejemplo","Objetivo","Salida esperada",terminal(salida)),
-    bloque("aplicacion","Terminal 2 · origami-python-foundations","Ejecuta y comprueba",p("Ejecuta cada comando por separado. El primero muestra tu salida. El segundo envía el resultado a la guía. Busca la marca ✓ Superado antes de continuar."),comando("python main.py"),check(i+1),
+    bloque("aplicacion","Terminal 2 · Tu repositorio","Ejecuta y comprueba",p("Ejecuta cada comando por separado. El primero muestra tu salida y el segundo la comprueba."),comando("python main.py"),check(i+1),
       el("div",{class:"v-res","data-prueba":claves[i],"aria-live":"polite"},"Leyendo resultado…"),
-      abrir("Pista",p(pista)),el("p",{class:"nota"},"La solución se habilita después de tu primer intento."),solucionLocal)
+      ayuda(id,"pista","Pista",p(pista)),el("p",{class:"nota"},"La solución se habilita después de tu primer intento."),ayuda(id,"solución","Solución de la zona",codigo(respuesta)))
   ];
 }
 function contenido(g,k){
   if(g===0){
-    if(!k)return mapa();
+    if(!k)return [recordar(1),mapa()];
     if(k===9)return visor();
     if(k===10)return glosario();
     return [clase(k),k===8?taller():null];
   }
   if(g===1){
-    if(!k)return panelConexion();
+    if(!k)return [bloque("turno","Tu proyecto · Unidad 01","Convierte el título en una bienvenida",
+      pedido("El título original de la unidad 00.","Construye una pantalla de cinco líneas para el equipo.","El mismo archivo `main.py` y sus marcas TODO."),
+      el("a",{class:"chip-python",href:conectar+"/1"},"Abrir el reto 1.1 →"),
+      el("p",null,el("a",{href:"#/foundations/00/4"},"Practicar primero cómo guardar y ejecutar →"))),
+      abrir("Preparar o conectar el proyecto",panelConexion())];
     if(k<4)return proyecto(k-1);
-    if(k===4)return [bloque("turno","Checkpoint 01 · main.py","Comprueba los tres retos juntos",
+    if(k===4)return [bloque("turno","Entrega 01 · main.py","Guarda tu primera bienvenida",
       p("Guarda el archivo. Ejecuta los dos comandos en tu segunda terminal y deja abierto el servidor en la primera."),
-      comando("python main.py"),comando("python comprobar.py 1"),terminal(objetivo)),
+      comando("python main.py"),comando("python comprobar.py 1"),el("div",{"data-piloto":"entrega","data-entrega":"1"})),
       el("section",{class:"bloque",id:"u-informe","aria-live":"polite"},"Consultando la terminal…")];
     return k===13?transferencia():practica(k-4);
   }
   if(!k)return [p("Responde por tema o ve a la evaluación final. Tus elecciones y explicaciones se guardan en este navegador."),diagnostico(),
     el("div",{class:"u-tools"},el("a",{class:"chip-python",href:url(2,1)},"Empezar por tema →"),el("a",{href:url(2,10)},"Ir a la evaluación →"))];
   if(k===9)return predice();
-  if(k===10)return [evaluacion(),cierreExtra()];
+  if(k===10)return [evaluacion(),cierre(1)];
   return repaso(k);
 }
 
 export function unidadPrint(g,k,u=1,ds=null){
   const curso=ds??cursos[u]??null;
+  if(!ds && u<=6 && estado.config?.aulaWeb)return recorrido(u,g,k,curso,consignas,curso?.contenido||contenido);
   const procesamiento=ds?.curso==="python-data-processing";
   const persistencia=ds?.curso==="python-persistence";
   const siguiente=u===6?"Python Foundations II":["","Unidad 02 · Texto y formato","Unidad 03 · Variables","Unidad 04 · Tipos y conversiones","Unidad 05 · Operadores","Unidad 06 · Entrada de datos","Unidad 07 · Condicionales","Unidad 08 · Listas y bucles","Unidad 09 · Funciones","Unidad 10 · Validación y errores","Unidad 11 · Calidad y módulos","Unidad 12 · Entrega final","Volver al curso"][u];
@@ -240,7 +259,7 @@ export function unidadPrint(g,k,u=1,ds=null){
       el("summary",null,t),
       el("ul",null,secciones[h].map((nombre,i)=>[
         h===1&&i===1?el("li",{class:"pf-etiqueta"},ds?"Proyecto · centro/"+ds.archivo:u===12?"Proyecto · entrega/":"Proyecto · main.py"):null,
-        h===1&&i===5?el("li",{class:"pf-etiqueta"},ds||u>=3?"Laboratorios opcionales":"Laboratorios"):null,
+        h===1&&i===5?el("li",{class:"pf-etiqueta"},"Laboratorios opcionales"):null,
         tema(h,i,nombre)])));
   }
   const indice=el("div",{class:"u-indice"},temas,el("div",{id:"indice-unidad"},
@@ -254,8 +273,9 @@ export function unidadPrint(g,k,u=1,ds=null){
     el("p",{class:"antetitulo"}, "Unidad "+id+"   /   "+grupos[g]+(g===0&&k>0&&k<=8?"   ·   "+k+" de 8":g===1&&k>4&&k<13?"   ·   Laboratorio "+id+"."+(k-4):"")),
     cabecera(ds?.proyecto??(ds?"Smart Task Manager":"Python Command Center"),lista[k]),
     g===1?el("div",{id:"pf-estado","data-unidad":u,"data-curso":ds?.curso,"aria-live":"polite"},"Buscando servidor…"):null,
+    !ds && u<=2 && g===1?el("div",{id:"pf-repo"}):null,
     curso?curso.contenido(g,k):contenido(g,k),
     pieNavegacion(k?[enlace(g,k-1),lista[k-1]]:[ficha,nombreCurso],
-      (ds||u>=3)&&g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,ds.tituloSiguiente]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
+      g===1&&k===4?[enlace(2),"Preguntas de repaso"]:k<lista.length-1?[enlace(g,k+1),lista[k+1]]:g<2?[enlace(g+1),grupos[g+1]]:ds?.siguiente?[ds.siguiente,ds.tituloSiguiente]:ds||u===12?[ficha,"Volver al curso"]:[destino,siguiente]));
   return {titulo:grupos[g]+" · "+lista[k],nodo,indice};
 }

@@ -68,7 +68,7 @@ const tareas=[
   ["Recibe el ancho como texto",[
     'Abre el main.py de la misión 03. Sustituye ancho = 56 por una asignación a ancho_texto con el valor de la tabla.',
     "Convierte ancho_texto con int y guarda el resultado en ancho antes de calcular barra, separador y el título centrado.",
-    "Conserva version como texto. Tu salida debe seguir teniendo 56 columnas. Comprueba con type en la terminal de Python si tienes dudas y deja la salida de main.py sin diagnósticos."
+    "Conserva version como texto. Tu salida debe seguir teniendo 56 columnas. Si tienes dudas, prueba con type. Retira las impresiones de diagnóstico antes de comprobar."
   ],"La cadena original tiene tres caracteres. Solo debes usar el entero resultante en la repetición y en center.",3],
   ["Añade el límite y la pausa",[
     "Agrega los dos ajustes de la tabla. Convierte limite_texto a un entero llamado limite y pausa_texto a un decimal llamado pausa.",
@@ -132,13 +132,19 @@ const glosario=[
   ["Conversión","Obtiene un valor de otro tipo cuando es posible."],["Validación","Comprueba si el dato cumple las reglas del programa."],
   ["TypeError","La operación recibió un tipo incompatible."],["ValueError","El tipo es admisible pero el contenido resulta inadecuado."]
 ];
+const transferenciaWeb={lab:'En labs/extra04.py convierte "2.50" con float y guarda el resultado en peso. Usa str y + para añadir la unidad.',meta:"2.5 kg",sol:'peso = float("2.50")\nprint(str(peso) + " kg")'};
+function practicaWeb(k){
+  if(k===13)return transferenciaWeb;
+  const [titulo,pasos,pista,tema]=tareas[k-1];
+  return {titulo,pasos,pista,tema,tabla:k!==3?tabla(k):null,meta:salidaPerfil(k),sol:k===4?null:ejemploPerfil(k)};
+}
 function extra(){
-  const sol=abrir("Comparar con una solución",codigo('peso = float("2.50")\nprint(str(peso) + " kg")'));
+  const sol=abrir("Comparar con una solución",codigo(transferenciaWeb.sol));
   sol.hidden=true;
   sol.dataset.solucion="";
   return bloque("turno","Transferencia","Prepara una etiqueta de envío",
-    p('En labs/extra04.py convierte "2.50" con float y guarda el resultado en peso. Usa str y + para añadir la unidad.'),
-    vistaArchivo("extra04"),salida("2.5 kg"),comando("python labs/extra04.py"),comando("python comprobar.py lab extra04"),
+    p(transferenciaWeb.lab),
+    vistaArchivo("extra04"),salida(transferenciaWeb.meta),comando("python labs/extra04.py"),comando("python comprobar.py lab extra04"),
     el("div",{class:"v-res","data-lab":"extra04","aria-live":"polite"}),sol);
 }
 function contenido(g,k){
@@ -164,4 +170,4 @@ function contenido(g,k){
     puntos:["La versión es una etiqueta y perdería el cero final.","El ancho requiere un entero y la pausa admite fracciones.","Convertir el ancho no garantiza que el título quepa."]})];
   return repaso(k,lecciones,"04",micro);
 }
-export const tipos={lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};
+export const tipos={practicaWeb,lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};

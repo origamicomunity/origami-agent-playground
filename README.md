@@ -1,5 +1,11 @@
 # ORIGAMI · Plataforma de cursos
 
+## Prueba de Python Foundations I
+
+[Descarga el aula y sigue la guía de inicio](scripts/AULA.md). Ejecuta `npm run aula` en la carpeta del proyecto y abre el [paso 0](http://127.0.0.1:5412/#/foundations/00/paso/0). El arranque prepara los ejercicios de Python automáticamente. Puedes conectar tu repositorio o practicar en local.
+
+## Otros cursos
+
 El catálogo incluye Agent Workshop y Python Foundations. Para iniciar los dos cursos desde sus repositorios ejecuta `npm run local`. Consulta [integración local](INTEGRACION.md) para configurar rutas, puertos y pruebas.
 
 ## Guía específica de Agent Workshop

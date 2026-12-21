@@ -29,7 +29,7 @@ export function cabecerasPara(ruta, reglas) {
   return salida;
 }
 
-export function crearServidor({ dir = join(RAIZ, "dist"), https = null } = {}) {
+export function crearServidor({ dir = join(RAIZ, "dist"), https = null, aula = null } = {}) {
   const base = resolve(dir);
   const reglas = reglasDeCabeceras();
   const manejar = (pedido, respuesta) => {
@@ -37,6 +37,7 @@ export function crearServidor({ dir = join(RAIZ, "dist"), https = null } = {}) {
       respuesta.writeHead(codigo, { "Content-Type": tipo, "Content-Length": Buffer.byteLength(cuerpo), ...extra });
       respuesta.end(pedido.method === "HEAD" ? undefined : cuerpo);
     };
+    if (aula && pedido.url === "/api/aula") return aula(pedido, respuesta);
     if (pedido.method !== "GET" && pedido.method !== "HEAD") return enviar(405, "Método no permitido", "text/plain; charset=utf-8", { Allow: "GET, HEAD" });
     let ruta;
     try {

@@ -372,6 +372,11 @@
     },
     {
       "id": "python-foundations",
+      "repositorioAlumno": {
+        "web": "https://github.com/",
+        "crear": "https://github.com/new",
+        "herramientas": "https://github.com/origamicomunity/origami-python-foundations.git"
+      },
       "tarjeta": {
         "orden": 1,
         "tema": "Python",
@@ -423,7 +428,7 @@
       "ficha": [
         {
           "etiqueta": "Proyecto",
-          "valor": "Terminal interactiva. Entrega tu programa y una guía de uso en un ZIP al terminar la unidad 06."
+          "valor": "Terminal interactiva. Construye un programa que otras personas puedan usar desde la terminal."
         },
         {
           "etiqueta": "Punto de partida",
@@ -431,7 +436,7 @@
         },
         {
           "etiqueta": "Práctica local",
-          "valor": "En la unidad 01 abre Práctica → Conectar el proyecto. Allí podrás clonar origami-python-foundations, conectar la guía y empezar con main.py."
+          "valor": "Empieza en la unidad 00 con tu repositorio vacío. En las unidades 00 a 02 cada cambio aprobado se guarda y se envía a tu repositorio."
         }
       ],
       "etapas": [

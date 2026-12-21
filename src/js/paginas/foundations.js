@@ -1,6 +1,8 @@
+import { recorrido } from "./recorrido-foundations.js";
 import {leerPuente,desconectado} from "../puente.js";
 import { unidadPrint, mostrarResultados } from "./unidad-print.js";
 import { el, poner } from "../dom.js";
+import { faseInicial, mostrarInicio, mostrarRepositorio } from "./piloto-foundations.js";
 import { estado } from "../estado.js";
 
 const fases = ["Descubre", "Aprende", "Predice", "Haz", "Comprueba", "Conecta"];
@@ -11,22 +13,20 @@ const link = (href, texto, activo=false) => el("a", { href, "aria-current": acti
 export async function progresoFoundations() {
   const zona = document.getElementById("pf-estado");
   if (!zona) return;
-  let mensaje;
   try {
     const datos=await leerPuente(zona);
     if(!zona.isConnected)return;
     if (conProyecto(Number(zona.dataset.unidad))) return mostrarResultados(zona, datos);
-    const d = datos[zona.dataset.unidad];
-    const total = [0,1,2,3,4,5,6].filter(i=>datos[i]?.ok).length;
-    mensaje = total + "/7 prácticas aprobadas · " + (d ? (d.ok ? "Superada" : d.pendientes.join(" ")) + " · Intentos " + d.intentos : "Sin intentos en esta unidad");
+    mostrarInicio(zona,datos);
+    mostrarRepositorio(datos);
   } catch(e) {
     return desconectado(zona,e);
   }
-  if (zona.textContent !== mensaje) zona.textContent = mensaje;
 }
 
 export function foundations(i,j,n,actual=false) {
   if (conProyecto(i)) { queueMicrotask(progresoFoundations); const [g,k]=actual?[j,n]:[[0,0],[0,n||0],[0,9],[1,1],[1,4],[2,0]][j];return unidadPrint(g,k,i); }
+  if(i===0 && estado.config?.aulaWeb)return recorrido(0,1,j);
   const curso = estado.cursos.cursos.find(c=>c.id==="python-foundations");
   const u = curso.etapas[i], activa = u.estado === "disponible";
   const ficha = "#/cursos/" + curso.id;
@@ -38,7 +38,8 @@ export function foundations(i,j,n,actual=false) {
     el("small",null,"PYTHON COMMAND CENTER  /  UNIDAD "+u.id),
     el("h1",null,u.titulo),el("p",null,u.objetivo),
     activa ? el("nav",{"aria-label":"Fases"},fases.map((fase,k)=>link(ruta(i,k),fase,k===j))) : null,
-    el("article",null,activa ? document.getElementById("pf-"+i+"-"+j).content.cloneNode(true) :
+    el("div",{id:"pf-repo"}),
+    el("article",null,activa ? faseInicial(j) :
       el("p",null,"Unidad en preparación. Puedes practicar en las unidades 00 a 12.")),
     activa ? el("p",{id:"pf-estado","aria-live":"polite","data-unidad":i},"Consultando tu progreso…") : null,
     el("footer",null,link(activa && j ? ruta(i,j-1) : i ? ruta(i-1) : ficha,"← Volver"),

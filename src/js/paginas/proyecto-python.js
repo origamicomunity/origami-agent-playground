@@ -1,9 +1,12 @@
+import { estado } from "../estado.js";
+import { solicitar } from "./aula.js";
 import { casosSesion, pantallaSesion } from "../persistente.js";
 import { pantallaMenu, pruebas } from "../menu.js";
 import { conversacion } from "../sesion.js";
 import { pantalla5 } from "../calculadora.js";
 import { salidaPerfil } from "../perfil.js";
 import { pantalla as arranque } from "../arranque.js";
+import { leerPuente } from "../puente.js";
 import { el } from "../dom.js";
 
 function salidaUnidad(u){
@@ -93,6 +96,16 @@ function abanico(etapas,unidades,elegir){
 
 export function proyectoPython(unidades,etapas,ruta,alSeleccionar){
   const terminal=el("pre",{tabindex:0});
+  const piloto=unidades[0].base==="#/foundations/00/";
+  let versiones={};
+  const fuente=el("small",{class:"pf-fuente"});
+  function salidaActual(u){
+    const propia=versiones[Number(u.id)]?.version;
+    fuente.hidden=!piloto || (Number(u.id)>2 && !estado.config?.aulaWeb);
+    fuente.textContent=propia?"Mi última versión comprobada":"Ejemplo del curso";
+    terminal.textContent=propia?.salida ?? salidaUnidad(u);
+    terminal.scrollTo(0,0);
+  }
   const titulo=el("h3"),descripcion=el("p",{class:"ejemplo"}),objetivo=el("p",{class:"objetivo"}),accion=el("a"),etiqueta=el("span");
   const select=el("select",{"aria-label":"Elegir unidad",onchange:()=>mostrar(unidades.findIndex(u=>u.id===select.value))},
     etapas.map(({id,titulo,estado})=>el("option",{value:id,disabled:estado!=="disponible"},
@@ -105,7 +118,7 @@ export function proyectoPython(unidades,etapas,ruta,alSeleccionar){
     el("div",{class:"pp-marca"},el("img",{src:"/origami.png",alt:"Origami"}),el("div",null,el("small",null,"Tu proyecto"),nombre)),
     el("div",{class:"fan"},selector.dibujo,el("span",{class:"note"},"Elegí un pliegue")),
     el("div",{class:"row"},el("label",null,etiqueta," ⌄",select),el("div",{class:"controls"},atras,adelante)),
-    el("div",{"aria-live":"polite"},titulo,descripcion,objetivo),terminal,accion);
+    el("div",{"aria-live":"polite"},titulo,descripcion,objetivo),piloto?fuente:null,terminal,accion);
   let actual=0;
   function mostrar(i){
     if(!unidades[i])return;
@@ -115,15 +128,22 @@ export function proyectoPython(unidades,etapas,ruta,alSeleccionar){
     etiqueta.textContent="Unidad "+u.id;
     atras.disabled=i===0;adelante.disabled=i===unidades.length-1;
     titulo.textContent=u.titulo;descripcion.textContent=u.ejemplo;
-    accion.href=n===0?u.href:u.base+"practica";
-    accion.textContent=(n===0?"Abrir unidad 00":"Ir a la práctica "+u.id)+" ↗";
+    const integrada=piloto && estado.config?.aulaWeb;
+    accion.href=integrada||n===0?u.href:u.base+"practica";
+    accion.textContent=(integrada||n===0?"Abrir unidad "+u.id:"Ir a la práctica "+u.id)+" ↗";
     objetivo.textContent=u.descripcion;
     selector.seleccionar(i);
     alSeleccionar(i);
     terminal.setAttribute("aria-label","Salida de la unidad "+u.id);
-    terminal.textContent=salidaUnidad(u);
-    terminal.scrollTo(0,0);
+    salidaActual(u);
   }
   mostrar(Math.max(0,unidades.findIndex(u=>ruta?.startsWith(u.base))));
+  if(piloto)queueMicrotask(async()=>{
+    try{
+      const zona=el("div",{"data-unidad":"0"});
+      versiones=estado.config?.aulaWeb ? (await solicitar("estado")).versiones || {} : await leerPuente(zona);
+      if(proyecto.isConnected)salidaActual(unidades[actual]);
+    }catch{ /* El ejemplo sigue disponible sin una conexión local. */ }
+  });
   return {proyecto,mostrar};
 }

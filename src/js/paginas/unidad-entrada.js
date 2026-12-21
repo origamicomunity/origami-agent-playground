@@ -163,13 +163,19 @@ const glosario=[
   ["ValueError","El contenido recibido no permite la conversión solicitada."],
   ["ZeroDivisionError","Un divisor igual a cero impide completar la operación."]
 ];
+const transferenciaWeb={lab:"En labs/extra06.py lee destino y después el entero cajas sin mensajes. Muestra destino y la cantidad total de piezas si cada caja contiene seis. Escribe Lima y luego 4 en líneas distintas.",meta:"Lima 24",sol:'destino = input()\ncajas = int(input())\nprint(destino, cajas * 6)'};
+function practicaWeb(k){
+  if(k===13)return transferenciaWeb;
+  const [titulo,pasos,pista,tema]=tareas[k-1];
+  return {titulo,pasos,pista,tema,tabla:tabla(k),meta:conversacion(k),sol:k===4?null:fragmentos[k-1]};
+}
 function extra(){
-  const sol=abrir("Comparar con una solución",codigo('destino = input()\ncajas = int(input())\nprint(destino, cajas * 6)'));
+  const sol=abrir("Comparar con una solución",codigo(transferenciaWeb.sol));
   sol.hidden=true;
   sol.dataset.solucion="";
   return bloque("turno","Transferencia","Prepara otro envío",
-    p("En labs/extra06.py lee destino y después el entero cajas sin mensajes. Muestra destino y la cantidad total de piezas si cada caja contiene seis. Escribe Lima y luego 4 en líneas distintas."),
-    vistaArchivo("extra06"),salida("Lima 24"),comando("python labs/extra06.py"),comando("python comprobar.py lab extra06"),
+    p(transferenciaWeb.lab),
+    vistaArchivo("extra06"),salida(transferenciaWeb.meta),comando("python labs/extra06.py"),comando("python comprobar.py lab extra06"),
     el("div",{class:"v-res","data-lab":"extra06","aria-live":"polite"}),sol);
 }
 function contenido(g,k){
@@ -199,4 +205,4 @@ function contenido(g,k){
       el("p",null,el("a",{href:"#/cursos/python-foundations-ii"},"Abrir Python Foundations II →")))];
   return repaso(k,lecciones,"06",micro);
 }
-export const entrada={lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};
+export const entrada={practicaWeb,lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};

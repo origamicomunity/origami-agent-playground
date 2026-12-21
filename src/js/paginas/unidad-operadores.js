@@ -123,13 +123,19 @@ const glosario=[
   ["Cortocircuito","Se omite la segunda expresión cuando la primera determina el resultado."],
   ["ZeroDivisionError","División o cálculo de resto con divisor cero."]
 ];
+const transferenciaWeb={lab:"En labs/extra05.py define piezas = 29 y caja = 6. En un solo print calcula las cajas completas, las piezas sueltas y si hace falta otra caja. Usa //, % y !=.",meta:"4 5 True",sol:"piezas = 29\ncaja = 6\nprint(piezas // caja, piezas % caja, piezas % caja != 0)"};
+function practicaWeb(k){
+  if(k===13)return transferenciaWeb;
+  const [titulo,pasos,pista,tema]=tareas[k-1];
+  return {titulo,pasos,pista,tema,tabla:(k===1||k===4)?tabla(k===4):null,meta:pantalla5(k),sol:k===4?null:ejemploCalculo(k)};
+}
 function extra(){
-  const sol=abrir("Comparar con una solución",codigo("piezas = 29\ncaja = 6\nprint(piezas // caja, piezas % caja, piezas % caja != 0)"));
+  const sol=abrir("Comparar con una solución",codigo(transferenciaWeb.sol));
   sol.hidden=true;
   sol.dataset.solucion="";
   return bloque("turno","Transferencia","Planifica un envío",
-    p("En labs/extra05.py define piezas = 29 y caja = 6. En un solo print calcula las cajas completas, las piezas sueltas y si hace falta otra caja. Usa //, % y !=."),
-    vistaArchivo("extra05"),salida("4 5 True"),comando("python labs/extra05.py"),comando("python comprobar.py lab extra05"),
+    p(transferenciaWeb.lab),
+    vistaArchivo("extra05"),salida(transferenciaWeb.meta),comando("python labs/extra05.py"),comando("python comprobar.py lab extra05"),
     el("div",{class:"v-res","data-lab":"extra05","aria-live":"polite"}),sol);
 }
 function contenido(g,k){
@@ -155,4 +161,4 @@ function contenido(g,k){
     puntos:["La sesión está activa y admite ocho operaciones.","Cuatro grupos usan 16 piezas y sobra una.","La condición de revisión se cumple porque el reparto no es exacto."]})];
   return repaso(k,lecciones,"05",micro);
 }
-export const operadores={lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};
+export const operadores={practicaWeb,lecciones,retos,claves,micro,conectar,contenido,objetivos,mision};

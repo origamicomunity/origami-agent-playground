@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "aula": "node scripts/iniciar-aula.mjs",
     "local": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/servir.mjs",

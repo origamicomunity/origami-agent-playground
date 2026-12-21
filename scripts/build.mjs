@@ -47,6 +47,8 @@ export function configuracion(entorno = process.env) {
   const paquete = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8"));
   return {
     config: {
+      ...(entorno.AULA_ENSAYO === "1" ? {ensayos:true, desde:Number(entorno.AULA_DESDE??3), puertoAula:Number(entorno.AULA_PUERTO_REAL??5412)} : {}),
+      ...(entorno.ORIGAMI_AULA === "1" ? {aulaWeb:true,crearRepo:"https://github.com/new",repoAlumno:entorno.AULA_REPO || ""} : {}),
       repo_url: repo.ok ? repo.url : null,
       repo_nombre: archivo.repo_nombre,
       puerto_predeterminado: puerto,
@@ -96,6 +98,7 @@ function main() {
   writeFileSync(join(DIST, "config.json"), JSON.stringify(config, null, 2) + "\n");
   writeFileSync(join(DIST, "index.html"), conPrecargas(readFileSync(join(SRC, "index.html"), "utf8").replace("</body>", readFileSync(join(SRC,"foundations.html"),"utf8") + "</body>")));
   console.log("✓ Build listo en " + DIST);
+  if (config.aulaWeb) return;
   console.log("  repositorio de ejercicios: " + (config.repo_url || "SIN CONFIGURAR"));
   console.log("  puerto del servidor local por defecto: " + config.puerto_predeterminado + " · API compatible: " + config.api_compatible);
 }

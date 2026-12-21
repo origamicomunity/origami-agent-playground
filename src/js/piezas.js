@@ -153,7 +153,7 @@ function actividadClasificar(clave, c) {
 }
 
 // Una pregunta para responder con tus palabras. El texto queda solo en este navegador; «Comparar» muestra qué menciona una buena respuesta.
-export function preguntaAbierta(clave, datos, { etiqueta = "Explícalo con tus palabras", numero = null } = {}) {
+export function preguntaAbierta(clave, datos, { etiqueta = "Explícalo con tus palabras", numero = null, requiereIntento = false } = {}) {
   const id = "abierta-" + clave.replace(/[^\w-]/g, "-");
   const area = el("textarea", { id, rows: "3", maxlength: "800", placeholder: "Una o dos frases, con tus palabras." });
   const guardada = leerPrefs().explicaciones[clave] || {};
@@ -161,6 +161,10 @@ export function preguntaAbierta(clave, datos, { etiqueta = "Explícalo con tus p
   const actualizar = (cambio) => guardarPrefs({ explicaciones: { ...leerPrefs().explicaciones, [clave]: { ...(leerPrefs().explicaciones[clave] || {}), ...cambio } } });
   area.addEventListener("input", () => actualizar({ texto: area.value.slice(0, 800) }));
   const zona = el("div");
+  if(requiereIntento) area.addEventListener("input", () => {
+    const boton=zona.querySelector("button");
+    if(boton)boton.disabled=!area.value.trim();
+  });
   function pintarComparacion() {
     const comparada = (leerPrefs().explicaciones[clave] || {}).comparada;
     poner(zona, comparada
@@ -168,7 +172,7 @@ export function preguntaAbierta(clave, datos, { etiqueta = "Explícalo con tus p
         el("p", null, el("strong", null, datos.titulo_puntos || "Una buena respuesta menciona:")),
         el("ul", null, datos.puntos.map((x) => el("li", null, rico(x)))),
         el("p", { class: "nota" }, "Compárala con la tuya. Si te faltó algo, vuelve a mirar el código: no hay puntaje."))
-      : el("button", { type: "button", class: "boton-suave", onclick: () => { actualizar({ comparada: true }); pintarComparacion(); } },
+      : el("button", { type: "button", class: "boton-suave", disabled: requiereIntento && !area.value.trim(), onclick: () => { actualizar({ comparada: true }); pintarComparacion(); } },
         "Comparar con una respuesta posible"));
   }
   pintarComparacion();
