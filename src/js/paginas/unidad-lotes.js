@@ -279,5 +279,6 @@ function contenido(g,k){
 export const unidadLotes={
   curso:"python-data-processing",titulo:"Validar por lotes",proyecto:"Data Explorer",archivo:"lotes.py",
   visor,lecciones:temasLotes,contenido,retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre,claves:["3.1","3.2","3.3"],conectar
+  mision:"Misión final · "+pasos[3].nombre,claves:["3.1","3.2","3.3"],conectar,
+  siguiente:"#/procesamiento/04/teoria",tituloSiguiente:"Unidad 04 · Preparar documentos"
 };

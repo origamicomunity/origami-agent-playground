@@ -476,3 +476,26 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
   .dp-filas li>div:nth-child(2) {display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap}
   .dp-filas li>div:last-child {grid-column:2}
 }
+/* Data Explorer · documento y ubicación exacta del pasaje. */
+.u-print .dp-ensayos button[aria-pressed="true"] {background:var(--python-suave);border-color:var(--python);color:var(--python);font-weight:600}
+.u-print .dp-ensayos button:disabled {opacity:.55;cursor:default}
+.dp-cita,.dp-fuente {margin:1rem 0;overflow-wrap:anywhere}
+.dp-cita {display:grid;gap:.2rem;border-left:3px solid var(--python);background:var(--python-suave);padding:.8rem 1rem;border-radius:0 .6rem .6rem 0}
+.dp-cita small,.dp-archivo-titulo {font:500 .83rem/1.5 ui-monospace,monospace;color:var(--modelo)}
+.dp-cita strong {font-size:1.12rem;line-height:1.4}
+.dp-cita span {font-size:.92rem;line-height:1.5}
+.dp-cita.dp-sin-fuente {border-color:var(--ambar);background:var(--miel-suave)}
+.dp-sin-fuente strong {color:var(--ambar)}
+.dp-archivo-titulo {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;padding:.65rem .9rem;border:1px solid var(--linea);border-radius:.6rem .6rem 0;background:var(--arena-suave)}
+.dp-archivo-titulo small {color:var(--secundario);font-size:.78rem}
+.u-print .dp-pasaje {margin:0;padding:.45rem 0;background:var(--fondo);border:1px solid var(--linea);border-top:0;border-radius:0 0 .6rem .6rem;list-style:none}
+.u-print .dp-pasaje li {margin:0;padding:.22rem .85rem .22rem .5rem;border-left:3px solid transparent;display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:.65rem;color:var(--secundario);font-size:.95rem;line-height:1.45}
+.dp-pasaje li>span:first-child {font:.8rem/1.8 ui-monospace,monospace;color:var(--tenue);text-align:center}
+.u-print .dp-pasaje li.dp-citada {color:var(--tinta);background:var(--python-suave);border-left-color:var(--python)}
+.dp-citada strong,.dp-pasaje .dp-citada>span:first-child {color:var(--modelo)}
+@media(max-width:600px){
+  .u-print .dp-ensayos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .u-print .dp-doc-tareas button:last-child {grid-column:1 / -1}
+  .u-print :is(.dp-doc-tareas,.dp-ensayos) button {min-height:44px;padding:.4rem;font-size:.84rem;white-space:normal;overflow-wrap:anywhere}
+  .u-print .dp-pasaje li {grid-template-columns:1.15rem minmax(0,1fr);padding-left:.25rem;gap:.4rem;font-size:.9rem}
+}

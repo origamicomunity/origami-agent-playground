@@ -535,12 +535,16 @@ function fichaProcesamiento(curso){
     descripcion:"Recorre cada lote una sola vez. Reconoce duplicados y conserva el origen y los motivos de cada rechazo.",
     ejemplo:"De seis talleres, cuatro entran al catálogo. La tarea 81 sigue vinculada a T03 y a su política.",
     terminal:"6 recibidas · 4 aceptadas · 2 rechazadas\nCatálogo · T01, T02, T03, T04\ntalleres.csv · registro 5 · Negativo en cupos\ntalleres.csv · registro 6 · Falta nombre\n#81 · T03 · 8 cupos · POL-D v02"};
-  return fichaProyecto(curso,[unidad,segunda,tercera],leerPrefs().dpRuta,{
+  const cuarta={id:"04",titulo:curso.etapas[3].titulo,base:"#/procesamiento/04/",proyecto:"Data Explorer",
+    descripcion:"Prepara una política por taller admitido. Conserva su edición, las instrucciones y la ubicación del texto original.",
+    ejemplo:"Cuatro documentos usan tres secciones. La tarea 81 recupera las dos instrucciones de Materiales.",
+    terminal:"4 documentos preparados\n#81 · T03 · POL-D v02\npoliticas.txt · línea 3 · Materiales\nTrae tu computadora.\nEl taller incluye los datos de práctica."};
+  return fichaProyecto(curso,[unidad,segunda,tercera,cuarta],leerPrefs().dpRuta,{
     numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
     preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
     anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
-    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Con las tres primeras unidades ya puedes rastrear el origen de cada dato, preparar la ficha y explicar qué talleres admitiste.",
-    enlaceFinal:tercera.base+"practica/4", accionFinal:"Ver la misión de la unidad 03 →"
+    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Ya puedes validar talleres y demostrar qué edición y qué pasaje respaldan las indicaciones de la agenda.",
+    enlaceFinal:cuarta.base+"practica/4", accionFinal:"Ver la misión de la unidad 04 →"
   });
 }
 

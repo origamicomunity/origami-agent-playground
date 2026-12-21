@@ -720,7 +720,8 @@
       "rutas": [
         "#/procesamiento/01",
         "#/procesamiento/02",
-        "#/procesamiento/03"
+        "#/procesamiento/03",
+        "#/procesamiento/04"
       ],
       "tarjeta": {
         "orden": 1.9375,
@@ -728,7 +729,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar las fuentes",
-        "resumen": "Rastrea los datos, normaliza cada ficha y explica los rechazos del catálogo.",
+        "resumen": "Prepara un catálogo de talleres y vincula cada política con su texto original.",
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
@@ -738,7 +739,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
-      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza los datos y separa los talleres válidos de las filas que necesitan revisión.",
+      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza y valida cada lote. Prepara las instrucciones de inscripción con su versión y la ubicación exacta del texto.",
       "etapas": [
         {
           "id": "01",
@@ -758,7 +759,7 @@
         {
           "id": "04",
           "titulo": "Preparar documentos",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "05",
