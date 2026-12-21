@@ -719,7 +719,8 @@
       "entrada": "#/procesamiento/01/teoria",
       "rutas": [
         "#/procesamiento/01",
-        "#/procesamiento/02"
+        "#/procesamiento/02",
+        "#/procesamiento/03"
       ],
       "tarjeta": {
         "orden": 1.9375,
@@ -727,7 +728,7 @@
         "nivel": "Intermedio",
         "tema": "Python",
         "accion": "Explorar las fuentes",
-        "resumen": "Rastrea una tarea y normaliza su ficha sin perder los datos originales.",
+        "resumen": "Rastrea los datos, normaliza cada ficha y explica los rechazos del catálogo.",
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
@@ -737,7 +738,7 @@
         "src": "/cursos/coleccion.webp",
         "alt": "Grulla de origami verde menta con las alas desplegadas."
       },
-      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza el nuevo envío y conserva una copia que explique cada cambio.",
+      "resumen": "Convierte archivos externos en un catálogo confiable. Sigue una tarea de tu agenda hasta su taller y su política. Normaliza los datos y separa los talleres válidos de las filas que necesitan revisión.",
       "etapas": [
         {
           "id": "01",
@@ -752,7 +753,7 @@
         {
           "id": "03",
           "titulo": "Validar por lotes",
-          "estado": "proximamente"
+          "estado": "disponible"
         },
         {
           "id": "04",

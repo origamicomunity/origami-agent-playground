@@ -213,5 +213,6 @@ function contenido(g,k){
 export const unidadNormalizacion={
   curso:"python-data-processing",titulo:"Normalizar sin inventar",proyecto:"Data Explorer",archivo:"normalizacion.py",
   visor,lecciones:temasNormalizacion,contenido,retos:pasos.slice(0,3).map(x=>x.nombre),
-  mision:"Misión final · "+pasos[3].nombre,claves:["2.1","2.2","2.3"],conectar
+  mision:"Misión final · "+pasos[3].nombre,claves:["2.1","2.2","2.3"],conectar,
+  siguiente:"#/procesamiento/03/teoria",tituloSiguiente:"Unidad 03 · Validar por lotes"
 };

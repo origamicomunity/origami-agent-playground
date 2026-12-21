@@ -149,6 +149,10 @@ Prueba la interfaz en `#/procesamiento/01/teoria/9` y el recorrido completo del 
 
 Abre `#/procesamiento/02/teoria` y el visor en `teoria/9`. La descarga de Práctica incluye el lector de referencia de la unidad 01 y los cuatro bloques por completar en `centro/normalizacion.py`. Puedes sustituir el lector por tu entrega. Desde la carpeta extraída ejecuta `python3 comprobar.py 1` y después `python3 visualizer/server.py --unidad 02 --origen http://127.0.0.1:5402`, ajustando el puerto al de la guía. Los resultados de la 02 se guardan por separado.
 
+### Python Data Processing · Unidad 03
+
+Abre `#/procesamiento/03/teoria` y el visor en `teoria/9`. El ZIP de Práctica incluye el lector y el normalizador de referencia. Puedes reemplazar ambos por tu entrega de la unidad 02. Comprueba los módulos con `python3 comprobar.py 1` y `python3 comprobar.py 2`. Conecta con `python3 visualizer/server.py --unidad 03 --origen http://127.0.0.1:5403` ajustando el puerto al de la guía. Las pruebas de esta unidad están en `tests/procesamiento-lotes.test.mjs`.
+
 ## 4. Pruebas
 
 ```bash

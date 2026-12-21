@@ -531,12 +531,16 @@ function fichaProcesamiento(curso){
     descripcion:"Limpia los nombres y los códigos, distingue un cupo vacío de cero y conserva cada registro original.",
     ejemplo:"El nuevo envío escribe « t03 » y « 08 ». La agenda necesita el código T03 y el informe necesita una cantidad.",
     terminal:"#81 · turno.csv · registro 2\n' t03 ' → T03 · Datos · presencial · inicial\nPrecio 100 MXN · cupos ' 08 ' → 8\nPOL-D v02 · Materiales"};
-  return fichaProyecto(curso,[unidad,segunda],leerPrefs().dpRuta,{
+  const tercera={id:"03",titulo:curso.etapas[2].titulo,base:"#/procesamiento/03/",proyecto:"Data Explorer",
+    descripcion:"Recorre cada lote una sola vez. Reconoce duplicados y conserva el origen y los motivos de cada rechazo.",
+    ejemplo:"De seis talleres, cuatro entran al catálogo. La tarea 81 sigue vinculada a T03 y a su política.",
+    terminal:"6 recibidas · 4 aceptadas · 2 rechazadas\nCatálogo · T01, T02, T03, T04\ntalleres.csv · registro 5 · Negativo en cupos\ntalleres.csv · registro 6 · Falta nombre\n#81 · T03 · 8 cupos · POL-D v02"};
+  return fichaProyecto(curso,[unidad,segunda,tercera],leerPrefs().dpRuta,{
     numero:"04", requisito:"Knowledge Vault o la base de referencia incluida",
     preparacion:"En tu entrega anterior localiza la tarea 81 y comprueba a qué taller apunta. Puedes usar la copia de ejemplo incluida.",
     anterior:"Python Persistence", enlaceAnterior:"#/persistencia/06/practica/4",
-    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. En las dos primeras unidades vas a rastrear el origen de los datos y a preparar una versión limpia que puedas verificar.",
-    enlaceFinal:segunda.base+"practica/4", accionFinal:"Ver la misión de la unidad 02 →"
+    cierre:"Al completar el curso podrás importar, consultar y auditar el catálogo. Con las tres primeras unidades ya puedes rastrear el origen de cada dato, preparar la ficha y explicar qué talleres admitiste.",
+    enlaceFinal:tercera.base+"practica/4", accionFinal:"Ver la misión de la unidad 03 →"
   });
 }
 

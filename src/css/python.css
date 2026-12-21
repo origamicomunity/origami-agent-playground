@@ -446,3 +446,33 @@ body.aula .barra-superior .logo {filter:none;width:3.5rem;height:3.5rem;margin:-
 @media(max-width:375px){
   .dp-par {grid-template-columns:minmax(0,1fr)}
 }
+/* Data Explorer · seguimiento de cada registro en el lote. */
+.u-print .dp-pasos button:first-child {background:var(--python);color:var(--fondo);border-color:var(--python);font-weight:650}
+.u-print .dp-pasos button:disabled {cursor:default;opacity:.55}
+.dp-balance {margin:1rem 0;overflow-wrap:anywhere}
+.dp-conteo {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.dp-conteo>div {padding:.75rem 1rem;background:var(--arena-suave);border:1px solid var(--linea);border-radius:.6rem}
+.dp-conteo strong {display:block;color:var(--modelo);font:600 1.35rem/1.35 ui-monospace,monospace}
+.dp-conteo>div:nth-child(2) strong,.dp-admitida b {color:var(--exito)}
+.dp-conteo>div:last-child strong,.dp-rechazo b {color:var(--ambar)}
+.dp-balance small {display:block;font-size:.84rem;line-height:1.4;color:var(--secundario)}
+.dp-balance .dp-origen {color:var(--modelo);font:500 .86rem/1.5 ui-monospace,monospace;margin:1rem 0 .45rem}
+.u-print .dp-filas {padding:0;margin:0 0 .75rem;list-style:none}
+.u-print .dp-filas li {display:grid;grid-template-columns:2.4rem minmax(6.3rem,1fr) minmax(0,3fr);gap:.55rem;align-items:center;margin:0;padding:.7rem .3rem;border-top:1px solid var(--linea);font-size:.95rem}
+.dp-filas li>span {font:500 .85rem ui-monospace,monospace;color:var(--secundario)}
+.dp-filas b {font-weight:600}
+.dp-ultimo {border-left:2px solid var(--python);padding:.6rem .9rem;background:var(--arena-suave);margin-bottom:.8rem}
+.dp-ultimo>div {font-size:.94rem}
+.u-print .dp-filas details {padding:0;border:0;background:transparent;margin:.2rem 0 0}
+.u-print .dp-filas summary {padding:0;font-size:.82rem;color:var(--modelo);cursor:pointer}
+.u-print .dp-balance code {display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;color:var(--tinta);margin-top:.25rem}
+@media(max-width:600px){
+  .u-print .dp-pasos button {min-height:44px;flex:auto}
+  .dp-conteo {gap:.25rem}
+  .dp-conteo>div {padding:.65rem .15rem;text-align:center}
+  .dp-conteo strong {font-size:1.1rem}
+  .dp-conteo small {font-size:.75rem}
+  .u-print .dp-filas li {grid-template-columns:2rem minmax(0,1fr);gap:.25rem .4rem}
+  .dp-filas li>div:nth-child(2) {display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap}
+  .dp-filas li>div:last-child {grid-column:2}
+}
