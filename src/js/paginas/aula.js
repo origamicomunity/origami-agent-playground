@@ -259,16 +259,23 @@ function editor(d,u,k,consignas,actuar,refrescar,guia){
   const entrada=el("div",{class:"au-prompt"});
   const etiqueta=el("span",null,completo?"Versión enviada":entrega?"Versión de 6.3 · solo lectura":"Borrador");
   const solucion=datos.sol?ayuda(id,"solución",u>=4 && k<=3?"Comparar con un ejemplo":"Comparar con una solución",pre(datos.sol)):null;
-  const borrar=()=>{const copia={...leerPrefs().borradoresPF}; delete copia[llave]; guardarPrefs({borradoresPF:copia});};
+  let temporizador=null;
+  const guardarBorrador=()=>{
+    temporizador=null;
+    guardarPrefs({borradoresPF:{...leerPrefs().borradoresPF,[llave]:{codigo:codigo.value,base:d.codigo}}});
+  };
+  const borrar=()=>{clearTimeout(temporizador); temporizador=null; const copia={...leerPrefs().borradoresPF}; delete copia[llave]; guardarPrefs({borradoresPF:copia});};
   const numerar=()=>{
     nums.textContent=codigo.value.split("\n").map((_,n)=>n+1).join("\n");
     nums.scrollTop=codigo.scrollTop;
   };
   numerar();
   codigo.onscroll=()=>{nums.scrollTop=codigo.scrollTop;};
+  codigo.onblur=()=>{if(temporizador){clearTimeout(temporizador); guardarBorrador();}};
   codigo.oninput=()=>{
     numerar();
-    guardarPrefs({borradoresPF:{...leerPrefs().borradoresPF,[llave]:{codigo:codigo.value,base:d.codigo}}});
+    clearTimeout(temporizador);
+    temporizador=setTimeout(guardarBorrador,400);
     etiqueta.textContent="Borrador en este navegador";
     poner(aviso);
     poner(entrada);
