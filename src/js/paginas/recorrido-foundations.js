@@ -16,7 +16,7 @@ function menu(u,paso,recurso){
   const raiz="#/foundations/0"+u+"/";
   const recursos=[["repaso","Diagnóstico"],["teoria/9","Visor interactivo"],["teoria/10","Glosario"],["repaso/9","Predicciones"],["repaso/10","Evaluación final"]];
   return el("div",{class:"u-indice breve-menu"},boton,el("div",{id:"indice-unidad"},
-    el("a",{class:"item-nav pf-volver",href:estado.config?.pilotoOnline?rutaConexion():ficha},el("img",{src:"/cursos/origami-barco.webp",alt:"",width:228,height:104}),
+    el("a",{class:"item-nav pf-volver",href:estado.config?.pilotoOnline && !estado.config.aulaPrincipal?rutaConexion():ficha},el("img",{src:"/cursos/origami-barco.webp",alt:"",width:228,height:104}),
       el("span",null,"← Python Foundations I")),
     el("p",{class:"pf-unidad"},"Unidad 0"+u+" · "+nombresUnidad[u]),
     el("ol",{class:"breve-ruta",start:0,"aria-label":"Pasos de la unidad"},

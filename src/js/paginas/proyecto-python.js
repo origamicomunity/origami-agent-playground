@@ -138,7 +138,7 @@ export function proyectoPython(unidades,etapas,ruta,alSeleccionar){
     salidaActual(u);
   }
   mostrar(Math.max(0,unidades.findIndex(u=>ruta?.startsWith(u.base))));
-  if(piloto)queueMicrotask(async()=>{
+  if(piloto && !estado.config?.aulaPrincipal)queueMicrotask(async()=>{
     try{
       const zona=el("div",{"data-unidad":"0"});
       versiones=estado.config?.aulaWeb ? (await solicitar("estado")).versiones || {} : await leerPuente(zona);

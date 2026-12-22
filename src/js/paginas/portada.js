@@ -24,6 +24,8 @@ function rutaDeCurso(curso, ruta) {
 }
 
 function continuarCurso(curso) {
+  // En el aula web la siguiente entrega depende del repositorio activo.
+  if(curso.parte===1 && estado.config?.aulaPrincipal)return null;
   const prefs = leerPrefs();
   if(curso.id==="python-data-processing"&&rutaDeCurso(curso,prefs.dpRuta)&&paginaDe(prefs.dpRuta))return {ruta:prefs.dpRuta,titulo:prefs.dpTitulo};
   if(curso.id==="python-persistence"&&rutaDeCurso(curso,prefs.ppRuta)&&paginaDe(prefs.ppRuta))return {ruta:prefs.ppRuta,titulo:prefs.ppTitulo};
@@ -35,15 +37,15 @@ function continuarCurso(curso) {
   return rutaDeCurso(curso, prefs.ultima_ruta) && paginaDe(prefs.ultima_ruta) ? { ruta: prefs.ultima_ruta, titulo: prefs.ultima_titulo } : null;
 }
 
-function accesoCurso(curso, { conNombre = false, junto = null, inicio = null } = {}) {
+function accesoCurso(curso, { conNombre = false, junto = null, inicio = null, siguiente = null } = {}) {
   if (curso.estado !== "disponible") return el("p", { class: "nota" }, "Próximamente: todavía no está disponible.");
   const seguir = continuarCurso(curso);
   const entrada=curso.parte===1 && estado.config?.aulaWeb ? rutaConexion() : curso.entrada;
   const nombre = conNombre ? " el " + curso.numero : "";
   return el("div", { class: "acceso-curso" },
     el("div", { class: "acceso-fila" },
-      el("a", { class: "boton-principal", href: seguir ? seguir.ruta : entrada },
-        (seguir ? "Continuar" + (nombre || " donde quedaste") : inicio || "Empezar" + (nombre || " el curso")) + " →"),
+      el("a", { class: "boton-principal", href: siguiente?.href ?? seguir?.ruta ?? entrada },
+        (siguiente ? siguiente.texto : seguir ? "Continuar" + (nombre || " donde quedaste") : inicio || "Empezar" + (nombre || " el curso")) + " →"),
       junto),
     seguir ? el("p", { class: "nota" }, seguir.titulo ? ["Te quedaste en «", seguir.titulo, "». "] : null,
       el("a", { href: entrada }, "Ir al principio del curso")) : null);
@@ -149,7 +151,11 @@ function metodo(P, titulo) {
     const resultado = (...items) => el("div", {class:"muestra-resultado"}, ...items);
     if (i === 0) poner(panel, cabecera, el("p",null,"¿Qué hace print()?"),
       codigo('print("Hola")'), resultado("Salida", codigo("Hola"), "Las comillas indican dónde empieza y termina el texto. Python muestra solo lo que hay dentro."));
-    if (i === 1) poner(panel, cabecera, el("p",null,"Escribe el título en mayúsculas."),
+    if (i === 1 && estado.config?.aulaPrincipal) poner(panel, cabecera,
+      el("p",null,"Escribe el título en mayúsculas y pulsa Ejecutar."),
+      codigo('print("PYTHON COMMAND CENTER")'),
+      resultado("Salida",el("samp",null,"PYTHON COMMAND CENTER"),"Comprobar y enviar guarda el ejercicio aprobado en GitHub."));
+    else if (i === 1) poner(panel, cabecera, el("p",null,"Escribe el título en mayúsculas."),
       codigo(P.pasos[i].codigo),
       resultado("Terminal", el("pre",null,"$ " + adaptar(P.pasos[i].comando)), el("samp",null,"✓ " + P.pasos[i].salida_ok)));
     if (i === 2) poner(panel, cabecera, el("p",null,"¿Qué verás en la terminal?"),
@@ -218,8 +224,9 @@ export function paginaPortada() {
   menu.onkeydown=toggle.onkeydown=cerrar;
   navPortada(toggle,menu);
   const inicio = cursos.find(c=>c.id==="python-foundations") || cursos[0];
-  const empezar = texto => el("a",{class:"boton-principal",href:rutaPaginaCurso(inicio)},texto,"  →");
-  const hero = heroPortada(P, rutaPaginaCurso(inicio));
+  const entrada = estado.config?.aulaPrincipal && inicio.parte===1 ? rutaConexion() : rutaPaginaCurso(inicio);
+  const empezar = texto => el("a",{class:"boton-principal",href:entrada},texto,"  →");
+  const hero = heroPortada(P, entrada);
   const mapa = mapaFormacion(P.cursos,cursos,tituloCursos,rutaPaginaCurso,avanceCurso);
   const pintar = pintorConFirma(mapa.refrescar);
   const nodo = el("div",{class:"portada inicio"},
@@ -367,6 +374,7 @@ export function paginaCurso(id) {
   const disponible = curso.estado === "disponible";
   const python = Boolean(curso.parte);
   const segunda=curso.parte===2;
+  const aulaPrincipal=curso.parte===1 && estado.config?.aulaPrincipal;
   const tituloEtapas = el("h2", { id: "titulo-etapas", tabindex: "-1" }, "Tu recorrido");
   navPortada(
     el("a", { href: "#/" }, el("span", { "aria-hidden": "true" }, "← "), T.volver),
@@ -375,11 +383,13 @@ export function paginaCurso(id) {
   const zonaHero = el("div", { class: "acciones" });
   const zonaAvance = el("div", { class: "zona-avance" });
   const zonaCierre = el("div", { class: "acciones" });
-  const pintar = pintorConFirma(() => {
-    poner(zonaHero, accesoCurso(curso, {inicio:segunda?"Empezar la unidad 07":python ? estado.config?.aulaWeb?"Paso 0 · Conectar repositorio":"Empezar la unidad 00" : "Empezar con la preparación", junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(tituloEtapas)},"Ver recorrido ↓")}));
+  let siguiente=null;
+  function pintarAccesos(){
+    poner(zonaHero, accesoCurso(curso, {siguiente,inicio:segunda?"Empezar la unidad 07":python ? estado.config?.aulaWeb?"Paso 0 · Conectar repositorio":"Empezar la unidad 00" : "Empezar con la preparación", junto:el("button",{class:"ver-ruta",type:"button",onclick:irA(tituloEtapas)},"Ver recorrido ↓")}));
     if(!python) poner(zonaAvance, avanceCurso(curso));
-    poner(zonaCierre, disponible ? accesoCurso(curso) : null);
-  });
+    poner(zonaCierre, disponible ? accesoCurso(curso,{siguiente}) : null);
+  }
+  const pintar = pintorConFirma(pintarAccesos);
   const palabras = curso.titulo.split(" ");
   const corte = python ? 1 : 2;
   const unidades = python ? unidadesPython(curso) : [];
@@ -404,8 +414,8 @@ export function paginaCurso(id) {
             zonaHero, zonaAvance,
             python ? el("div",{class:"pf-paso"},
               el("strong",null,segunda?"Unidades 07–12 · Python Command Center":"Unidades 00–06 · Terminal interactiva"),
-              el("a",{href:segunda?"#/foundations/07/practica":"#/foundations/06/practica/4"},segunda?"Retomar mi archivo o usar la base →":"Ver la entrega final →")):null,
-            el("p",{class:"nota-taller"},python && !segunda && estado.config?.aulaWeb?"Unidades 00–06  ·  Editor integrado  ·  GitHub":"Python 3.11+  ·  Git  ·  Editor de código")),
+              el("a",{href:segunda?"#/foundations/07/practica":aulaPrincipal?secuencias[6].at(-1).href:"#/foundations/06/practica/4"},segunda?"Retomar mi archivo o usar la base →":"Ver la entrega final →")):null,
+            el("p",{class:"nota-taller"},aulaPrincipal?"31 ejercicios en el navegador · Solo necesitas una cuenta de GitHub":python && !segunda && estado.config?.aulaWeb?"Unidades 00–06  ·  Editor integrado  ·  GitHub":"Python 3.11+  ·  Git  ·  Editor de código")),
           el("img",{class:"pf-portada",src:curso.tarjeta.src,alt:curso.tarjeta.alt,width:1440,height:655})))),
     el("section",{class:"portada-seccion recorrido-taller","aria-labelledby":"titulo-etapas"},
       el("div",{class:"pf-programa"},
@@ -440,17 +450,23 @@ export function paginaCurso(id) {
     el("section",{class:"portada-seccion portada-cierre","aria-labelledby":"titulo-cierre"},
       el("div",{class:"cierre-rejilla"},
         el("div",null,el("h2",{id:"titulo-cierre"},curso.cierre?.titulo || "Tu siguiente paso"),
-          python ? el("p",{class:"cierre-texto"},segunda?"Reúne los módulos, las pruebas y la guía de tu aplicación. ":"Después de entregar tu terminal, conserva la carpeta y continúa en ",
+          python ? el("p",{class:"cierre-texto"},segunda?"Reúne los módulos, las pruebas y la guía de tu aplicación. ":aulaPrincipal?"Tu terminal queda guardada en GitHub. Continúa en ":"Después de entregar tu terminal, conserva la carpeta y continúa en ",
             el("a",{href:segunda?"#/foundations/12/practica/4":"#/cursos/python-foundations-ii"},segunda?"Ver entrega final →":"Python Foundations II →")) : el("p",{class:"cierre-texto"},"Si ya conectaste tu proyecto, ",el("a",{href:"#/w01"},"entra directamente en W01"),".")),
         el("div",{class:"cierre-accion"},zonaCierre))),
     piePortada());
   pintar();
   if(python && !segunda && estado.config?.aulaWeb){
-    solicitar("estado").then(({repo})=>{
+    solicitar("estado").then(({repo,siguiente:clave})=>{
       if(!repo || !zonaAvance.isConnected)return;
       const pasos=secuencias.flat();
       const hechos=new Set(repo.historial.map(h=>h.reto));
       const aprobados=pasos.filter(p=>hechos.has(p.clave)).length;
+      if(aulaPrincipal){
+        const paso=pasos.find(p=>p.clave===clave);
+        if(paso)siguiente={href:paso.href,texto:(aprobados?"Continuar · ":"Empezar · ")+paso.titulo};
+        else if(aprobados===pasos.length)siguiente={href:pasos.at(-1).href,texto:"Ver mi entrega final"};
+        pintarAccesos();
+      }
       poner(zonaAvance,el("p",{class:"nota-taller"},aprobados+"/"+pasos.length+" pasos completados"+(hechos.has("6")?" · Proyecto entregado ✓":"")));
     }).catch(()=>{});
   }

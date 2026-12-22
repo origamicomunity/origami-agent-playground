@@ -125,6 +125,11 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   estado.pagina?.soltar?.();
   const pagina = paginaDe(location.hash)();
   const enAula = presentarEjercicio && /^#\/foundations\/0[0-6]\//.test(location.hash);
+  if (estado.config.aulaPrincipal) {
+    document.getElementById("avance-piloto")?.remove();
+    if (enAula && (pagina.paso || pagina.conexion)) document.querySelector(".barra-superior")
+      .append(el("span",{id:"avance-piloto",class:"au-etiqueta","aria-live":"polite"}));
+  }
   if (enAula) presentarEjercicio(pagina);
   else if (presentarEjercicio && document.body.classList.contains("vista-doble")) presentarEjercicio(null);
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
@@ -206,7 +211,10 @@ async function leerProgreso(forzar) {
 async function ciclo() {
   clearTimeout(estado.temporizador);
   try {
-    if(/^#\/(estructuras|persistencia|procesamiento)\//.test(location.hash))await avanceDatos();
+    // El alumnado web no necesita conceder acceso a la red local para empezar.
+    if(estado.config.aulaPrincipal && ["#/","#/cursos/python-foundations"].includes(location.hash)) {
+      pintarProgresoGlobal();
+    } else if(/^#\/(estructuras|persistencia|procesamiento)\//.test(location.hash))await avanceDatos();
     else if (location.hash.startsWith("#/foundations/")) {
       await progresoFoundations();
     } else if (conexion.fase !== "conectado") {
@@ -251,6 +259,9 @@ export async function iniciar() {
   estado.progreso = progresoDeCache();
   pintarProgresoGlobal();
   window.addEventListener("hashchange", () => navegar(false));
+  if (estado.config.aulaPrincipal) window.addEventListener("pageshow", e => {
+    if (e.persisted && /^#\/foundations\/0[0-6]\//.test(location.hash)) navegar(true);
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) reintentarAhora(); });
   document.addEventListener("keydown", (evento) => {
     const destino = evento.target;

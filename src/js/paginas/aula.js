@@ -105,7 +105,7 @@ export function marcarAvance(repo){
   const avance=document.getElementById("avance-piloto");
   if(avance){
     const hechos=new Set(repo?.historial.map(h=>h.reto)??[]);
-    avance.textContent=repo?hechos.size+" / "+itinerario.length+" ejercicios":"Prueba web";
+    avance.textContent=repo?hechos.size+" / "+itinerario.length+" ejercicios":estado.config.aulaPrincipal?"":"Prueba web";
     for(const n of document.querySelectorAll("[data-ir-unidad]")){
       const u=Number(n.dataset.irUnidad);
       const lista=secuencias[u];

@@ -4,11 +4,14 @@
   "installCommand": "",
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "dist",
+  "functions": {
+    "api/aula.js": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
@@ -17,7 +20,7 @@
       ]
     },
     {
-      "source": "/(index.html|config.json|leccion_w01.json|cursos.json|curso.js|js/[a-z/-]+\\.js|css/[a-z/-]+\\.css)?",
+      "source": "/(index.html|config.json|leccion_w01.json|cursos.json|curso.js|vista.js|js/[a-z/-]+\\.js|css/[a-z/-]+\\.css)?",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]

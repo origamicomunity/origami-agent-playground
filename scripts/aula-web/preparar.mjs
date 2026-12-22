@@ -65,8 +65,8 @@ copiar(join(aqui,"aula.py"),join(proyecto,"api","aula.py"));
 writeFileSync(join(proyecto,"requirements.txt"),"cryptography>=46,<50\n");
 writeFileSync(join(proyecto,".vercelignore"),".env*\n.git*\n__pycache__\n*.pyc\n.venv\n");
 const headers=JSON.parse(readFileSync(join(aqui,"../../vercel.json"))).headers[0].headers;
-headers.find(h=>h.key==="Content-Security-Policy").value=headers[0].value.replace(" http://127.0.0.1:*","")
-  .replace("img-src 'self'", "media-src 'self'; img-src 'self'");
+const csp=headers.find(h=>h.key==="Content-Security-Policy");
+csp.value=csp.value.replace(" http://127.0.0.1:*","");
 headers.push({key:"X-Robots-Tag",value:"noindex, nofollow"},{key:"Cache-Control",value:"no-store"});
 writeFileSync(join(proyecto,"vercel.json"),JSON.stringify({framework:null,outputDirectory:"public",
   functions:{"api/aula.py":{includeFiles:"curso/**",maxDuration:60}},

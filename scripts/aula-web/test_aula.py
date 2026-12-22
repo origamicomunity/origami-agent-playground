@@ -220,6 +220,48 @@ class Piloto(unittest.TestCase):
         self.assertEqual(aula.autenticar(ORIGEN,s,{"code":["x"],"state":params["state"]}),AUTH)
 
     @patch.dict(os.environ,{"AULA_GITHUB":json.dumps(ORIGEN)})
+    def test_sesion_de_la_plataforma(self):
+        with HTTPServer(("127.0.0.1",0),aula.handler) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                def pedir(datos=None,cookie="",path="/api/aula",origen=aula.PRINCIPAL):
+                    c=HTTPConnection(*server.server_address,timeout=5)
+                    c.request("POST" if datos else "GET",path,json.dumps(datos) if datos else None,
+                              {"Host":"aula.test","Origin":origen,"Content-Type":"application/json",
+                               "Cookie":cookie.split(";")[0],"X-Origami-Aula":"1"})
+                    r=c.getresponse()
+                    respuesta=r.status,r.getheader("Set-Cookie"),r.getheader("Location"),json.loads(r.read())
+                    c.close()
+                    return respuesta
+                _,inicio,_,datos=pedir({"accion":"autorizar"})
+                state=parse_qs(urlsplit(datos["ir"]).query)["state"][0]
+                self.assertTrue(state.startswith("web."))
+                _,otra,_,_=pedir({"accion":"autorizar"})
+                _,_,url,_=pedir(path="/api/aula?code=x&state="+state)
+                self.assertTrue(url.startswith(aula.PRINCIPAL+"/api/aula?retorno="))
+                self.assertNotIn("code=",url)
+                ticket=parse_qs(urlsplit(url).query)["retorno"][0]
+                vuelta={"accion":"retorno","retorno":ticket}
+                self.assertEqual(pedir(vuelta,otra)[0],400)
+                self.assertEqual(pedir(vuelta)[0],400)
+                self.assertEqual(pedir({**vuelta,"retorno":"invalido"},inicio)[0],400)
+                st,sesion,_,datos=pedir(vuelta,inicio)
+                self.assertEqual((st,datos),(200,{"conectado":True}))
+                self.assertNotIn(AUTH["token"],sesion)
+                self.assertEqual(pedir(vuelta,sesion)[0],400)
+                self.assertEqual(pedir({"accion":"estado"},sesion,origen=BASE)[3],{})
+                self.assertEqual(pedir({"accion":"estado"},sesion)[3]["usuario"],"luz")
+                self.assertEqual(pedir(path="/api/aula?instalada=1&state=principal")[2],aula.PRINCIPAL+aula.RUTA)
+                _,repo,_,_=pedir({"accion":"conectar","id":17},sesion)
+                self.assertEqual(pedir(DATOS,repo)[0],200)
+                self.assertEqual(pedir({"accion":"estado"},repo)[3]["siguiente"],"0")
+                self.assertIn("Max-Age=0",pedir({"accion":"salir"},repo)[1])
+            finally:
+                server.shutdown()
+                thread.join()
+
+    @patch.dict(os.environ,{"AULA_GITHUB":json.dumps(ORIGEN)})
     def test_http(self):
         with HTTPServer(("127.0.0.1",0),aula.handler) as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True)

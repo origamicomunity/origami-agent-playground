@@ -38,6 +38,7 @@ export function validarRepoUrl(valor) {
 }
 
 export function configuracion(entorno = process.env) {
+  const principal = entorno.VERCEL === "1" && entorno.VERCEL_ENV === "production";
   const archivo = JSON.parse(readFileSync(join(RAIZ, "origami.config.json"), "utf8"));
   const crudo = (entorno.ORIGAMI_REPO_URL || archivo.repo_url || "").trim();
   const repo = validarRepoUrl(crudo);
@@ -49,7 +50,8 @@ export function configuracion(entorno = process.env) {
   return {
     config: {
       ...(entorno.AULA_ENSAYO === "1" ? {ensayos:true, desde:Number(entorno.AULA_DESDE??3), puertoAula:Number(entorno.AULA_PUERTO_REAL??5412)} : {}),
-      ...(entorno.ORIGAMI_AULA === "1" ? {aulaWeb:true,crearRepo:"https://github.com/new",repoAlumno:entorno.AULA_REPO || ""} : {}),
+      ...(principal ? {aulaWeb:true, pilotoOnline:true, aulaPrincipal:true, crearRepo:"https://github.com/new"}
+        : entorno.ORIGAMI_AULA === "1" ? {aulaWeb:true,crearRepo:"https://github.com/new",repoAlumno:entorno.AULA_REPO || ""} : {}),
       repo_url: repo.ok ? repo.url : null,
       repo_nombre: archivo.repo_nombre,
       puerto_predeterminado: puerto,

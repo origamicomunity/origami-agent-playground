@@ -31,6 +31,7 @@ PASO = "0.1"
 TITULO = "Foundations I · 00.1 · Tu primer mensaje"
 INICIAL = f'print("{INICIO}")\n'
 RUTA = "/#/foundations/00/paso/0"
+PRINCIPAL = "https://origami-agent-playground.vercel.app"
 COOKIE = "__Host-origami"
 API = "https://api.github.com"
 TIEMPO = 3600
@@ -98,6 +99,8 @@ def opciones(s, cfg):
     d = {"usuario": s["usuario"], "repos": [],
          "instalar": "https://github.com/apps/" + cfg["slug"] + "/installations/new"}
     if not actual:
+        if cfg.get("principal"):
+            d["instalar"] += "?state=principal"
         return d
     iid = int(actual["id"])
     d["instalar"] = "https://github.com/settings/installations/" + str(iid)
@@ -327,6 +330,8 @@ def accion(d, s, cfg):
         return {}, {}
     if op == "autorizar":
         state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+        if cfg.get("principal"):
+            state = "web." + state
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
         params = {"client_id": cfg["client_id"], "redirect_uri": cfg["origin"] + "/api/aula",
                   "state": state, "code_challenge": challenge, "code_challenge_method": "S256"}
@@ -362,13 +367,18 @@ def autenticar(cfg, s, q):
 
 
 class handler(BaseHTTPRequestHandler):
+    principal = False
+
     def log_message(self, *args):
         pass  # Nunca registrar parámetros de la autorización.
 
     def sesion(self, ttl=TIEMPO):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
         try:
-            return json.loads(self.cipher.decrypt(cookies[COOKIE].value.encode(), ttl=ttl))
+            datos = json.loads(self.cipher.decrypt(cookies[COOKIE].value.encode(), ttl=ttl))
+            if datos.pop("principal", False) != self.principal or "retorno" in datos:
+                return {}
+            return datos
         except (InvalidToken, KeyError, ValueError):
             return {}
 
@@ -379,6 +389,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "private, no-store")
         self.send_header("Referrer-Policy", "no-referrer")
         if sesion is not None:
+            if sesion and self.principal:
+                sesion = {**sesion, "principal": True}
             value = self.cipher.encrypt(json.dumps(sesion).encode()).decode() if sesion else ""
             duracion = (600 if "state" in sesion else TIEMPO) if sesion else 0
             self.send_header("Set-Cookie",
@@ -392,7 +404,7 @@ class handler(BaseHTTPRequestHandler):
     def configurar(self):
         cfg = json.loads(os.environ.get("AULA_GITHUB", "{}"))
         if not cfg or "https://" + self.headers.get("Host", "") != cfg["origin"]:
-            self.responder({"error": "Abre el enlace oficial de la prueba. La conexión con GitHub aún no está disponible en este dominio."}, 503)
+            self.responder({"error": "Abre el aula desde la página oficial de Origami."}, 503)
             return
         self.cipher = Fernet(cfg["key"].encode())
         return cfg
@@ -402,9 +414,19 @@ class handler(BaseHTTPRequestHandler):
         if not cfg:
             return
         q = parse_qs(urlsplit(self.path).query)
+        state = q.get("state", [""])[0]
         # El retorno de instalación solo refresca la lista. Nunca autoriza un id de la URL.
         if "instalada" in q:
-            return self.responder({}, redir=RUTA)
+            principal = state == "principal" or not self.sesion().get("token")
+            return self.responder({}, redir=(PRINCIPAL if principal else "") + RUTA)
+        # La GitHub App tiene un único callback. El navegador entrega el retorno
+        # cifrado al dominio que inició la autorización, donde está la cookie PKCE.
+        if state.startswith("web."):
+            code = q.get("code", [""])[0]
+            if "error" in q or not re.fullmatch(r"web\.[A-Za-z0-9_-]{43}", state) or not 0 < len(code) <= 256:
+                return self.responder({}, redir=PRINCIPAL + "/?conexion=cancelada" + RUTA[1:])
+            retorno = self.cipher.encrypt(json.dumps({"retorno": True, "code": code, "state": state}).encode())
+            return self.responder({}, redir=PRINCIPAL + "/api/aula?" + urlencode({"retorno": retorno}))
         if not ("code" in q or "error" in q):
             return self.responder({"error": "Usa el paso 0 para conectar."}, 400)
         try:
@@ -417,7 +439,8 @@ class handler(BaseHTTPRequestHandler):
         cfg = self.configurar()
         if not cfg:
             return
-        if (self.headers.get("Origin") != cfg["origin"] or
+        self.principal = self.headers.get("Origin") == PRINCIPAL
+        if ((not self.principal and self.headers.get("Origin") != cfg["origin"]) or
                 self.headers.get("X-Origami-Aula") != "1" or
                 self.headers.get_content_type() != "application/json"):
             return self.responder({"error": "Abre el aula desde Origami."}, 403)
@@ -431,6 +454,10 @@ class handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             return self.responder({"error": "Solicitud inválida."}, 400)
         try:
+            if self.principal:
+                cfg["principal"] = True
+                if data.get("accion") == "retorno":
+                    return self.completar_retorno(cfg, data.get("retorno"))
             response, nueva = accion(data, self.sesion(), cfg)
             self.responder(response, sesion=nueva)
         except Aviso as exc:
@@ -444,3 +471,16 @@ class handler(BaseHTTPRequestHandler):
             self.responder({"error": mensaje}, 502)
         except (KeyError, TypeError, ValueError, RecursionError, OverflowError):
             self.responder({"error": "No pudimos verificar el repositorio. Revisa tu conexión."}, 502)
+
+    def completar_retorno(self, cfg, ticket):
+        try:
+            if not isinstance(ticket, str) or len(ticket) > 2048:
+                raise InvalidToken
+            datos = json.loads(self.cipher.decrypt(ticket.encode(), ttl=90))
+            if datos.get("retorno") is not True:
+                raise InvalidToken
+            q = {"state": [datos["state"]], "code": [datos["code"]]}
+            sesion = autenticar(cfg, self.sesion(600), q)
+        except (InvalidToken, Aviso, GitHubError, KeyError, ValueError):
+            return self.responder({"error": "Vuelve a conectar GitHub."}, 400)
+        return self.responder({"conectado": True}, sesion=sesion)

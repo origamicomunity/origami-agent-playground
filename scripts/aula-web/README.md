@@ -1,6 +1,14 @@
 # Python Foundations I · aula en Vercel
 
-El [proyecto de prueba](https://origami-aula-piloto.vercel.app/) contiene el paso 0 y los 31 ejercicios de las unidades 00 a 06. El frontend prepara un paquete aislado. El build habitual de la plataforma sigue usando `scripts/build.mjs`.
+Desde [Origami](https://origami-agent-playground.vercel.app/) pulsa **Empezar desde cero** para ir al [paso 0](https://origami-agent-playground.vercel.app/#/foundations/00/paso/0). También puedes abrir la ficha de Python Foundations I en el mapa. Las unidades 00 a 06 tienen 31 ejercicios. Todo se hace en el navegador.
+
+## Publicación
+
+La plataforma usa `scripts/build.mjs`. El build de producción de Vercel incluye la vista dividida y el video. La función `api/aula.js` atiende el dominio principal y comunica solo las operaciones del aula y su cookie de sesión al [servicio de Foundations](https://origami-aula-piloto.vercel.app/). Los despliegues de vista previa no admiten las sesiones de producción.
+
+La GitHub App conserva su callback en el servicio de Foundations. El servicio devuelve un comprobante cifrado de 90 segundos a una dirección fija de la plataforma. Para canjearlo se comprueban la sesión que inició el flujo, el parámetro `state` y el verificador PKCE. El navegador vuelve al paso 0. Cada dominio usa su propia sesión y ambos recuperan las entregas desde el mismo repositorio.
+
+Despliega primero el paquete del servicio cuando cambie la API de Python. La integración de GitHub despliega la plataforma al actualizar `main`. Si cambia el dominio oficial, actualiza las constantes de origen de ambas funciones y sus pruebas. Guarda `AULA_GITHUB` únicamente en el servicio de Foundations.
 
 ## Recorrido
 

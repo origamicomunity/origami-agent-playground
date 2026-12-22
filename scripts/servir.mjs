@@ -46,7 +46,6 @@ export function crearServidor({ dir = join(RAIZ, "dist"), https = null, aula = n
       return enviar(400, "Ruta inválida", "text/plain; charset=utf-8");
     }
     const cabeceras = cabecerasPara(ruta, reglas);
-    if (aula) cabeceras["Content-Security-Policy"] += "; media-src 'self'";
     const relativa = ruta === "/" ? "index.html" : normalize(ruta).replace(/^[\\/]+/, "");
     const archivo = resolve(base, relativa);
     if (!archivo.startsWith(base + sep) || relativa.split(/[\\/]/).some((p) => p.startsWith("."))) {
