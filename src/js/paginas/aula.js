@@ -30,9 +30,42 @@ export async function solicitar(accion,datos={}) {
   const res=await fetch("/api/aula",{method:"POST",credentials:estado.config?.ensayos?"omit":"same-origin",
     headers:{"Content-Type":"application/json","X-Origami-Aula":"1"},
     body:JSON.stringify({accion,...datos,desde:desde()})});
-  const d=await res.json();
+  const d=await res.json().catch(()=>{throw Error("No pudimos confirmar la respuesta. Revisa tu conexión antes de reintentar.");});
   if(!res.ok || d.error)throw Error(d.error||"Revisa la conexión con el aula.");
   return d;
+}
+
+function conectarWeb(d, actuar, mensaje) {
+  const aviso=mensaje || d.aviso;
+  const cuenta=d.usuario;
+  const elegir=cuenta && d.repos.length>0;
+  const abrir=(href,t,clase="")=>el("a",{href,class:"au-btn "+clase},t+" ↗");
+  return el("section",{class:"au-conexion"},
+    cuenta?el("div",{class:"au-etiqueta"},"@"+cuenta):null,
+    cuenta?el("h3",null,elegir?"Elige dónde guardar tu código":"Dale acceso a tu repositorio"):null,
+    aviso?el("p",{class:"au-error",role:"alert"},aviso):null,
+    !cuenta?[
+      p("Un repositorio es la carpeta de tu proyecto en GitHub. Ahí se guarda cada ejercicio que apruebas."),
+      el("ol",{class:"inicio-guia"},
+        el("li",null,externo(estado.config.crearRepo,"Crea un repositorio vacío"),
+          p("Puedes llamarlo `mi-terminal`. Déjalo sin README, licencia ni `.gitignore`.")),
+        el("li",null,el("strong",null,"Autoriza a Origami"),
+          p("En GitHub, elige **Only select repositories** y selecciona solo el repositorio del curso."))),
+      boton("Conectar con GitHub ↗",()=>actuar("autorizar"),"au-primario inicio-conectar"),
+      nota("¿Ya empezaste? Conecta el mismo repositorio para recuperar tu progreso.")
+    ]:[
+      elegir?d.repos.map(r=>el("div",{class:"au-fila inicio-repo"},
+        el("strong",null,r.nombre," · ",r.privado?"Privado":"Público"),
+        boton("Usar este repositorio",()=>actuar("conectar",{id:r.id}),"au-primario"))):
+        p("En GitHub elige **Only select repositories**, selecciona un repositorio vacío y confirma con **Install** o **Save**. Si GitHub te pide instalar la app, solo se agrega a tu cuenta."),
+      el("div",{class:"au-fila"},abrir(d.instalar,elegir?"Cambiar acceso en GitHub":"Elegir repositorio en GitHub",elegir?"au-link":"au-primario"),
+        externo(estado.config.crearRepo,"Crear repositorio vacío")),
+      el("div",{class:"au-fila"},boton("Actualizar lista",()=>actuar("estado"),"au-link"),
+        boton("Desconectar",()=>actuar("salir"),"au-link"))
+    ],
+    detalle("¿Qué se guarda en GitHub?",
+      p("Al aprobar, Origami Learning Piloto sube un commit con tu código en `main.py` o en la carpeta `labs/`. Si el repositorio es público, cualquiera podrá leerlo."),
+      p("Los borradores quedan en este navegador. Puedes continuar desde otro equipo a partir de la última entrega aprobada.")));
 }
 
 function conectar(actuar, mensaje, valor) {
@@ -69,6 +102,18 @@ function autorizacion(d, actuar) {
 }
 
 export function marcarAvance(repo){
+  const avance=document.getElementById("avance-piloto");
+  if(avance){
+    const hechos=new Set(repo?.historial.map(h=>h.reto)??[]);
+    avance.textContent=repo?hechos.size+" / "+itinerario.length+" ejercicios":"Prueba web";
+    for(const n of document.querySelectorAll("[data-ir-unidad]")){
+      const u=Number(n.dataset.irUnidad);
+      const lista=secuencias[u];
+      const cantidad=lista.filter(p=>hechos.has(p.clave)).length;
+      n.href=(lista.find(p=>!hechos.has(p.clave))??lista[0]).href;
+      n.querySelector("[data-avance-unidad]").textContent=repo?(cantidad===lista.length?"✓":cantidad+"/"+lista.length):"";
+    }
+  }
   const marca=document.querySelector(".breve-ruta [data-conexion-pf]");
   if(marca){
     const local=repo?.modo==="local";
@@ -84,7 +129,7 @@ function conectado(d,actuar,u){
   const {repo}=d;
   const local=repo.modo==="local";
   const prueba=estado.config.ensayos;
-  const continuar=continuarDesdeConexion(u,repo.historial,d.siguiente);
+  const continuar=estado.config.pilotoOnline?itinerario.find(p=>p.clave===d.siguiente):continuarDesdeConexion(u,repo.historial,d.siguiente);
   const comenzar=continuar && !repo.historial.length;
   const siguiente=continuar ? el("a",{class:"au-btn au-primario",href:continuar.href},
     (comenzar?"Empezar · ":"Continuar · ")+continuar.titulo+" →") : enlace("06/paso/5","Ver entrega final");
@@ -92,10 +137,15 @@ function conectado(d,actuar,u){
     el("div",{class:"au-fila"},
       el("h2",null,local?"Prueba local activa":"GitHub conectado"),
       el("span",{class:"au-rama"},"Rama · "+repo.rama)),
-    local?p("Tus ejercicios se guardan en una copia de prueba en esta computadora. GitHub no recibe estos cambios."):
-      [el("strong",null,externo(repo.url,repo.nombre)),p("Al aprobar cada ejercicio, Origami crea un commit y lo envía a este repositorio.")],
+    local?p(estado.config.pilotoOnline?"Puedes probar cualquier ejercicio. Si te saltas pasos, se usa código de ejemplo como punto de partida. Las entregas se guardan hasta que se cierre el servidor local. GitHub no recibe estos cambios.":"Tus ejercicios se guardan en una copia de prueba en esta computadora. GitHub no recibe estos cambios."):
+      [el("strong",null,externo(repo.url,repo.nombre)),estado.config.pilotoOnline?[
+        p(continuar?"**"+repo.historial.length+" de "+itinerario.length+" ejercicios aprobados** · Unidad 0"+secuencias.findIndex(a=>a.includes(continuar)):"**Completaste Python Foundations I** · 31 ejercicios aprobados"),
+        el("progress",{class:"pf-progreso",max:itinerario.length,value:repo.historial.length,"aria-label":"Ejercicios aprobados"}),
+        nota("Los ejercicios aprobados se guardan en GitHub. Los borradores quedan en este navegador.")
+      ]:p("Al aprobar cada ejercicio, Origami crea un commit y lo envía a este repositorio.")],
     el("div",{class:"au-fila au-acciones"},siguiente,
-      prueba?externo("http://127.0.0.1:"+estado.config.puertoAula+rutaConexion(),"Abrir aula con GitHub"):
+      estado.config.pilotoOnline && !local?boton("Cambiar repositorio",()=>actuar("elegir"),"au-link"):null,
+      local && estado.config.pilotoOnline?null:prueba?externo("http://127.0.0.1:"+estado.config.puertoAula+rutaConexion(),"Abrir aula con GitHub"):
         boton(local?"Salir de la prueba":"Desconectar",()=>actuar("salir"),"au-link")));
 }
 
@@ -287,7 +337,7 @@ function editor(d,u,k,consignas,actuar,refrescar,guia){
   const resumen=el("div");
   if(completo){
     if(solucion)solucion.hidden=false;
-    salida.textContent=d.salida ?? d.versiones[reto]?.version.salida ?? d.ultimaSalida ?? "";
+    salida.textContent=d.salida ?? d.versiones[reto]?.version?.salida ?? d.ultimaSalida ?? "";
     const unidad=secuencias[u];
     const fin=guia.paso===unidad.length;
     const proximo=guia.paso?unidad[guia.paso]:pendienteUnidad(u,d.repo.historial)||unidad.at(-1);
@@ -339,9 +389,10 @@ export function aula(u,k,consignas,guia) {
   const preparacion=k===0;
   const raiz=el("div",{class:"au"},nota("Comprobando la conexión…"));
   const reto=preparacion?undefined:claveActividad(u,k);
-  let secuencia=0, valor;
+  let secuencia=0, valor, opciones={};
   function pintar(d){
     if(!raiz.isConnected)return;
+    if(estado.config.pilotoOnline && d.ir){location.assign(d.ir);return;}
     marcarAvance(d.repo);
     if(!d.repo && !preparacion){
       location.replace(rutaConexion(u));
@@ -353,7 +404,13 @@ export function aula(u,k,consignas,guia) {
       setTimeout(()=>{if(raiz.isConnected && n===secuencia)actuar("estado");},1400);
       return;
     }
-    if(!d.repo){poner(raiz,conectar(actuar,null,valor));return;}
+    if(!d.repo){
+      opciones=d;
+      const fallo=estado.config.pilotoOnline && new URLSearchParams(location.search).has("conexion");
+      if(fallo)history.replaceState(null,"",location.pathname+location.hash);
+      poner(raiz,estado.config.pilotoOnline?conectarWeb(d,actuar,fallo?"La autorización se canceló o venció. Puedes volver a intentarlo.":null):conectar(actuar,null,valor));
+      return;
+    }
     let contenido;
     if(d.repo.pendiente.length) contenido=[p("La prueba pasó. Hay un commit pendiente de envío. Comprueba tu conexión y reintenta sin duplicar el commit."),
       boton("Reintentar envío",()=>actuar("sincronizar",{proyecto:d.proyecto}),"au-primario")];
@@ -377,7 +434,7 @@ export function aula(u,k,consignas,guia) {
       if(n!==secuencia || !raiz.isConnected)return;
       if(preparacion && !estado.config.ensayos && accion!=="sincronizar"){
         marcarAvance(null);
-        poner(raiz,conectar(actuar,e.message,valor));
+        poner(raiz,estado.config.pilotoOnline?conectarWeb(opciones,actuar,e.message):conectar(actuar,e.message,valor));
         return;
       }
       poner(raiz,el("p",{class:"au-error",role:"alert"},e.message),

@@ -2,6 +2,8 @@
 
 ## Prueba de Python Foundations I
 
+[Abre el aula en el navegador](https://origami-aula-piloto.vercel.app/#/foundations/00/paso/0). El paso 0 presenta el proyecto y conecta tu repositorio. Los 31 ejercicios muestran la teoría junto al editor. Cada ejercicio aprobado guarda un commit en tu repositorio. [Documentación del aula web](scripts/aula-web/README.md).
+
 [Descarga el aula y sigue la guía de inicio](scripts/AULA.md). Ejecuta `npm run aula` en la carpeta del proyecto y abre el [paso 0](http://127.0.0.1:5412/#/foundations/00/paso/0). El arranque prepara los ejercicios de Python automáticamente. Puedes conectar tu repositorio o practicar en local.
 
 ## Otros cursos

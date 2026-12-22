@@ -95,6 +95,7 @@ export function paginaDe(hash) {
 
 // Las transiciones de la página anterior (revelar.js) se sueltan al pintar otra.
 let soltarTransiciones = () => {};
+let presentarEjercicio;
 
 export function navegar(primeraVez = false, conservarScroll = false) {
   if (!enlacePF() && RE_CONECTAR.test(location.hash)) {
@@ -123,6 +124,9 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   guardarPrefs(cambio);
   estado.pagina?.soltar?.();
   const pagina = paginaDe(location.hash)();
+  const enAula = presentarEjercicio && /^#\/foundations\/0[0-6]\//.test(location.hash);
+  if (enAula) presentarEjercicio(pagina);
+  else if (presentarEjercicio && document.body.classList.contains("vista-doble")) presentarEjercicio(null);
   const cursoPF=estado.cursos.cursos.find(c=>c.parte && c.rutas.some(r=>location.hash.startsWith(r+"/")));
   if(procesamiento) guardarPrefs({dpRuta:location.hash,dpTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
   else if(persistencia) guardarPrefs({ppRuta:location.hash,ppTitulo:"Unidad "+location.hash.split("/")[2]+" · "+pagina.titulo});
@@ -145,7 +149,9 @@ export function navegar(primeraVez = false, conservarScroll = false) {
   principal.replaceChildren(pagina.nodo);
   soltarTransiciones();
   soltarTransiciones = enPortada ? activarTransiciones(pagina.nodo) : () => {};
-  if (unidad) {
+  if (enAula) {
+    document.getElementById("marca-sub").textContent = "Python Foundations I";
+  } else if (unidad) {
     document.getElementById("marca-sub").textContent = procesamiento?"Python Data Processing":persistencia?"Python Persistence":datos?"Python Data Structures":cursoPF?.titulo || "Python Foundations";
     const lateral=document.getElementById("lateral");
     lateral.replaceChildren(pagina.indice);
@@ -233,6 +239,7 @@ export async function iniciar() {
       return respuesta.json();
     }));
     estado.config = config;
+    if (config.aulaWeb) ({ presentarEjercicio } = await import("/vista.js"));
     estado.leccion = leccion;
     estado.cursos = cursos;
   } catch (e) {

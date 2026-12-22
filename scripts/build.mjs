@@ -10,6 +10,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, parse, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { copiarVista } from "./aula-web/recursos.mjs";
 
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const SRC = join(RAIZ, "src");
@@ -96,7 +97,12 @@ function main() {
   mkdirSync(DIST, { recursive: true });
   cpSync(SRC, DIST, { recursive: true, filter: (ruta) => !/(^|[\\/])\.[^\\/]+$/.test(ruta) || ruta === SRC });
   writeFileSync(join(DIST, "config.json"), JSON.stringify(config, null, 2) + "\n");
-  writeFileSync(join(DIST, "index.html"), conPrecargas(readFileSync(join(SRC, "index.html"), "utf8").replace("</body>", readFileSync(join(SRC,"foundations.html"),"utf8") + "</body>")));
+  let html = readFileSync(join(SRC, "index.html"), "utf8");
+  if (config.aulaWeb) {
+    copiarVista(DIST);
+    html = html.replace("</head>", '  <link rel="stylesheet" href="/css/aula-doble.css">\n</head>');
+  }
+  writeFileSync(join(DIST, "index.html"), conPrecargas(html.replace("</body>", readFileSync(join(SRC,"foundations.html"),"utf8") + "</body>")));
   console.log("✓ Build listo en " + DIST);
   if (config.aulaWeb) return;
   console.log("  repositorio de ejercicios: " + (config.repo_url || "SIN CONFIGURAR"));

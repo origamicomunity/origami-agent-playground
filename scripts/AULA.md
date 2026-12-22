@@ -5,7 +5,7 @@ El aula funciona en tu computadora. Puedes hacer los 31 ejercicios desde el nave
 ## Arranque
 
 1. Ten a mano [Node.js 22 o superior](https://nodejs.org/), [Python 3.11 o superior](https://www.python.org/downloads/) y [Git](https://git-scm.com/downloads). Para subir las entregas instala también [GitHub CLI](https://cli.github.com/). Puedes probar el curso sin cuenta con **Probar sin GitHub**.
-2. [Descarga el piloto](https://github.com/origamicomunity/origami-agent-playground/archive/refs/heads/piloto-foundations-i.zip), descomprime la carpeta y abre una terminal dentro de ella, donde está `package.json`.
+2. [Descarga el frontend](https://github.com/origamicomunity/origami-agent-playground/archive/refs/heads/main.zip), descomprime la carpeta y abre una terminal dentro de ella, donde está `package.json`.
 3. Ejecuta `npm run aula`. La primera vez se descarga el material de Python desde GitHub. No hace falta instalar paquetes de npm.
 4. Abre el [paso 0 · Conectar repositorio](http://127.0.0.1:5412/#/foundations/00/paso/0) en la misma computadora. Mantén abierta la terminal.
 
@@ -26,7 +26,7 @@ Para desarrollar con un clon local del [proyecto Python](https://github.com/orig
 
 El paso 0 muestra la conexión compartida antes de los ejercicios en cada unidad. Si el aula ya tiene una sesión activa, el estudiante puede ver el destino, revisar su progreso o continuar. La conexión no cuenta como ejercicio ni genera un commit.
 
-Las unidades 00 a 06 reúnen 31 pasos en un solo recorrido numerado. Hay 24 cambios o entregas de `main.py` y 7 ejercicios breves con archivo propio. Cada paso presenta la idea, su uso en el programa y el editor en la misma vista. Los ejemplos muestran código y resultado. Las explicaciones largas se abren bajo el editor. El menú «Recursos y repaso» agrupa las herramientas de consulta y las evaluaciones.
+Las unidades 00 a 06 reúnen 31 pasos en un solo recorrido numerado. Hay 24 cambios o entregas de `main.py` y 7 ejercicios breves con archivo propio. La teoría y los ejemplos aparecen a la izquierda y el editor a la derecha. En móvil puedes alternar entre las dos secciones sin perder el código. Abre «Índice» para consultar los pasos y los recursos de repaso.
 
 La secuencia se define en `src/js/paginas/pasos-foundations.js`. La numeración de pantalla es independiente de las claves de Git. Los avances existentes se conservan y la comprobación de `main.py` sigue sus propios requisitos. Las rutas de teoría y repaso por tema abren el ejercicio relacionado, con el contenido original desplegable.
 

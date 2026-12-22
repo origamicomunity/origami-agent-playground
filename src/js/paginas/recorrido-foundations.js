@@ -1,3 +1,4 @@
+import { estado } from "../estado.js";
 import { el, rico } from "../dom.js";
 import { aula, solicitar, marcarAvance } from "./aula.js";
 import { pasosCurso, nombresUnidad, secuencias, pendienteUnidad, rutaConexion, extrasPrint } from "./pasos-foundations.js";
@@ -15,7 +16,7 @@ function menu(u,paso,recurso){
   const raiz="#/foundations/0"+u+"/";
   const recursos=[["repaso","Diagnóstico"],["teoria/9","Visor interactivo"],["teoria/10","Glosario"],["repaso/9","Predicciones"],["repaso/10","Evaluación final"]];
   return el("div",{class:"u-indice breve-menu"},boton,el("div",{id:"indice-unidad"},
-    el("a",{class:"item-nav pf-volver",href:ficha},el("img",{src:"/cursos/origami-barco.webp",alt:"",width:228,height:104}),
+    el("a",{class:"item-nav pf-volver",href:estado.config?.pilotoOnline?rutaConexion():ficha},el("img",{src:"/cursos/origami-barco.webp",alt:"",width:228,height:104}),
       el("span",null,"← Python Foundations I")),
     el("p",{class:"pf-unidad"},"Unidad 0"+u+" · "+nombresUnidad[u]),
     el("ol",{class:"breve-ruta",start:0,"aria-label":"Pasos de la unidad"},
@@ -25,16 +26,17 @@ function menu(u,paso,recurso){
       el("li",null,nav(href,[el("span",{class:"breve-num"},i+1),titulo,
         el("span",{"data-clave":clave})],paso===i+1)))),
     u?grupo("Recursos y repaso",Boolean(recurso),recursos.map(([url,t])=>nav(raiz+url,t,recurso===url))):null,
-    el("a",{class:"item-nav pf-plan",href:u===6?"#/cursos/python-foundations-ii":secuencias[u+1][0].href},
+    estado.config?.pilotoOnline?grupo("Todas las unidades",false,secuencias.map((lista,i)=>
+      el("a",{class:"item-nav",href:lista[0].href,"data-ir-unidad":i},
+        "0"+i+" · "+nombresUnidad[i],el("span",{class:"breve-estado","data-avance-unidad":i})))):el("a",{class:"item-nav pf-plan",href:u===6?"#/cursos/python-foundations-ii":secuencias[u+1][0].href},
       u===6?"Python Foundations II →":"Unidad 0"+(u+1)+" · "+nombresUnidad[u+1]+" →")));
 }
 
 export function paginaConexion(u){
-  const titulo="Conectar repositorio";
-  return {titulo,indice:menu(u,0),nodo:el("div",{class:"pagina-lectura pagina-concepto u-print breve breve-inicio"},
+  const titulo="Prepara tu proyecto";
+  return {titulo,unidad:u,conexion:true,indice:menu(u,0),nodo:el("div",{class:"pagina-lectura pagina-concepto u-print breve breve-inicio"},
     el("p",{class:"breve-etiqueta"},"Python Foundations I   /   Paso 0"),
     el("h1",null,titulo),
-    el("div",{class:"breve-teoria"},texto("Un repositorio guarda tu código y el historial de cambios. Usa el mismo para todo el curso.")),
     aula(u,0))};
 }
 
@@ -67,7 +69,7 @@ export function recorrido(u,g,k,curso,consignas,original){
   const paso=recurso?0:lista.findIndex(p=>p.k===actividad)+1;
   const actual=lista[paso-1];
   const indice=menu(u,paso||null,recurso);
-  const pagina=(titulo,etiqueta,...contenido)=>({titulo,nodo:el("div",{class:"pagina-lectura pagina-concepto u-print breve"},
+  const pagina=(titulo,etiqueta,...contenido)=>({titulo,unidad:u,paso:actual,nodo:el("div",{class:"pagina-lectura pagina-concepto u-print breve"},
     el("p",{class:"breve-etiqueta"},"Unidad 0"+u+"   /   "+etiqueta),el("h1",null,titulo),contenido),indice});
   if(recurso){
     const titulo=!k?"Diagnóstico":k===9?(g===0?"Visor interactivo":"Predicciones"):(g===0?"Glosario":"Evaluación final");

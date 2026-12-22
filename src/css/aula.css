@@ -187,3 +187,11 @@
   .aula .breve-inicio>.breve-etiqueta{white-space:normal;letter-spacing:.06em}
   .breve-inicio .au .au-conexion{padding:.9rem}
 }
+
+.au .pf-progreso{display:block;width:100%;height:.45rem;border:0;accent-color:var(--hielo);border-radius:1rem;overflow:hidden;background:var(--linea)}
+.au .pf-progreso::-webkit-progress-bar{background:var(--linea)}
+.au .pf-progreso::-webkit-progress-value{background:var(--hielo)}
+.breve-menu [data-ir-unidad]{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.breve-menu [data-avance-unidad]{font:500 .76rem var(--mono);color:var(--hielo)}
+#avance-piloto{white-space:nowrap}
+@media(max-width:520px){#avance-piloto{font-size:.7rem}.barra-superior:has(#avance-piloto) .marca-sub{display:none}}

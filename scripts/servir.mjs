@@ -46,6 +46,7 @@ export function crearServidor({ dir = join(RAIZ, "dist"), https = null, aula = n
       return enviar(400, "Ruta inválida", "text/plain; charset=utf-8");
     }
     const cabeceras = cabecerasPara(ruta, reglas);
+    if (aula) cabeceras["Content-Security-Policy"] += "; media-src 'self'";
     const relativa = ruta === "/" ? "index.html" : normalize(ruta).replace(/^[\\/]+/, "");
     const archivo = resolve(base, relativa);
     if (!archivo.startsWith(base + sep) || relativa.split(/[\\/]/).some((p) => p.startsWith("."))) {
@@ -54,6 +55,16 @@ export function crearServidor({ dir = join(RAIZ, "dist"), https = null, aula = n
     try {
       const info = lstatSync(archivo);
       if (!info.isFile()) throw new Error("no es archivo");
+      if (aula && ruta === "/media/presentacion.mp4") {
+        const video = readFileSync(archivo);
+        cabeceras["Accept-Ranges"] = "bytes";
+        const rango = /^bytes=(\d+)-(\d*)$/.exec(pedido.headers.range || "");
+        if (!rango) return enviar(200, video, "video/mp4", cabeceras);
+        const inicio = Number(rango[1]), fin = Math.min(Number(rango[2] || video.length - 1), video.length - 1);
+        if (inicio > fin) return enviar(416, "", "video/mp4", { ...cabeceras, "Content-Range": "bytes */" + video.length });
+        cabeceras["Content-Range"] = `bytes ${inicio}-${fin}/${video.length}`;
+        return enviar(206, video.subarray(inicio, fin + 1), "video/mp4", cabeceras);
+      }
       return enviar(200, readFileSync(archivo), TIPOS[extname(archivo)] || "application/octet-stream", cabeceras);
     } catch {
       return enviar(404, "No encontrado", "text/plain; charset=utf-8", cabeceras);
