@@ -58,3 +58,14 @@ test("El retorno de GitHub termina en el paso 0 sin datos de sesión en la URL",
   assert.equal(fallo.headers.get("Location"),"/?conexion=cancelada#/foundations/00/paso/0");
   assert.ok(!fallo.headers.has("Set-Cookie"));
 });
+
+test("El tope de 48 KB se aplica mientras se lee el cuerpo, aunque falte Content-Length", async ()=>{
+  const grande = new TextEncoder().encode(JSON.stringify({accion:"estado", relleno:"x".repeat(60000)}));
+  const cuerpo = new ReadableStream({start(c){ c.enqueue(grande.slice(0,30000)); c.enqueue(grande.slice(30000)); c.close(); }});
+  const pedido = new Request(url, {method:"POST", body:cuerpo, duplex:"half",
+    headers:{"Content-Type":"application/json", Origin:origen, "X-Origami-Aula":"1"}});
+  let llamadas=0;
+  const r=await atender(pedido,()=>{llamadas++;});
+  assert.equal(r.status,413);
+  assert.equal(llamadas,0);
+});
