@@ -53,6 +53,7 @@ test("El paso 0 conecta una sola vez y dirige al ejercicio que corresponde",()=>
   const inicio=historia(["0.1","0"]);
   assert.equal(continuarDesdeConexion(0,inicio,"1.1"),secuencias[1][0]);
   assert.equal(continuarDesdeConexion(1,inicio,"1.1"),secuencias[1][0]);
+  assert.equal(continuarDesdeConexion(1,inicio,"0.1"),secuencias[1][0]);
   const bienvenida=historia(["0.1","0","1.1","1.2","1"]);
   assert.equal(continuarDesdeConexion(1,bienvenida,"2.1"),secuencias[1][3]);
   assert.equal(continuarDesdeConexion(0,historia(secuencias.flat().map(p=>p.clave)),null),null);

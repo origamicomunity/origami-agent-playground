@@ -200,7 +200,10 @@ export function pendienteUnidad(u,historial){
 export function continuarDesdeConexion(u,historial,siguiente){
   const pendiente=pendienteUnidad(u,historial);
   const requerida=secuencias.findIndex(lista=>lista.some(p=>p.clave===siguiente));
-  if(requerida>=0 && requerida<u)return pendienteUnidad(requerida,historial);
+  if(requerida>=0 && requerida<u){
+    const previa=pendienteUnidad(requerida,historial);
+    if(previa)return previa;
+  }
   if(pendiente)return pendiente;
   for(let j=u+1;j<secuencias.length;j++){
     const proximo=pendienteUnidad(j,historial);
