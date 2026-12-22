@@ -16,9 +16,9 @@ from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from cryptography.fernet import Fernet, InvalidToken
-from curso.ejecucion_web import ejecutar, ErrorAlumno
+from curso.ejecucion_web import ErrorAlumno
 from curso.piloto import primer_programa, INICIO
-from curso.evaluacion_web import LABS, archivo_de, etapa, practicar, simular
+from curso.evaluacion_web import LABS, archivo_de, ejecutar, etapa, practicar, simular
 from curso.entrada import casos
 import curso
 
