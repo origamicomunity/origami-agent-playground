@@ -49,6 +49,7 @@ export function cierre(u){
     ["¿Qué cambio de la unidad 02 solo se descubre al leer el código? ¿Cuál se ve en la terminal y cómo lo comprobaste?",
       ["En 2.1 reemplacé dos barras escritas a mano por repeticiones. Comparé las cinco líneas, incluidos los espacios.","Mejorar la estructura sin cambiar la salida se llama refactorizar.","Después centré el título y amplié el marco a 44. La separación y el saludo se conservaron.","En la 03 guardaré el ancho en una variable para evitar cambiar tres valores."]]
   ];
+  if(!preguntas[u])return [];
   const [pregunta,puntos]=preguntas[u];
   const ayudas=leerPrefs().ayudasPF||{};
   const ids=u===0?["0.1","0"]:[1,2,3].map(n=>u+"."+n);
