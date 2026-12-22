@@ -12,7 +12,7 @@ Despliega primero el paquete del servicio cuando cambie la API de Python. La int
 
 ## Recorrido
 
-1. Autoriza la GitHub App y elige **Only select repositories**. Usa un repositorio personal vacío, sin README, o el mismo que ya conectaste.
+1. Autoriza **Origami Learning** en GitHub y elige **Only select repositories**. Usa un repositorio personal vacío, sin README, o el mismo que ya conectaste.
 2. Confirma el destino en la página. **Ejecutar** prueba el código sin publicarlo. **Comprobar y enviar** evalúa el ejercicio y publica un único commit si pasa.
 3. Desde el paso 0 puedes ver el progreso y continuar. Cada ejercicio aprobado muestra su versión y el enlace al commit.
 4. Los siete laboratorios usan `labs/`. Las otras 24 entregas usan `main.py`. La entrega 06 vuelve a comprobar el código de 6.3 con tres juegos de datos y conserva el archivo.
@@ -46,6 +46,7 @@ El servidor escucha en la interfaz local y permite saltar a cualquier ejercicio.
 - Habilitar cuentas externas, permiso de contenido de lectura y escritura y metadatos de lectura. Webhook desactivado.
 - El callback OAuth termina en `/api/aula` y el retorno tras instalar o modificar la instalación termina en `/api/aula?instalada=1`. Usar el dominio estable del piloto.
 - En el proyecto aislado de Vercel, guardar `AULA_GITHUB` como variable sensible. Es un objeto JSON con `origin` (origen HTTPS exacto sin barra final), `id` numérico de la app, `slug`, `client_id`, `client_secret` y `key` (clave de Fernet). Mantener los secretos fuera de los archivos y del HTML.
+- El nombre público de instalación se configura por separado con `AULA_GITHUB_SLUG=origami-learning` en el servicio. Solo para una instalación nueva se comprueba el ID en GitHub. Durante un cambio de nombre se admite también el `slug` original de `AULA_GITHUB` si conserva ese ID. Las instalaciones existentes se reconocen por ID y mantienen sus permisos.
 - La sesión cifrada dura una hora y se descarta al desconectar. Para quitar también el permiso de la app, hacerlo en GitHub.
 
 ## Cómo se conserva el progreso

@@ -49,7 +49,7 @@ function conectarWeb(d, actuar, mensaje) {
       el("ol",{class:"inicio-guia"},
         el("li",null,externo(estado.config.crearRepo,"Crea un repositorio vacío"),
           p("Puedes llamarlo `mi-terminal`. Déjalo sin README, licencia ni `.gitignore`.")),
-        el("li",null,el("strong",null,"Autoriza a Origami"),
+        el("li",null,el("strong",null,"Autoriza a Origami Learning"),
           p("En GitHub, elige **Only select repositories** y selecciona solo el repositorio del curso."))),
       boton("Conectar con GitHub ↗",()=>actuar("autorizar"),"au-primario inicio-conectar"),
       nota("¿Ya empezaste? Conecta el mismo repositorio para recuperar tu progreso.")
@@ -64,7 +64,7 @@ function conectarWeb(d, actuar, mensaje) {
         boton("Desconectar",()=>actuar("salir"),"au-link"))
     ],
     detalle("¿Qué se guarda en GitHub?",
-      p("Al aprobar, Origami Learning Piloto sube un commit con tu código en `main.py` o en la carpeta `labs/`. Si el repositorio es público, cualquiera podrá leerlo."),
+      p("Al aprobar, Origami Learning sube un commit con tu código en `main.py` o en la carpeta `labs/`. Si el repositorio es público, cualquiera podrá leerlo."),
       p("Los borradores quedan en este navegador. Puedes continuar desde otro equipo a partir de la última entrega aprobada.")));
 }
 

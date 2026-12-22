@@ -91,14 +91,33 @@ def evaluar(codigo):
     return salida, fallos
 
 
+def slug_instalacion(token, cfg):
+    # El nombre público puede cambiar sin rotar las credenciales ni la clave de progreso.
+    # Antes y después del cambio, solo se ofrece la app que conserva el ID de Origami.
+    nuevo = os.environ.get("AULA_GITHUB_SLUG") or cfg["slug"]
+    for slug in dict.fromkeys((nuevo, cfg["slug"])):
+        if not re.fullmatch(r"[a-z0-9-]+", slug):
+            continue
+        try:
+            app = github(token, "/apps/" + slug)
+        except GitHubError as exc:
+            if exc.status == 404:
+                continue
+            raise
+        if app["id"] == cfg["id"] and app["slug"] == slug:
+            return slug
+    raise Aviso("No pudimos verificar la aplicación de Origami en GitHub. Actualiza la lista para volver a intentarlo.")
+
+
 def opciones(s, cfg):
     token = s["token"]
     installs = github(token, "/user/installations?per_page=100")["installations"]
     actual = next((i for i in installs if i["app_id"] == cfg["id"]
                    and i["account"]["id"] == s["uid"] and not i.get("suspended_at")), None)
-    d = {"usuario": s["usuario"], "repos": [],
-         "instalar": "https://github.com/apps/" + cfg["slug"] + "/installations/new"}
+    d = {"usuario": s["usuario"], "repos": []}
     if not actual:
+        slug = slug_instalacion(token, cfg)
+        d["instalar"] = f"https://github.com/apps/{slug}/installations/new"
         if cfg.get("principal"):
             d["instalar"] += "?state=principal"
         return d

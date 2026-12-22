@@ -210,6 +210,35 @@ class Piloto(unittest.TestCase):
         self.assertTrue(run("import os",[])["fallos"])
         self.assertEqual(self.intentos,0)
 
+    @patch.dict(os.environ, {"AULA_GITHUB_SLUG": "origami-learning"})
+    def test_primera_instalacion_al_renombrar(self):
+        sin_instalar = {"installations": []}
+        antes = {"id": 42, "slug": "aula"}
+        despues = {"id": 42, "slug": "origami-learning"}
+        with patch.object(aula, "github", side_effect=[sin_instalar, aula.GitHubError(404), antes]):
+            self.assertEqual(aula.opciones(AUTH, ORIGEN)["instalar"],
+                             "https://github.com/apps/aula/installations/new")
+        with patch.object(aula, "github", side_effect=[sin_instalar, despues]) as api:
+            self.assertEqual(aula.opciones(AUTH, {**ORIGEN, "principal": True})["instalar"],
+                             "https://github.com/apps/origami-learning/installations/new?state=principal")
+            api.assert_called_with(AUTH["token"], "/apps/origami-learning")
+        with patch.object(aula, "github", side_effect=[sin_instalar, aula.GitHubError(404), {**antes, "id": 99}]):
+            with self.assertRaises(aula.Aviso):
+                aula.opciones(AUTH, ORIGEN)
+
+    def test_progreso_tras_renombrar(self):
+        sesion = self.conectar()
+        uno, _ = aula.accion(DATOS, sesion, ORIGEN)
+        aula.accion({**DATOS, "reto": "0", "codigo": aula.INICIAL,
+                     "ultimo": uno["repo"]["ultimo"]}, sesion, ORIGEN)
+        with patch.dict(os.environ, {"AULA_GITHUB_SLUG": "origami-learning"}):
+            self.assertEqual(aula.opciones(AUTH, ORIGEN)["instalar"],
+                             "https://github.com/settings/installations/13")
+            for s in (sesion, self.conectar()):
+                estado, _ = aula.accion({"accion": "estado"}, s, ORIGEN)
+                self.assertEqual(len(estado["repo"]["historial"]), 2)
+            self.assertEqual(self.intentos, 2)
+
     def test_autorizacion(self):
         auth,s = aula.accion({"accion":"autorizar"},{},ORIGEN)
         params=parse_qs(urlsplit(auth["ir"]).query)
