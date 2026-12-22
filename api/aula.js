@@ -23,6 +23,11 @@ export async function atender(pedido, enviar = fetch) {
   const callback = pedido.method === "GET";
   let cuerpo;
   if (callback) {
+    // Cualquier sitio puede navegar hasta aquí: el proxy no sabe de dónde viene la visita.
+    // Contrato con el servicio: el ticket solo vale junto con la cookie que inició la autorización
+    // (state y verificador PKCE guardados en ella y comparados en autenticar()). Lo cubre
+    // test_sesion_de_la_plataforma en scripts/aula-web/test_aula.py: con otra cookie o sin cookie, 400.
+    // El proxy nunca crea una sesión por su cuenta: solo reenvía la cookie __Host-origami del navegador.
     const retorno = url.searchParams.get("retorno");
     if (!retorno || !/^[A-Za-z0-9_=-]{80,2048}$/.test(retorno)) return volver(null);
     cuerpo = JSON.stringify({ accion: "retorno", retorno });
