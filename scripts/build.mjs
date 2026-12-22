@@ -8,7 +8,7 @@
 // En Vercel (variable VERCEL=1) el build falla si falta la URL del repositorio de ejercicios: así no se publica una
 // página que no puede decir de dónde se descarga el workshop. En tu computadora solo avisa, y la página lo muestra.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, parse, resolve, sep } from "node:path";
+import { basename, dirname, join, parse, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copiarVista } from "./aula-web/recursos.mjs";
 
@@ -17,10 +17,11 @@ const SRC = join(RAIZ, "src");
 const DIST = resolve(RAIZ, process.env.ORIGAMI_DIST || "dist");
 
 // La carpeta de salida se borra antes de escribirla: nunca puede ser el proyecto, src/, la raíz del disco
-// ni una carpeta que contenga el proyecto.
+// ni una carpeta que contenga el proyecto. Además, su nombre debe ser «dist» o «dist-*»: así un error en
+// ORIGAMI_DIST no puede borrar tests/, .git, scripts/ ni una carpeta ajena.
 export function salidaSegura(dist, raiz = RAIZ, src = SRC) {
   const dentro = (hija, madre) => hija === madre || hija.startsWith(madre.endsWith(sep) ? madre : madre + sep);
-  return !(dentro(raiz, dist) || dentro(dist, src) || dist === parse(dist).root);
+  return /^dist(-[\w.-]+)?$/.test(basename(dist)) && !(dentro(raiz, dist) || dentro(dist, src) || dist === parse(dist).root);
 }
 
 export function validarRepoUrl(valor) {
@@ -92,7 +93,7 @@ function main() {
   // Que una lección o un catálogo con un error no lleguen a publicarse.
   for (const archivo of ["leccion_w01.json", "cursos.json"]) JSON.parse(readFileSync(join(SRC, archivo), "utf8"));
   if (!salidaSegura(DIST)) {
-    console.error("✗ ORIGAMI_DIST no puede ser el proyecto, src/ ni una carpeta que los contenga: " + DIST);
+    console.error("✗ ORIGAMI_DIST debe llamarse dist o dist-*, y no puede ser el proyecto, src/ ni una carpeta que los contenga: " + DIST);
     process.exit(1);
   }
   if (existsSync(DIST)) rmSync(DIST, { recursive: true, force: true });

@@ -53,7 +53,8 @@ test("el build nunca borra el proyecto, src/ ni una carpeta que los contenga", (
   const R = "/u/p/origami-agent-playground";
   const S = R + "/src";
   for (const d of ["/", "/u", "/u/p", R, S, S + "/x"]) assert.equal(salidaSegura(d, R, S), false, d);
-  for (const d of [R + "/dist", "/tmp/x/dist", R + "-otro"]) assert.equal(salidaSegura(d, R, S), true, d);
+  for (const d of [R + "/dist", "/tmp/x/dist", R + "/dist-aula"]) assert.equal(salidaSegura(d, R, S), true, d);
+  for (const d of [R + "/tests", R + "/.git", R + "/scripts", "/home/u/Documents", R + "-otro"]) assert.equal(salidaSegura(d, R, S), false, d);
 });
 
 test("vercel.json: sitio estático, sin instalación y con las cabeceras de seguridad", () => {
