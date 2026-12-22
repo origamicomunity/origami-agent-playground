@@ -43,9 +43,18 @@ function pedir(ruta, conToken) {
   return pedirLocal(puertoActual(), ruta, conToken, datosConexion());
 }
 
+const TIEMPO_MAXIMO_MS = 5000;
+
+// Toda lectura al servidor local vence a los 5 s. Si quien llama pasa su propia señal, vale la primera que se dispare.
+function conTiempoMaximo(signal) {
+  const limite = AbortSignal.timeout(TIEMPO_MAXIMO_MS);
+  if (!signal) return limite;
+  return typeof AbortSignal.any === "function" ? AbortSignal.any([signal, limite]) : signal;
+}
+
 export async function pedirLocal(puerto, ruta, conToken, c, signal) {
   if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) throw errorDeConexion("puerto", "Puerto inválido.");
-  const opciones = { cache: "no-store", credentials: "omit", mode: "cors", headers: {}, signal };
+  const opciones = { cache: "no-store", credentials: "omit", mode: "cors", headers: {}, signal: conTiempoMaximo(signal) };
   if (conToken) {
     if (!c) throw errorDeConexion("sin_codigo", "Falta el código de conexión.");
     opciones.headers["X-Origami-Token"] = c.token;
