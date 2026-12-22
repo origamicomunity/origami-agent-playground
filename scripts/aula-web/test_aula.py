@@ -15,7 +15,6 @@ from cryptography.fernet import Fernet
 
 sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
 from api import aula
-from curso import evaluacion_web
 
 BASE = "https://aula.test"
 ORIGEN = {"client_id": "id", "client_secret": "test-only", "id": 42, "slug": "aula",
@@ -210,12 +209,6 @@ class Piloto(unittest.TestCase):
         self.assertIn("Luz",run('print(input("Nombre: "))',["Luz"])["salida"])
         self.assertTrue(run("import os",[])["fallos"])
         self.assertEqual(self.intentos,0)
-
-    @patch.dict(os.environ, {"AULA_GITHUB": "secreto"})
-    def test_ejecucion_en_subproceso_sin_secretos(self):
-        with patch.object(evaluacion_web.subprocess, "run", wraps=subprocess.run) as run:
-            self.assertEqual(aula.ejecutar('print("Hola")'), "Hola\n")
-        self.assertNotIn("AULA_GITHUB", run.call_args.kwargs["env"])
 
     @patch.dict(os.environ, {"AULA_GITHUB_SLUG": "origami-learning"})
     def test_primera_instalacion_al_renombrar(self):

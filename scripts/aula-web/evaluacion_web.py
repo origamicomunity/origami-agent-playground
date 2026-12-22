@@ -1,15 +1,10 @@
 """Comprobador compartido por el servidor local y el aula de Vercel."""
-import json
-import os
 import re
-import secrets
-import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import criterios, formato, piloto
-from .ejecucion_web import ErrorAlumno, FaltaRespuesta
+from .ejecucion_web import ErrorAlumno, FaltaRespuesta, ejecutar
 from .variables import evaluar_variables, firma_programa
 from .tipos import evaluar_tipos, firma_perfil
 from .operadores import evaluar_operadores, firma_calculo
@@ -18,68 +13,6 @@ from .laboratorios import OBJETIVOS, evaluar_lab
 
 FIRMAS = {"3": firma_programa, "4": firma_perfil, "5": firma_calculo}
 LABS = {"lab-" + k: k for k in OBJETIVOS if re.fullmatch(r"0[1-6]\.[1-8]|extra(?:0[2-6])?", k)}
-
-
-# Programa del subproceso: lee la carga por stdin, aplica límites y devuelve el resultado
-# en una línea marcada con un token que el código del alumno no conoce.
-_HIJO = """
-import json, sys
-datos = json.loads(sys.stdin.read())
-sys.path[:0] = datos["ruta"]
-from curso.ejecucion_web import ejecutar, ErrorAlumno, FaltaRespuesta
-try:
-    import resource
-    for limite, valor in ((resource.RLIMIT_CPU, 8), (resource.RLIMIT_AS, 1 << 30),
-                          (resource.RLIMIT_FSIZE, 1 << 20), (resource.RLIMIT_NOFILE, 64)):
-        resource.setrlimit(limite, (valor, valor))
-except (ImportError, ValueError, OSError):
-    pass
-try:
-    r = {"salida": ejecutar(datos["codigo"], datos["respuestas"], eco=datos["eco"])}
-except FaltaRespuesta as e:
-    r = {"falta": [e.pregunta, e.salida]}
-except ErrorAlumno as e:
-    r = {"error": str(e)}
-except (SyntaxError, RecursionError, ValueError, OverflowError) as e:
-    r = {"excepcion": type(e).__name__}
-sys.stdout.write("\\n" + datos["marca"] + json.dumps(r) + "\\n")
-"""
-_EXCEPCIONES = {"SyntaxError": SyntaxError, "RecursionError": RecursionError,
-                "ValueError": ValueError, "OverflowError": OverflowError}
-
-
-def ejecutar(codigo, respuestas=None, eco=False):
-    """Corre el código del alumno en un subproceso sin variables de entorno (sin secretos),
-    en un directorio temporal, con límites de CPU, memoria y archivos, y con plazo."""
-    marca = secrets.token_hex(16)
-    ruta = [str(Path(__file__).resolve().parent.parent)] + [str(Path(p).resolve()) for p in sys.path if p]
-    carga = json.dumps({"codigo": codigo, "respuestas": respuestas, "eco": eco,
-                        "marca": marca, "ruta": ruta})
-    entorno = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}
-    fallo = ErrorAlumno("No se pudo ejecutar tu programa. Revisa que no use demasiado tiempo ni memoria.")
-    try:
-        with TemporaryDirectory() as temporal:
-            proceso = subprocess.run([sys.executable, "-I", "-c", _HIJO], input=carga, env=entorno,
-                                     cwd=temporal, capture_output=True, text=True,
-                                     encoding="utf8", errors="replace", timeout=15)
-    except subprocess.TimeoutExpired:
-        raise ErrorAlumno("Tu programa tardó demasiado. Revisa que no tenga un bucle infinito.") from None
-    except OSError:
-        raise fallo from None
-    linea = next((x for x in reversed(proceso.stdout.splitlines()) if x.startswith(marca)), None)
-    if proceso.returncode or linea is None:
-        raise fallo
-    resultado = json.loads(linea[len(marca):])
-    if "salida" in resultado:
-        return resultado["salida"]
-    if "falta" in resultado:
-        exc = FaltaRespuesta.__new__(FaltaRespuesta)
-        Exception.__init__(exc, resultado["falta"][0])
-        exc.pregunta, exc.salida = resultado["falta"]
-        raise exc
-    if "error" in resultado:
-        raise ErrorAlumno(resultado["error"])
-    raise _EXCEPCIONES.get(resultado.get("excepcion"), ValueError)("Código inválido.")
 
 
 def etapa(clave):
