@@ -21,7 +21,8 @@ function referencia(archivo, funciones){
   let texto=readFileSync(join(repo,"centro/"+archivo+".py"),"utf8");
   for(const sol of funciones){
     if(!texto.includes("    raise NotImplementedError"))throw Error("Usa una copia sin resolver de "+archivo+".py");
-    texto=texto.replace(/    raise NotImplementedError.*/,sol.split("\n").slice(1).join("\n"));
+    const cuerpo=sol.split("\n").slice(1).join("\n");
+    texto=texto.replace(/    raise NotImplementedError.*/,()=>cuerpo);
   }
   return texto;
 }
