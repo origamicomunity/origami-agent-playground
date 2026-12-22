@@ -29,11 +29,15 @@ sys.path[:0] = datos["ruta"]
 from curso.ejecucion_web import ejecutar, ErrorAlumno, FaltaRespuesta
 try:
     import resource
+except ImportError:
+    resource = None
+if resource:
     for limite, valor in ((resource.RLIMIT_CPU, 8), (resource.RLIMIT_AS, 1 << 30),
                           (resource.RLIMIT_FSIZE, 1 << 20), (resource.RLIMIT_NOFILE, 64)):
-        resource.setrlimit(limite, (valor, valor))
-except (ImportError, ValueError, OSError):
-    pass
+        try:
+            resource.setrlimit(limite, (valor, valor))
+        except (ValueError, OSError):
+            pass
 try:
     r = {"salida": ejecutar(datos["codigo"], datos["respuestas"], eco=datos["eco"])}
 except FaltaRespuesta as e:
