@@ -168,15 +168,23 @@ const ejercicios = [
   ]}]
 ];
 
+// k numera las actividades de cada unidad: 1..RETOS_PROYECTO son los retos de main.py. Los laboratorios van
+// desplazados RETOS_PROYECTO posiciones (lab 5 → k 9) y K_EXTRA es el laboratorio extra.
+export const RETOS_PROYECTO=4;
+export const K_EXTRA=13;
+// Desde la 03 el cuarto reto de main.py es la misión que cierra la unidad: los laboratorios se insertan antes.
+const POSICION_MISION=RETOS_PROYECTO-1;
+
+if(ejercicios.length!==pasosCurso.length)throw new Error("ejercicios y pasosCurso deben tener una entrada por unidad");
+
 export function claveActividad(u,k){
-  if(k===13)return u===1?"lab-extra":"lab-extra0"+u;
-  return k>4?"lab-0"+u+"."+(k-4):clavePaso(u,k);
+  if(k===K_EXTRA)return u===1?"lab-extra":"lab-extra0"+u;
+  return k>RETOS_PROYECTO?"lab-0"+u+"."+(k-RETOS_PROYECTO):clavePaso(u,k);
 }
 
 export const secuencias=pasosCurso.map((proyecto,u)=>{
   const orden=proyecto.map((contenido,i)=>({k:i+1,contenido}));
-  // Desde la 03 el cuarto reto de main.py es la misión que cierra la unidad.
-  orden.splice(3,0,...ejercicios[u].map(({lab,...datos})=>({...datos,k:lab+4})));
+  orden.splice(POSICION_MISION,0,...ejercicios[u].map(({lab,...datos})=>({...datos,k:lab+RETOS_PROYECTO})));
   return orden.map(({k,contenido,inicio},i)=>({
     k,contenido,inicio,titulo:contenido[0],clave:claveActividad(u,k),
     href:u?"#/foundations/0"+u+"/paso/"+(i+1):rutaPaso(0,k)
