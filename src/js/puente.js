@@ -14,33 +14,20 @@ const perfiles = {
   procesamiento:{curso:"python-data-processing",pref:"conexionDP"},
   persistencia:{curso:"python-persistence",pref:"conexionPP"}
 };
+const unidadesDatos=["01","02","03","04","05","06"];
+// Conexión por enlace de los cursos de datos: guarda el código del hash y reescribe la URL a la práctica de la unidad.
+function enlaceCurso(nombre,porDefecto){
+  const c=leerCodigo(location.hash);
+  if(c)guardarPrefs({[perfiles[nombre].pref]:c});
+  const candidata=new URLSearchParams(location.search).get("unidad")||porDefecto;
+  const unidad=unidadesDatos.includes(candidata)?candidata:"01";
+  history.replaceState(null,"",location.pathname+"#/"+nombre+"/"+unidad+"/practica");
+  return true;
+}
 export function enlacePF(){
   const nombre=new URLSearchParams(location.search).get("curso");
-  if(nombre==="procesamiento"){
-    const c=leerCodigo(location.hash);
-    if(c)guardarPrefs({conexionDP:c});
-    const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=["01","02","03","04","05","06"].includes(pedida)?pedida:"01";
-    history.replaceState(null,"",location.pathname+"#/procesamiento/"+unidad+"/practica");
-    return true;
-  }
-  if(nombre==="persistencia"){
-    const c=leerCodigo(location.hash);
-    if(c)guardarPrefs({conexionPP:c});
-    const pedida=new URLSearchParams(location.search).get("unidad");
-    const unidad=["01","02","03","04","05","06"].includes(pedida)?pedida:"01";
-    history.replaceState(null,"",location.pathname+"#/persistencia/"+unidad+"/practica");
-    return true;
-  }
-  if(nombre==="estructuras"){
-    const c=leerCodigo(location.hash);
-    if(c)guardarPrefs({conexionDS:c});
-    const pedida=new URLSearchParams(location.search).get("unidad");
-    const candidata=pedida||leerPrefs().dsRuta?.split("/")[2];
-    const unidad=["01","02","03","04","05","06"].includes(candidata)?candidata:"01";
-    history.replaceState(null,"",location.pathname+"#/estructuras/"+unidad+"/practica");
-    return true;
-  }
+  if(nombre==="procesamiento"||nombre==="persistencia")return enlaceCurso(nombre);
+  if(nombre==="estructuras")return enlaceCurso(nombre,leerPrefs().dsRuta?.split("/")[2]);
   if(nombre!=="foundations")return false;
   const c=leerCodigo(location.hash);
   if(c) guardarPrefs({conexionPF:c});
@@ -111,17 +98,16 @@ export function panelConexion(unidad=1,ds=false){
   const origen = local || (ds && location.protocol==="https:") ? " --origen " + location.origin : "";
   const servidor = "python visualizer/server.py" + (ds&&unidad>1?" --unidad "+String(unidad).padStart(2,"0"):"") + origen;
   const piloto=!ds && unidad<=2;
-  const panel = [
-    piloto ? prepararAlumno(local && estado.config?.prepararPF) :
+  const preparacion = piloto ? prepararAlumno(local && estado.config?.prepararPF) :
     bloque("aplicacion","01 · Preparación","Clona el proyecto una sola vez",
       el("p",null,"Necesitas Git, Python 3.11 o posterior y un editor como VS Code. Si ya tienes la carpeta origami-python-foundations, pasa al paso 2."),
       el("p",null,"Abre una terminal en la carpeta donde guardas tus proyectos. Este comando descarga el curso y crea la carpeta origami-python-foundations."),
-      comando("git clone https://github.com/origamicomunity/origami-python-foundations.git")),
-    bloque("aplicacion","02 · Terminal 1",piloto?"Abre mi-terminal":"Abre origami-python-foundations",
+      comando("git clone https://github.com/origamicomunity/origami-python-foundations.git"));
+  const abrirTerminal = bloque("aplicacion","02 · Terminal 1",piloto?"Abre mi-terminal":"Abre origami-python-foundations",
       el("p",null,"En VS Code elige Archivo → Abrir carpeta y selecciona "+(piloto?"tu repositorio":"origami-python-foundations")+". Debes ver main.py y comprobar.py en el explorador. Elige Terminal → Nueva terminal y ejecuta lo siguiente."),
       comando("python comprobar.py entorno"),
-      el("p",null,"Si cada línea tiene una ✓, continúa. Si Python no encuentra comprobar.py, verifica que abriste la carpeta que contiene el archivo.")),
-    bloque("turno","03 · Terminal 1","Conecta el proyecto con la guía",
+      el("p",null,"Si cada línea tiene una ✓, continúa. Si Python no encuentra comprobar.py, verifica que abriste la carpeta que contiene el archivo."));
+  const conectarServidor = bloque("turno","03 · Terminal 1","Conecta el proyecto con la guía",
       el("p",null,"Si ya ves «Conectado» y estás usando esta misma carpeta, pasa al paso 4. Si aún no iniciaste el servidor, ejecuta este comando y deja la terminal abierta."),
       comando(servidor),
       el("details",null,el("summary",null,"¿Aparece «Puerto ocupado»?"),
@@ -129,26 +115,26 @@ export function panelConexion(unidad=1,ds=false){
         comando(servidor+(dp?" --puerto 8798":pp?" --puerto 8796":ds?" --puerto 8794":" --puerto 8772"))),
       el("p",null,"Abre el enlace privado que imprime el servidor o pega aquí el código completo y pulsa Conectar. Cuando veas «Conectado», continúa. El navegador recordará la conexión. No compartas el enlace ni el código."),
       el("div",{class:"u-tools"},campo,boton),aviso,
-      leerPrefs()[pref]?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({[pref]:null});location.reload();}},"Olvidar conexión en este navegador"):null),
-    bloque("prueba","04 · Terminal 2","Prueba el archivo base",
+      leerPrefs()[pref]?el("button",{class:"boton-enlace",onclick:()=>{guardarPrefs({[pref]:null});location.reload();}},"Olvidar conexión en este navegador"):null);
+  const probarBase = bloque("prueba","04 · Terminal 2","Prueba el archivo base",
       el("p",null,"En la misma ventana de VS Code elige Terminal → Nueva terminal otra vez. Si es tu primera vez, ejecuta el archivo base sin editarlo."),
-      comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"))];
-  if(pp||dp)return [panel[2],
+      comando("python main.py"),el("p",null,"El archivo inicial muestra Python Command Center. Abre main.py en el editor y empieza el reto 1.1. Usa esta segunda terminal para ejecutar y comprobar los cambios."),el("a",{class:"chip-python",href:conectar+"/1"},"Empezar el proyecto →"));
+  if(pp||dp)return [conectarServidor,
     bloque("prueba","04 · Terminal 2","Trabaja en "+(dp?"procesamiento-":"persistencia-")+id,
       el("p",null,"Deja el servidor abierto. Abre una segunda terminal en la raíz del proyecto. Edita centro/"+(dp?modulosDP[unidad-1]:modulosPP[unidad-1])+".py y guarda cada cambio antes de comprobarlo."),
       el("a",{class:"chip-python",href:(dp?"#/procesamiento/":"#/persistencia/")+id+"/practica/1"},"Empezar el reto "+unidad+".1 →"))];
-  if(ds&&unidad>1)return [panel[2],
+  if(ds&&unidad>1)return [conectarServidor,
     bloque("prueba","04 · Terminal 2","Trabaja en la misma carpeta",
       el("p",null,"Deja la primera terminal abierta. Abre otra junto a comprobar.py para probar tus cambios en centro/"+modulosDS[unidad-1]+".py."),
       el("a",{href:"#/estructuras/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir el reto "+unidad+".1 →"))];
   if(ds)return [
     bloque("ejemplo","Terminal 1 · estructuras-01","Verifica tu punto de partida",comando("python -m centro.pruebas"),comando("python -m centro"),
       el("p",null,"Escribe Ana, 3, 25 y 5, una respuesta por línea. Comprueba la conversión a 77.0 y sal antes de iniciar el servidor.")),
-    panel[2],bloque("prueba","04 · Terminal 2","Abre otra terminal en estructuras-01",el("p",null,"Mantén abierta la primera terminal. En la segunda ejecuta los comprobadores después de guardar cada cambio."),el("a",{href:"#/estructuras/01/practica/1"},"Abrir el reto 1.1 →"))];
-  if(unidad===0)return [...panel.slice(0,3),bloque("prueba","04 · Terminal 2","Localiza tu primer mensaje",
+    conectarServidor,bloque("prueba","04 · Terminal 2","Abre otra terminal en estructuras-01",el("p",null,"Mantén abierta la primera terminal. En la segunda ejecuta los comprobadores después de guardar cada cambio."),el("a",{href:"#/estructuras/01/practica/1"},"Abrir el reto 1.1 →"))];
+  if(unidad===0)return [preparacion,abrirTerminal,conectarServidor,bloque("prueba","04 · Terminal 2","Localiza tu primer mensaje",
     el("p",null,"Abre una segunda terminal en la misma carpeta. Ejecuta el archivo tal como viene. Cuando veas Python Command Center, continúa con Aprende."),comando("python main.py"))];
-  if(unidad>=2)return [unidad===7||unidad===2?panel[0]:null,panel[1],panel[2],bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
-  return panel;
+  if(unidad>=2)return [unidad===7||unidad===2?preparacion:null,abrirTerminal,conectarServidor,bloque("prueba","Terminal 2","Retoma tu archivo",comando("python main.py"),el("a",{href:"#/foundations/"+String(unidad).padStart(2,"0")+"/practica/1"},"Abrir "+unidad+".1 →"))];
+  return [preparacion,abrirTerminal,conectarServidor,probarBase];
 }
 
 export async function leerPuente(zona,ds=false){
