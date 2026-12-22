@@ -738,13 +738,13 @@
         "accion": "Explorar las fuentes",
         "resumen": "Importa, consulta y audita un catálogo de talleres con sus políticas de inscripción.",
         "src": "/cursos/coleccion.webp",
-        "alt": "Grulla de origami verde menta con las alas desplegadas."
+        "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
       "imagen": {
         "ancho": 1536,
         "alto": 1024,
         "src": "/cursos/coleccion.webp",
-        "alt": "Grulla de origami verde menta con las alas desplegadas."
+        "alt": "Tortuga de origami verde con caparazón de papel plegado sobre fondo grafito."
       },
       "resumen": "Convierte archivos externos en un catálogo de talleres. Valida cada lote, vincula sus políticas y cotiza opciones para un grupo. Entrega los datos en JSON con una auditoría que otra persona pueda repetir.",
       "etapas": [
