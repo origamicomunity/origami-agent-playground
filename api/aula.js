@@ -1,7 +1,8 @@
 // Único punto de entrada del aula en la plataforma. La sesión se valida en
 // el servicio de Foundations. Nunca se reenvían otras cookies ni cabeceras.
-const origen = "https://origami-agent-playground.vercel.app";
-const servicio = "https://origami-aula-piloto.vercel.app/api/aula";
+// En un preview o un ensayo se apuntan a otro despliegue con AULA_ORIGEN y AULA_SERVICIO (ver .env.example).
+const origen = new URL(process.env.AULA_ORIGEN || "https://origami-agent-playground.vercel.app").origin;
+const servicio = new URL(process.env.AULA_SERVICIO || "https://origami-aula-piloto.vercel.app/api/aula").href;
 const inicio = "/#/foundations/00/paso/0";
 const acciones = new Set(["estado", "autorizar", "elegir", "conectar", "ejecutar", "enviar", "salir"]);
 const privadas = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
