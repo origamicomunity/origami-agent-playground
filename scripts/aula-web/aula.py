@@ -72,7 +72,8 @@ def github(token, path, body=None, method=None):
 
 
 def evaluar(codigo):
-    # El primer reto necesita una sola instrucción. No se ejecuta el texto del alumno.
+    # El primer reto necesita una sola instrucción. Solo se ejecuta si el AST confirma que es
+    # print("literal"): esta ruta también depende del sandbox de ejecutar().
     if not isinstance(codigo, str) or len(codigo) > 2048 or "\0" in codigo:
         raise Aviso("Usa una instrucción breve con print().")
     try:
