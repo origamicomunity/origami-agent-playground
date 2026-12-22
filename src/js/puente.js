@@ -235,7 +235,7 @@ export async function avanceDatos(){
       const id=r.dataset.prueba||"lab-"+r.dataset.lab,d=datos[id];
       const mensajes=zona.dataset.curso==="python-data-processing"?mensajesDP:zona.dataset.curso==="python-persistence"?mensajesPP:mensajesDS;
       const mensaje=(!d?"Esperando tu primera prueba.":d.cambio?"Guardaste cambios. Vuelve a comprobar.":
-        !d.ok?d.pendientes.join(" "):mensajes[id]??"✓ Superado");
+        !d.ok?(d.pendientes?.join(" ")||"Revisa tu código y vuelve a comprobar."):mensajes[id]??"✓ Superado");
       poner(r,mensaje);
       const sol=r.parentElement.querySelector("[data-solucion]");
       if(sol)sol.hidden=!d;
