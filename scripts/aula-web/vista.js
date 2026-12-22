@@ -66,8 +66,10 @@ function columnas(pagina){
   const teoria=nodo.querySelector(".breve-teoria");
   const ejemplo=teoria.querySelector(".breve-ejemplo pre");
   if(ejemplo){
-    ejemplo.previousElementSibling.textContent="Ejemplo";
-    ejemplo.replaceChildren(resaltar(ejemplo.textContent));
+    const titulo=ejemplo.previousElementSibling;
+    if(titulo)titulo.textContent="Ejemplo";
+    // resaltar() trabaja de a una línea: así un comentario o una comilla no afecta a las siguientes.
+    ejemplo.replaceChildren(...ejemplo.textContent.split("\n").flatMap((linea,i)=>i?["\n",resaltar(linea)]:[resaltar(linea)]));
   }
   const panel=el("div",{class:"doble-panel"},
     el("section",{id:"lectura",class:"doble-lectura","aria-label":"Teoría"},

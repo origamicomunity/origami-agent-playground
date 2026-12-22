@@ -100,13 +100,13 @@ export function evaluacion(preguntas=examen,temas=lecciones,enlace=micro,prefijo
     const r=leerPrefs().predicciones;
     const contestadas=preguntas.filter((_,i)=>r[prefijo+i]!==undefined).length;
     const fallos=preguntas.filter((q,i)=>r[prefijo+i]!==undefined&&r[prefijo+i]!==q[4]);
-    poner(resumen,el("strong",null,contestadas+"/5 respuestas · "+(contestadas-fallos.length)+(contestadas-fallos.length===1?" correcta":" correctas")),
+    poner(resumen,el("strong",null,contestadas+"/"+preguntas.length+" respuestas · "+(contestadas-fallos.length)+(contestadas-fallos.length===1?" correcta":" correctas")),
       fallos.map(q=>el("div",null,el("a",{href:enlace(q[0])},"Repasar "+temas[q[0]-1].titulo))));
   }
   refrescar();
   return bloque("actividad","Evaluación conceptual","¿Qué puedes explicar sin abrir tu editor?",
     p("Contesta las cinco preguntas. Puedes volver a intentarlo después de repasar. El resumen refleja tu última elección y se guarda en este navegador."),
-    preguntas.map(([n,codigo,pregunta,opciones,correcta,explicacion],i)=>prediccion(prefijo+i,{codigo,pregunta,opciones,correcta,explicacion},{etiqueta:"Pregunta "+(i+1)+" de 5",alResponder:refrescar})),resumen);
+    preguntas.map(([n,codigo,pregunta,opciones,correcta,explicacion],i)=>prediccion(prefijo+i,{codigo,pregunta,opciones,correcta,explicacion},{etiqueta:"Pregunta "+(i+1)+" de "+preguntas.length,alResponder:refrescar})),resumen);
 }
 export function transferencia(){
   return bloque("turno","Transferencia · Sin plantilla","Añade una opción de menú",

@@ -21,7 +21,8 @@ function referencia(archivo, funciones){
   let texto=readFileSync(join(repo,"centro/"+archivo+".py"),"utf8");
   for(const sol of funciones){
     if(!texto.includes("    raise NotImplementedError"))throw Error("Usa una copia sin resolver de "+archivo+".py");
-    texto=texto.replace(/    raise NotImplementedError.*/,sol.split("\n").slice(1).join("\n"));
+    const cuerpo=sol.split("\n").slice(1).join("\n");
+    texto=texto.replace(/    raise NotImplementedError.*/,()=>cuerpo);
   }
   return texto;
 }
@@ -39,10 +40,12 @@ for i in range(len(referencias)+1):
     with ZipFile(destino/(nombre+".zip"),"w") as z:
         for ruta in archivos:
             archivo=base/ruta
-            if archivo.resolve()!=archivo:
+            if archivo.resolve()!=base.resolve()/ruta:
                 raise ValueError("Revisa los enlaces del proyecto")
             datos=resueltos[ruta].encode("utf8") if ruta in resueltos else archivo.read_bytes()
-            z.writestr(ZipInfo(nombre+"/"+ruta),datos,compress_type=ZIP_DEFLATED)
+            info=ZipInfo(nombre+"/"+ruta,date_time=(2024,1,1,0,0,0))
+            info.external_attr=0o644<<16
+            z.writestr(info,datos,compress_type=ZIP_DEFLATED)
 `;
 const result=spawnSync(process.env.PYTHON||(process.platform==="win32"?"python":"python3"),
   ["-X","utf8","-c",empaquetar,repo,src],{input:JSON.stringify([archivos,referencias]),encoding:"utf8"});

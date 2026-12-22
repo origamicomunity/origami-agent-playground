@@ -7,6 +7,7 @@ import json
 import os
 import re
 import secrets
+import sys
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from urllib.error import HTTPError, URLError
@@ -71,7 +72,8 @@ def github(token, path, body=None, method=None):
 
 
 def evaluar(codigo):
-    # El primer reto necesita una sola instrucción. No se ejecuta el texto del alumno.
+    # El primer reto necesita una sola instrucción. Solo se ejecuta si el AST confirma que es
+    # print("literal"): esta ruta también depende del sandbox de ejecutar().
     if not isinstance(codigo, str) or len(codigo) > 2048 or "\0" in codigo:
         raise Aviso("Usa una instrucción breve con print().")
     try:
@@ -391,6 +393,13 @@ class handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Nunca registrar parámetros de la autorización.
 
+    def registrar(self, data, exc):
+        # Solo la acción y el tipo de error. Nunca tokens, cookies ni el código del alumno.
+        accion = data.get("accion")
+        if not (isinstance(accion, str) and re.fullmatch(r"[a-z]{1,16}", accion)):
+            accion = "?"
+        print(f"aula: {accion} · {type(exc).__name__}", file=sys.stderr, flush=True)
+
     def sesion(self, ttl=TIEMPO):
         cookies = SimpleCookie(self.headers.get("Cookie", ""))
         try:
@@ -488,8 +497,13 @@ class handler(BaseHTTPRequestHandler):
                        if exc.status in (403, 404) else
                        "No pudimos confirmar el estado en GitHub. Vuelve a intentarlo.")
             self.responder({"error": mensaje}, 502)
-        except (KeyError, TypeError, ValueError, RecursionError, OverflowError):
+        except (KeyError, TypeError, ValueError, RecursionError, OverflowError) as exc:
+            self.registrar(data, exc)
             self.responder({"error": "No pudimos verificar el repositorio. Revisa tu conexión."}, 502)
+        except Exception as exc:
+            # Un error de programación no debe cortar la respuesta sin JSON.
+            self.registrar(data, exc)
+            self.responder({"error": "El aula tuvo un error inesperado. Recarga el ejercicio para comprobar el progreso."}, 500)
 
     def completar_retorno(self, cfg, ticket):
         try:

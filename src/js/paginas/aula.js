@@ -139,7 +139,7 @@ function conectado(d,actuar,u){
       el("span",{class:"au-rama"},"Rama · "+repo.rama)),
     local?p(estado.config.pilotoOnline?"Puedes probar cualquier ejercicio. Si te saltas pasos, se usa código de ejemplo como punto de partida. Las entregas se guardan hasta que se cierre el servidor local. GitHub no recibe estos cambios.":"Tus ejercicios se guardan en una copia de prueba en esta computadora. GitHub no recibe estos cambios."):
       [el("strong",null,externo(repo.url,repo.nombre)),estado.config.pilotoOnline?[
-        p(continuar?"**"+repo.historial.length+" de "+itinerario.length+" ejercicios aprobados** · Unidad 0"+secuencias.findIndex(a=>a.includes(continuar)):"**Completaste Python Foundations I** · 31 ejercicios aprobados"),
+        p(continuar?"**"+repo.historial.length+" de "+itinerario.length+" ejercicios aprobados** · Unidad 0"+secuencias.findIndex(a=>a.includes(continuar)):"**Completaste Python Foundations I** · "+itinerario.length+" ejercicios aprobados"),
         el("progress",{class:"pf-progreso",max:itinerario.length,value:repo.historial.length,"aria-label":"Ejercicios aprobados"}),
         nota("Los ejercicios aprobados se guardan en GitHub. Los borradores quedan en este navegador.")
       ]:p("Al aprobar cada ejercicio, Origami crea un commit y lo envía a este repositorio.")],
@@ -259,16 +259,23 @@ function editor(d,u,k,consignas,actuar,refrescar,guia){
   const entrada=el("div",{class:"au-prompt"});
   const etiqueta=el("span",null,completo?"Versión enviada":entrega?"Versión de 6.3 · solo lectura":"Borrador");
   const solucion=datos.sol?ayuda(id,"solución",u>=4 && k<=3?"Comparar con un ejemplo":"Comparar con una solución",pre(datos.sol)):null;
-  const borrar=()=>{const copia={...leerPrefs().borradoresPF}; delete copia[llave]; guardarPrefs({borradoresPF:copia});};
+  let temporizador=null;
+  const guardarBorrador=()=>{
+    temporizador=null;
+    guardarPrefs({borradoresPF:{...leerPrefs().borradoresPF,[llave]:{codigo:codigo.value,base:d.codigo}}});
+  };
+  const borrar=()=>{clearTimeout(temporizador); temporizador=null; const copia={...leerPrefs().borradoresPF}; delete copia[llave]; guardarPrefs({borradoresPF:copia});};
   const numerar=()=>{
     nums.textContent=codigo.value.split("\n").map((_,n)=>n+1).join("\n");
     nums.scrollTop=codigo.scrollTop;
   };
   numerar();
   codigo.onscroll=()=>{nums.scrollTop=codigo.scrollTop;};
+  codigo.onblur=()=>{if(temporizador){clearTimeout(temporizador); guardarBorrador();}};
   codigo.oninput=()=>{
     numerar();
-    guardarPrefs({borradoresPF:{...leerPrefs().borradoresPF,[llave]:{codigo:codigo.value,base:d.codigo}}});
+    clearTimeout(temporizador);
+    temporizador=setTimeout(guardarBorrador,400);
     etiqueta.textContent="Borrador en este navegador";
     poner(aviso);
     poner(entrada);

@@ -1,7 +1,8 @@
 // Único punto de entrada del aula en la plataforma. La sesión se valida en
 // el servicio de Foundations. Nunca se reenvían otras cookies ni cabeceras.
-const origen = "https://origami-agent-playground.vercel.app";
-const servicio = "https://origami-aula-piloto.vercel.app/api/aula";
+// En un preview o un ensayo se apuntan a otro despliegue con AULA_ORIGEN y AULA_SERVICIO (ver .env.example).
+const origen = new URL(process.env.AULA_ORIGEN || "https://origami-agent-playground.vercel.app").origin;
+const servicio = new URL(process.env.AULA_SERVICIO || "https://origami-aula-piloto.vercel.app/api/aula").href;
 const inicio = "/#/foundations/00/paso/0";
 const acciones = new Set(["estado", "autorizar", "elegir", "conectar", "ejecutar", "enviar", "salir"]);
 const privadas = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
@@ -15,6 +16,24 @@ function volver(cookie) {
   if (cookie) headers.set("Set-Cookie", cookie);
   return new Response(null, { status: 303, headers });
 }
+// Lee el cuerpo por partes y corta apenas supera el tope. Devuelve null si es demasiado largo.
+async function leerCuerpo(pedido, tope) {
+  if (!pedido.body) return "";
+  const lector = pedido.body.getReader();
+  const partes = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > tope) {
+      await lector.cancel().catch(() => {});
+      return null;
+    }
+    partes.push(value);
+  }
+  return Buffer.concat(partes).toString("utf8");
+}
 
 export async function atender(pedido, enviar = fetch) {
   const url = new URL(pedido.url);
@@ -22,6 +41,11 @@ export async function atender(pedido, enviar = fetch) {
   const callback = pedido.method === "GET";
   let cuerpo;
   if (callback) {
+    // Cualquier sitio puede navegar hasta aquí: el proxy no sabe de dónde viene la visita.
+    // Contrato con el servicio: el ticket solo vale junto con la cookie que inició la autorización
+    // (state y verificador PKCE guardados en ella y comparados en autenticar()). Lo cubre
+    // test_sesion_de_la_plataforma en scripts/aula-web/test_aula.py: con otra cookie o sin cookie, 400.
+    // El proxy nunca crea una sesión por su cuenta: solo reenvía la cookie __Host-origami del navegador.
     const retorno = url.searchParams.get("retorno");
     if (!retorno || !/^[A-Za-z0-9_=-]{80,2048}$/.test(retorno)) return volver(null);
     cuerpo = JSON.stringify({ accion: "retorno", retorno });
@@ -31,7 +55,11 @@ export async function atender(pedido, enviar = fetch) {
         || pedido.headers.get("Content-Type")?.split(";")[0] !== "application/json")
       return error(403, "Abre el aula desde Origami.");
     if (Number(pedido.headers.get("Content-Length")) > 49152) return error(413, "El ejercicio es demasiado largo.");
-    const datos = await pedido.json().catch(() => null);
+    // Content-Length puede faltar (chunked): el tope se aplica mientras se lee.
+    const texto = await leerCuerpo(pedido, 49152).catch(() => "");
+    if (texto === null) return error(413, "El ejercicio es demasiado largo.");
+    let datos = null;
+    try { datos = JSON.parse(texto); } catch { /* cuerpo inválido */ }
     if (!acciones.has(datos?.accion)) return error(400, "Acción inválida.");
     cuerpo = JSON.stringify(datos);
     if (Buffer.byteLength(cuerpo) > 49152) return error(413, "El ejercicio es demasiado largo.");

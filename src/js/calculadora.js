@@ -16,7 +16,12 @@ const calculos = [
 ];
 export const pares=[[10,5],[17,4]];
 const par=k=>pares[k===4?1:0];
-const cantidad=k=>[0,4,8,12,12][k];
+// Valores de en_marcha y limite que el perfil (perfil.js) fija antes de este bloque de main.py.
+const EN_MARCHA=true, LIMITE=8;
+const cantidad=k=>{
+  if(!Number.isInteger(k)||k<0||k>4)throw new RangeError("k fuera de rango (0 a 4): "+k);
+  return [0,4,8,12,12][k];
+};
 
 export function ejemploCalculo(k){
   const [a,b]=par(k);
@@ -30,8 +35,9 @@ export function panelCalculo(k, valores=par(k)){
   const [a,b]=valores;
   const decimal=n=>Number.isInteger(n)?n.toFixed(1):String(n);
   const bool=v=>v?"True":"False";
+  const disponible=EN_MARCHA && 8<=LIMITE;
   const resultados=[a+b,a-b,a*b,decimal(a/b),Math.floor(a/b),a%b,a**b,decimal((a+b)/2),
-    bool(a*b>a+b),bool(a%b===0),"True",bool(a%b!==0)];
+    bool(a*b>a+b),bool(a%b===0),bool(disponible),bool(!disponible || a%b!==0)];
   return ["CALCULADORA","-".repeat(64),"Valores: "+valores.join(" "),
     ...calculos.slice(0,cantidad(k)).map(([, ,t],i)=>t+": "+resultados[i])].join("\n");
 }

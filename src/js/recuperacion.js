@@ -31,13 +31,18 @@ export function ejemploValidacion(k){
   let programa=ejemploFunciones(3);
   function proteger(desde,hasta,mensaje){
     const inicio=programa.indexOf("        "+desde);
-    const fin=programa.indexOf("        "+hasta,inicio);
+    const fin=inicio<0?-1:programa.indexOf("        "+hasta,inicio);
+    if(inicio<0||fin<0)throw Error("ejemploValidacion: no encuentro el ancla «"+(inicio<0?desde:hasta)+"» en el ejemplo de funciones.");
     const cuerpo=programa.slice(inicio,fin).trimEnd().replace(/^/gm,"    ");
     programa=programa.slice(0,inicio)+"        try:\n"+cuerpo+
       '\n        except ValueError:\n            print("'+mensaje+'")\n            continue\n'+programa.slice(fin);
   }
   proteger("celsius =","fahrenheit =","Temperatura inválida.");
   if(k>=2)proteger("primero =","resultados =","Usa números enteros.");
-  if(k>=3)programa=programa.replace('print("Revisa las cantidades.")','$&\n            continue');
+  if(k>=3){
+    const nuevo=programa.replace('print("Revisa las cantidades.")','$&\n            continue');
+    if(nuevo===programa)throw Error("ejemploValidacion: no encuentro «Revisa las cantidades.» en el ejemplo de funciones.");
+    programa=nuevo;
+  }
   return programa;
 }
